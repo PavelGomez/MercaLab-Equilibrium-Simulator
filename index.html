@@ -1024,7 +1024,7 @@ hr.sep {
           <div class="surplus-kpi"><div class="label">EP (excedente productor)</div><div id="simEP" class="value">—</div></div>
           <div class="surplus-kpi"><div class="label">BT = EC + EP (bienestar total)</div><div id="simBT" class="value">—</div></div>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:6px;">EC = ½·(Pd_max − P*)·Q*  |  EP = ½·(P* − Ps_min)·Q*  |  Pd_max = A/B  |  Ps_min = max(0, −C/D). Solo válido en el equilibrio de mercado (P* en el interior de ambos dominios).</div>
+        <div id="simFormula" style="font-size:12px;color:var(--muted);margin-top:6px;"></div>
       </div>
 
       <div style="margin-top:16px;">
@@ -1304,7 +1304,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
         <summary><div class="table-title" style="margin:0;">Concepto (clic para expandir)</div></summary>
         <div style="padding:14px 0 4px;font-size:14px;line-height:1.7;">
           <p><strong>EC — Excedente del consumidor:</strong> área entre la curva de demanda y el precio P*. Mide cuánto más valoran los consumidores el bien de lo que efectivamente pagan. En el modelo lineal: EC = ½·(Pd_max − P*)·Q*, donde Pd_max = A/B es el precio donde la demanda se hace cero.</p>
-          <p><strong>EP — Excedente del productor:</strong> área entre P* y la curva de oferta. Mide cuánto más reciben los productores por encima de su precio mínimo de reserva. EP = ½·(P* − Ps_min)·Q*, con Ps_min = max(0, −C/D).</p>
+          <p id="excConceptoEP"><strong>EP — Excedente del productor:</strong> área entre P* y la curva de oferta, recortada en precio cero. Mide cuánto más reciben los productores por encima de su costo marginal. Tiene dos casos. Si <strong>C &le; 0</strong>, la oferta parte en Ps_min = −C/D y el área es un triángulo: EP = ½·(P* − Ps_min)·Q*. Si <strong>C &gt; 0</strong>, a precio cero ya se ofrecen C unidades, de modo que entre q = 0 y q = C el costo marginal es cero y el área es un <strong>trapecio</strong>: EP = ½·P*·(C + Q*). Usar el triángulo cuando C &gt; 0 subestima el EP en ½·P*·C.</p>
           <p><strong>BT — Bienestar total:</strong> BT = EC + EP. En el equilibrio competitivo sin intervenciones, BT es el máximo posible. Cualquier intervención que aleje la cantidad de Q* genera pérdida de peso muerto (DWL).</p>
           <p style="margin:0;padding:10px 12px;background:var(--soft-teal);border-radius:10px;border:1px solid #caebea;"><strong>Distribución según elasticidades:</strong> el lado más inelástico del mercado captura mayor proporción del bienestar total. Si la demanda es más inelástica que la oferta (|Epd| &lt; Epo), los consumidores se quedan con EC &gt; EP, y viceversa.</p>
         </div>
@@ -1337,7 +1337,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
           <div class="surplus-kpi"><div class="label">EP (excedente productor)</div><div id="excEP" class="value">—</div></div>
           <div class="surplus-kpi"><div class="label">BT = EC + EP</div><div id="excBT" class="value">—</div></div>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:6px;">EC = ½·(A/B − P*)·Q* &nbsp;|&nbsp; EP = ½·(P* − max(0,−C/D))·Q* &nbsp;|&nbsp; BT = EC + EP</div>
+        <div id="excFormula" style="font-size:12px;color:var(--muted);margin-top:6px;"></div>
         <div id="excRatios" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>
       </div>
     </div>
@@ -1345,13 +1345,13 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
     <div class="card">
       <h2>Gráfico de excedentes</h2>
       <svg id="excChart" viewBox="0 0 760 420" aria-label="Excedentes del consumidor y productor"></svg>
-      <div class="legend" style="margin-top:8px;">
+      <div id="excLegend" class="legend" style="margin-top:8px;">
         <span><i class="swatch" style="background:#355cde"></i> Demanda</span>
         <span><i class="swatch" style="background:#d94f3b"></i> Oferta</span>
-        <span><i class="swatch" style="background:rgba(53,92,222,0.3)"></i> EC (triángulo azul)</span>
-        <span><i class="swatch" style="background:rgba(15,118,110,0.3)"></i> EP (triángulo verde)</span>
+        <span><i class="swatch" style="background:rgba(53,92,222,0.3)"></i> EC (área azul)</span>
+        <span><i class="swatch" style="background:rgba(15,118,110,0.3)"></i> EP (área verde)</span>
       </div>
-      <div class="footer-note">Las líneas punteadas proyectan P* y Q* sobre los ejes. El triángulo azul es el excedente del consumidor; el verde, el del productor. Pd_max = A/B (intercepto en Y de demanda); Ps_min = −C/D (precio mínimo de oferta).</div>
+      <div id="excFooter" class="footer-note">Las líneas punteadas proyectan P* y Q* sobre los ejes. El área azul es el excedente del consumidor; la verde, el del productor. Pd_max = A/B (intercepto en Y de demanda). Cuando C &lt; 0, la oferta parte en Ps_min = −C/D y el área verde es un triángulo; cuando C &gt; 0 ya se ofrecen C unidades a precio cero y el área verde es un trapecio, con un quiebre en (C, 0).</div>
     </div>
   </div>
 </section>
@@ -2804,6 +2804,29 @@ function computeElasticities(p, m, evalP) {
   };
 }
 
+// ── Nota de fórmulas de los excedentes, según el caso ─────────────
+// El EP tiene dos formas y la nota tiene que decir la que corresponde, con los
+// números del caso: con C > 0 el área es un trapecio y la fórmula del triángulo
+// daría un número distinto del que se muestra arriba.
+function notaFormulasExcedentes(m, surplus, opciones) {
+  const conEC = !opciones || opciones.conEC !== false;
+  if (!surplus) return '';
+  const Pd_max = surplus.Pd_max, P = m.eqP, Q = m.eqQ, C = m.C, D = m.D;
+  const partes = [];
+  if (conEC) {
+    partes.push(`EC = ½·(Pd_max − P*)·Q* = ½·(${fmt(Pd_max)} − ${fmt(P)})·${fmt(Q)} = ${fmt(surplus.EC)}`);
+  }
+  if (C > 0) {
+    partes.push(`EP = ½·P*·(C + Q*) = ½·${fmt(P)}·(${fmt(C)} + ${fmt(Q)}) = ${fmt(surplus.EP)} ` +
+                `(trapecio: a precio cero ya se ofrecen ${fmt(C)} unidades)`);
+  } else {
+    partes.push(`EP = ½·(P* − Ps_min)·Q* = ½·(${fmt(P)} − ${fmt(surplus.Ps_min)})·${fmt(Q)} = ${fmt(surplus.EP)} ` +
+                `(triángulo; Ps_min = −C/D = ${fmt(-C / D)})`);
+  }
+  partes.push(`BT = EC + EP = ${fmt(surplus.BT)}`);
+  return partes.join(' \u00a0|\u00a0 ');
+}
+
 // ── Excedente del consumidor y productor ─────────────────────────
 // Envoltorio sobre shared/mercalab-model.js. Mantiene el nombre, la firma y las
 // claves devueltas (EC, EP, BT, Pd_max, Ps_min) que usa el resto de la interfaz.
@@ -3158,6 +3181,13 @@ function updateSim() {
   $('simEC').textContent = surplus ? fmt(surplus.EC) : '—';
   $('simEP').textContent = surplus ? fmt(surplus.EP) : '—';
   $('simBT').textContent = surplus ? fmt(surplus.BT) : '—';
+  const simFormulaEl = $('simFormula');
+  if (simFormulaEl) {
+    simFormulaEl.textContent = surplus
+      ? notaFormulasExcedentes(m, surplus) +
+        '. Solo válido en el equilibrio de mercado (P* en el interior de ambos dominios).'
+      : 'EC y EP solo se calculan con un equilibrio dentro de ambos dominios.';
+  }
 
   // Chart with surplus shading and domain labels
   const chartOpts = {
@@ -3505,7 +3535,7 @@ function updateExcedentes() {
   const chartEl = $('excChart');
 
   const setBlank = () => {
-    ['excDemandEq','excSupplyEq','excP','excQ','excEC','excEP','excBT','excRatios'].forEach(id => {
+    ['excDemandEq','excSupplyEq','excP','excQ','excEC','excEP','excBT','excRatios','excFormula'].forEach(id => {
       const el = $(id); if (el) el.textContent = '—';
     });
     if (chartEl) chartEl.innerHTML = '';
@@ -3536,6 +3566,13 @@ function updateExcedentes() {
   $('excEC').textContent = surplus ? fmt(surplus.EC) : '—';
   $('excEP').textContent = surplus ? fmt(surplus.EP) : '—';
   $('excBT').textContent = surplus ? fmt(surplus.BT) : '—';
+
+  const excFormulaEl = $('excFormula');
+  if (excFormulaEl) {
+    excFormulaEl.textContent = surplus
+      ? notaFormulasExcedentes(m, surplus)
+      : 'EC y EP solo se calculan con un equilibrio dentro de ambos dominios.';
+  }
 
   const ratiosEl = $('excRatios');
   if (ratiosEl && surplus && surplus.BT > 0) {
@@ -4383,7 +4420,14 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
   var M = window.MercaLabModel;
   var $ = function (id) { return document.getElementById(id); };
   var avisoEl = $('rutaAviso');
-  var escribiendo = false;   // evita que nuestro propio cambio de hash se relea
+  // Guardián determinista: se recuerda EXACTAMENTE el hash que escribimos
+  // nosotros, en vez de confiar en un temporizador. hashchange es asíncrono, de
+  // modo que un setTimeout(0) podía dispararse antes que el evento y dejar que
+  // nuestro propio cambio se releyera. Releerlo no colgaba nada (aplicar es
+  // idempotente y no reescribe el hash, así que no hay ciclo), pero sí producía
+  // trabajo redundante en una carrera que dependía del orden del navegador.
+  var hashPropio = null;
+  var aplicando = false;     // mientras aplicamos, no se borra el hash
 
   function avisar(mensajes) {
     if (!avisoEl) return;
@@ -4570,15 +4614,28 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     return null;
   }
 
+  // Temporizadores de restauración pendientes, uno por botón.
+  var restauraciones = new WeakMap();
+
   function copiar(texto, boton) {
     var marcar = function (txt) {
-      var original = boton.textContent;
+      // La etiqueta original se lee UNA sola vez y se guarda. Leerla en cada
+      // clic hacía que una segunda pulsación dentro de los 2,2 segundos
+      // capturara «✓ Enlace copiado» como si fuera la etiqueta, y el botón se
+      // quedaba con ese texto para siempre.
+      if (!boton.dataset.etiqueta) boton.dataset.etiqueta = boton.textContent;
+      // Y se cancela la restauración pendiente, para que dos temporizadores no
+      // se pisen entre sí.
+      var pendiente = restauraciones.get(boton);
+      if (pendiente) clearTimeout(pendiente);
+
       boton.dataset.copiado = '1';
       boton.textContent = txt;
-      setTimeout(function () {
-        boton.textContent = original;
+      restauraciones.set(boton, setTimeout(function () {
+        boton.textContent = boton.dataset.etiqueta;
         delete boton.dataset.copiado;
-      }, 2200);
+        restauraciones.delete(boton);
+      }, 2200));
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(texto).then(
@@ -4600,31 +4657,67 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       avisar(null);
       // La dirección también se deja en la barra, que es lo que la gente copia
       // cuando el portapapeles no está disponible.
-      escribiendo = true;
+      hashPropio = hash;
       try { window.location.hash = hash; } catch (e) { /* file:// restringido */ }
-      setTimeout(function () { escribiendo = false; }, 0);
       copiar(window.location.href, boton);
     });
   });
 
   // ── Lectura al cargar y al cambiar el hash ──────────────────────
   function aplicarDesdeHash() {
-    if (escribiendo) return;
+    if (window.MercaLabRutasUI) window.MercaLabRutasUI.vecesAplicado++;
+    // Si el hash es el que acabamos de escribir al copiar el enlace, no hay nada
+    // que volver a aplicar: la página ya está en ese estado.
+    if (hashPropio !== null && window.location.hash === hashPropio) {
+      hashPropio = null;
+      return;
+    }
+    hashPropio = null;
+
     var r = R.leer(window.location.hash);
     if (!r.ok || !r.ruta) return;
 
-    window.activateTab(r.ruta);
-
-    if (r.usarDefectos) {
+    aplicando = true;
+    try {
+      window.activateTab(r.ruta);
       avisar(r.avisos);
-      if (RESTABLECER[r.ruta]) RESTABLECER[r.ruta]();
-      return;
-    }
-    avisar(r.avisos);
-    if (Object.keys(r.valores).length && APLICAR[r.ruta]) {
-      APLICAR[r.ruta](r.valores, r.notacion);
+      if (r.usarDefectos) {
+        if (RESTABLECER[r.ruta]) RESTABLECER[r.ruta]();
+      } else if (Object.keys(r.valores).length && APLICAR[r.ruta]) {
+        APLICAR[r.ruta](r.valores, r.notacion);
+      }
+    } finally {
+      aplicando = false;
     }
   }
+
+  // ── Borrar el hash al cambiar de pestaña a mano ──────────────────
+  // Si no, el escenario anterior queda en la barra de direcciones mientras se
+  // ve otra pestaña: #/simulador?a0=… con Impuestos y Subsidios en pantalla.
+  // Se usa replaceState para no dejar una entrada en el historial, y porque
+  // replaceState no dispara hashchange: no puede realimentarse.
+  function limpiarHash() {
+    if (aplicando) return;                       // viene de un enlace: se conserva
+    if (!window.location.hash) return;           // nada que borrar
+    try {
+      // Camino normal (http y https, que es como se publica en GitHub Pages):
+      // replaceState no deja entrada en el historial y no emite hashchange, de
+      // modo que no puede realimentarse.
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    } catch (e) {
+      // Abierto desde file://, algunos navegadores rechazan replaceState con un
+      // SecurityError. Respaldo: vaciar el hash. Cuesta una entrada en el
+      // historial, pero deja de mostrarse un escenario que ya no está en
+      // pantalla. Emite hashchange, y aplicarDesdeHash con el hash vacío no
+      // hace nada, así que tampoco aquí hay ciclo.
+      try { window.location.hash = ''; } catch (e2) { /* sin salida: se deja */ }
+    }
+    avisar(null);
+  }
+
+  document.querySelectorAll('.tab, .subtab').forEach(function (boton) {
+    boton.addEventListener('click', limpiarHash);
+  });
 
   window.addEventListener('hashchange', aplicarDesdeHash);
   if (document.readyState === 'loading') {
@@ -4634,7 +4727,12 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
   }
 
   // Para las pruebas.
-  window.MercaLabRutasUI = { aplicarDesdeHash: aplicarDesdeHash, valoresDe: valoresDe };
+  window.MercaLabRutasUI = {
+    aplicarDesdeHash: aplicarDesdeHash,
+    valoresDe: valoresDe,
+    limpiarHash: limpiarHash,
+    vecesAplicado: 0
+  };
 })();
 </script>
 <section class="ml-cierre">

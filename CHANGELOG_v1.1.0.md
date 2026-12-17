@@ -102,13 +102,83 @@ Simulador y Comparador emiten los parámetros nativos, para que un caso como
 siguen leyendo la notación del curso que usan las URL del Anexo A. Comercio
 convierte con `aInversa`/`aDirecta`: la pestaña sigue mostrando su forma inversa.
 
+### Corregido · los textos que describen el EP contradecían la cifra
+
+Tras corregir el cálculo, la fórmula impresa bajo los resultados seguía diciendo
+`EP = ½·(P* − max(0,−C/D))·Q*`, que con C = 10 da 2.000 y contradecía el 2.125 que
+la propia página mostraba dos líneas más arriba.
+
+Ahora la nota de fórmulas del Simulador (`#simFormula`) y de Excedentes
+(`#excFormula`) se arma según el caso y **con los números del caso**:
+
+| Caso | Lo que imprime |
+|:--|:--|
+| C ≤ 0 | `EP = ½·(P* − Ps_min)·Q* = ½·(50 − 15)·70 = 1225 (triángulo; Ps_min = −C/D = 15)` |
+| C > 0 | `EP = ½·P*·(C + Q*) = ½·25·(10 + 160) = 2125 (trapecio: a precio cero ya se ofrecen 10 unidades)` |
+
+Cambios de texto, todos en la pestaña Excedentes:
+
+- Leyenda del gráfico: «EC (triángulo azul)» → «EC (área azul)»; ídem el verde.
+- Nota al pie: «El triángulo azul es el excedente del consumidor» → «El área
+  azul…», y se explican las dos formas del área verde, con el quiebre en (C, 0).
+- Bloque «Concepto»: el párrafo del EP da las dos ramas y ya no usa
+  `max(0, −C/D)`.
+
+Se revisó todo `index.html` buscando otras menciones. Las que quedan describen
+áreas que **sí** son triángulos y no cambian: las áreas A, B, E, F y J1 de
+Precios regulados, el triángulo de Harberger, los dos triángulos de la pérdida de
+eficiencia de Comercio y la ganancia del comercio. `Math.max(0,-C/D)` sigue en el
+código como rótulo del dominio del eje, que es su uso correcto.
+
+### Corregido · el hash del escenario se quedaba pegado en la barra
+
+Al cambiar de pestaña o de subpestaña a mano, la dirección seguía mostrando el
+escenario anterior: `#/simulador?a0=…` mientras en pantalla se veía Impuestos y
+Subsidios. Ahora se borra con `history.replaceState`, que no deja entrada en el
+historial y no emite `hashchange`, de modo que no puede realimentarse.
+
+Sobre `file://` algunos navegadores rechazan `replaceState` con un
+`SecurityError` (jsdom lo hace). En ese caso entra un respaldo que vacía el hash:
+el escenario deja de verse igualmente, al precio de una entrada en el historial.
+El hash que acaba de poner «Copiar enlace» **no** se borra, porque es justo el
+que el estudiante quiere copiar.
+
+### Corregido · la etiqueta del botón «Copiar enlace» se quedaba pegada
+
+Dos clics dentro de los 2,2 segundos dejaban el botón con el texto «✓ Enlace
+copiado» de forma permanente: la etiqueta original se leía en cada clic, así que
+la segunda pulsación capturaba el texto ya sustituido. Ahora se guarda una sola
+vez en `data-etiqueta` y se cancela la restauración pendiente.
+
+### Revisado · nada de lo nuevo puede colgar la página
+
+A raíz de un cuelgue del equipo al abrir la página, se revisó todo lo añadido
+buscando un ciclo o trabajo pesado al cargar. **No se encontró ningún mecanismo
+capaz de provocarlo**, y lo que había se endureció:
+
+- `index.html` no usa `setInterval`, `requestAnimationFrame` ni ningún bucle
+  `while`. Los únicos `setTimeout` son de un disparo.
+- El guardián que evitaba releer nuestro propio cambio de hash dependía de un
+  `setTimeout(0)`. Como `hashchange` es asíncrono, el temporizador podía
+  dispararse antes que el evento. **No colgaba nada** —aplicar es idempotente y
+  nunca reescribe el hash, así que no hay ciclo posible—, pero sí producía
+  trabajo redundante según el orden del navegador. Ahora el guardián recuerda
+  exactamente el hash que escribió, sin temporizadores.
+- `aplicarDesdeHash` lleva un contador, y las pruebas comprueban que cargar con
+  hash lo aplica **una sola vez**, que cinco copias seguidas no disparan más de
+  una relectura y que una ráfaga de doce cambios de hash se estabiliza.
+
+El cuelgue no se pudo reproducir y puede no tener relación con MercaLab; queda
+dicho que la revisión no encontró causa en el código nuevo, no que el código
+nuevo quede descartado con certeza.
+
 ### Nuevo · pruebas e integración continua
 
 `package.json` con `jsdom` como única dependencia de desarrollo y `npm test`.
 GitHub Actions corre `npm test` en Node 20 y 22 en cada PR, más una comprobación
 de que no entre ningún `src` remoto en el HTML.
 
-**131 pruebas, todas en verde.**
+**159 pruebas, todas en verde.**
 
 | Archivo | Qué fija |
 |:--|:--|
@@ -116,6 +186,8 @@ de que no entre ningún `src` remoto en el HTML.
 | `test/test_caracterizacion.js` (58) | Los 34 ejemplos precargados de las nueve pestañas contra la instantánea. Las nueve pestañas y sus ids, los alias, `goToAnchor`, las subpestañas, el modo Práctica/Evaluación, los tres botones de sincronía, cero peticiones de red, y el camino degradado sin `shared/`. |
 | `test/test_rutas_url.js` (26) | Lectura, escritura e ida y vuelta de los enlaces. Las URL de las rutas 4, 5 y 6 del Anexo A. Que el enlace copiado se puede releer y reproduce el mismo escenario. |
 | `test/test_areas.js` (12) | El área dibujada en el SVG contra la cifra mostrada, por shoelace. |
+| `test/test_textos_ep.js` (11) | Que la fórmula impresa dé el mismo número que la cifra, en cinco calibraciones; que nombre la forma correcta del área; que no quede ningún `max(0,−C/D)` en texto visible. |
+| `test/test_hash_y_carga.js` (17) | Que el hash se borre al cambiar de pestaña y se conserve al copiar; que el botón recupere su etiqueta; que nada se realimente ni deje temporizadores vivos. |
 
 `test/snapshot/presets.json` se generó desde `index.html` intacto antes de tocar
 nada (`npm run instantanea`). **No se regenera para hacer pasar una prueba:** las
@@ -184,6 +256,14 @@ Tres, todos deliberados:
   contaría área bajo precio cero si alguien escribe un C negativo. Fuera de
   alcance por decisión del 17-12-2026: documentado, no corregido. Los cuatro
   ejemplos precargados usan C > 0.
+- **Signo de las tarjetas «PPM» y «PIE»** en Impuestos y Subsidios. La tarjeta
+  muestra −30 (`welfareKpi(…, -PPM, 'loss', …)`, `index.html:3966`) mientras la
+  línea de verificación, ya corregida, suma +30. Las dos lecturas son
+  defendibles por separado —la tarjeta la presenta como pérdida, la identidad la
+  necesita como término positivo— pero puestas una al lado de la otra se
+  contradicen a la vista. Anotado el 17-12-2026 por decisión del profesor: **no
+  se cambia en esta fase**, se decide después si se unifica el signo o se añade
+  una aclaración en la tarjeta.
 - **Sección `uso` inalcanzable:** unas 70 líneas de contenido vivo que ninguna
   pestaña abre. Decidir si se borra o se vuelve a enlazar.
 - **`pytest` en la CI:** entra en la fase 2a, con `tools/consolidador/`.
@@ -199,7 +279,7 @@ npm install --cache "$TMPDIR/npm-cache-mercalab"   # ver nota abajo
 npm test
 ```
 
-`131 tests, 131 pass, 0 fail.`
+`159 tests, 159 pass, 0 fail.`
 
 **Nota de entorno.** En el equipo del profesor, `npm install` falla con `EPERM`
 sobre `~/.npm/_cacache`. El mensaje de npm culpa a archivos de root de versiones

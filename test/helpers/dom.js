@@ -33,6 +33,7 @@ async function abrirMercaLab(opciones = {}) {
   const errores = [];
   const peticionesDeRed = [];
   const portapapeles = [];
+  const contadores = { intervalos: 0, animaciones: 0, replaceState: 0 };
 
   const consolaVirtual = new VirtualConsole();
   consolaVirtual.on('jsdomError', (e) => {
@@ -74,6 +75,27 @@ async function abrirMercaLab(opciones = {}) {
       }
       window.XMLHttpRequest = XHRVigilado;
 
+      // Espía sobre replaceState: jsdom lo rechaza con SecurityError sobre
+      // file://, así que la prueba no puede comprobar el efecto, pero sí que el
+      // código lo intenta antes de recurrir al respaldo.
+      const replaceStateOriginal = window.history.replaceState.bind(window.history);
+      window.history.replaceState = function (...args) {
+        contadores.replaceState++;
+        return replaceStateOriginal(...args);
+      };
+
+      // Recuento de temporizadores repetidos. La página no debe usar ninguno:
+      // sirve para descartar que algo quede girando tras cargar.
+      const setIntervalOriginal = window.setInterval;
+      window.setInterval = function (...args) {
+        contadores.intervalos++;
+        return setIntervalOriginal.apply(window, args);
+      };
+      window.requestAnimationFrame = function (cb) {
+        contadores.animaciones++;
+        return setTimeout(() => cb(Date.now()), 16);
+      };
+
       // El botón «Copiar enlace a este escenario» (fase 0, paso 6).
       Object.defineProperty(window.navigator, 'clipboard', {
         configurable: true,
@@ -91,6 +113,9 @@ async function abrirMercaLab(opciones = {}) {
     errores,
     peticionesDeRed,
     portapapeles,
+    get intervalosCreados() { return contadores.intervalos; },
+    get animacionesCreadas() { return contadores.animaciones; },
+    get replaceStateIntentos() { return contadores.replaceState; },
     cerrar: () => dom.window.close(),
   };
 }

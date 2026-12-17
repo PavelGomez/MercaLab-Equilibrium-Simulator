@@ -18,7 +18,7 @@ const SALIDAS = {
     'simEpd', 'simEpdClass', 'simEid', 'simEidClass',
     'simEcdS', 'simEcdSClass', 'simEcdC', 'simEcdCClass',
     'simEpo', 'simEpoClass',
-    'simEC', 'simEP', 'simBT',
+    'simEC', 'simEP', 'simBT', 'simFormula',
     'simElastInterp', 'simElastApplied',
     'simMechanismPanel', 'simRespecPanel',
     'caseActiveTitle', 'caseActiveContext', 'caseActiveInterp',
@@ -50,6 +50,10 @@ const SALIDAS = {
   excedentes: [
     'excWarning', 'excDemandEq', 'excSupplyEq',
     'excP', 'excQ', 'excEC', 'excEP', 'excBT', 'excRatios',
+    // Añadidos tras la fase 0: la fórmula mostrada y los textos que describen
+    // el área. No tienen base en la instantánea porque antes no tenían id; los
+    // fija test_textos_ep.js con aserciones explícitas.
+    'excFormula', 'excLegend', 'excFooter', 'excConceptoEP',
   ],
 
   preg: [
