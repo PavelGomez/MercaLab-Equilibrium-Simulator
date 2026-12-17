@@ -3838,7 +3838,12 @@ function updateImpuesto() {
   const PPM = 0.5 * t * Math.abs(eqQ - Qt);                 // Harberger triangle
 
   const govFlow  = isTax ? t*Qt : -t*Qt;                    // + = revenue, - = fiscal cost
-  const checkSum = dEC + dEP + govFlow + (isTax ? PPM : -PPM); // ≈ 0
+  // La variación del bienestar total es ΔEC + ΔEP + govFlow, y equivale a
+  // −(pérdida de eficiencia). La identidad que cierra en cero es, por tanto,
+  // ΔEC + ΔEP + govFlow + PPM = 0, con PPM > 0, igual para el impuesto y para
+  // el subsidio. Antes aquí se restaba el PPM en la rama del subsidio, de modo
+  // que la verificación nunca cerraba: se desviaba en 2·PPM.
+  const checkSum = dEC + dEP + govFlow + PPM;               // ≈ 0
 
   // Incidence
   const incC = isTax ? (Pc-eqP) : (eqP-Pc);                // how much consumers pay more (tax) or less (sub)
@@ -3888,7 +3893,7 @@ function updateImpuesto() {
     : `<strong>Subsidio s = ${fmt(t)}:</strong> El consumidor paga Pc = ${fmt(Pc)} (−${fmt(incC)}, ${pctC}% del subsidio) y el productor recibe Pp = ${fmt(Pp)} (+${fmt(incP)}, ${pctP}% del subsidio). Costo fiscal = ${fmt(t*Qt)}. Pérdida de eficiencia (PIE) = ${fmt(PPM)}.`;
 
   const verEl = $('impVerification');
-  if (verEl) verEl.textContent = `Verificación: ΔEC + ΔEP + ${isTax?'Recaud.':'(−CF)'} + ${isTax?'PPM':'−PIE'} = ${fmt(dEC)} + ${fmt(dEP)} + ${fmt(govFlow)} + ${fmt(isTax?PPM:-PPM)} = ${fmt(checkSum)} (≈ 0)`;
+  if (verEl) verEl.textContent = `Verificación: ΔEC + ΔEP + ${isTax?'Recaud.':'(−CF)'} + ${isTax?'PPM':'PIE'} = ${fmt(dEC)} + ${fmt(dEP)} + ${fmt(govFlow)} + ${fmt(PPM)} = ${fmt(checkSum)} (≈ 0)`;
 
   // Chart
   if (chartEl) {

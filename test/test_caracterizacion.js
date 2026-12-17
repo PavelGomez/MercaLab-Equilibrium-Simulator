@@ -36,8 +36,17 @@ const DIFERENCIAS_ACEPTADAS = {
     soloEstos: ['impWelfareRow', 'impResultsBody', 'impWelfareSummary', 'impVerification'],
   },
   'imp/subsidio-trapecio-260-4-10-6': {
-    razon: 'Mismo error del EP en updateImpuesto, rama del subsidio.',
+    razon: 'Mismo error del EP en updateImpuesto, rama del subsidio, más el '
+         + 'signo del PPM en la identidad contable (ver abajo).',
     soloEstos: ['impWelfareRow', 'impResultsBody', 'impWelfareSummary', 'impVerification'],
+  },
+  // Segundo defecto, independiente del EP y anterior a esta fase: en la rama
+  // del subsidio la identidad ΔEC + ΔEP + govFlow + PPM restaba el PPM, de modo
+  // que nunca cerraba (se desviaba en 2·PPM) y la interfaz igual lo rotulaba
+  // «≈ 0». Afecta a TODOS los subsidios, también con c < 0.
+  'imp/subsidio-sync-ingreso_alza': {
+    razon: 'Signo del PPM en la identidad contable del subsidio: −30 → 0.',
+    soloEstos: ['impVerification'],
   },
   'preg/techo-trapecio-260-4-10-6': {
     razon: 'Precios regulados descompone el bienestar en áreas A/B/C y no usa '
@@ -305,6 +314,45 @@ describe('corrección del EP con c > 0 (§5.3): valores correctos, no solo disti
       ml.cerrar();
     }
   });
+});
+
+describe('la identidad contable de Impuestos y Subsidios cierra en cero', () => {
+  // ΔEC + ΔEP + (recaudación o −costo fiscal) + pérdida de eficiencia = 0,
+  // con la pérdida POSITIVA en los dos casos. Antes la rama del subsidio la
+  // restaba y la identidad se desviaba en 2·PPM sin que la interfaz lo dijera.
+  const COMBINACIONES = [
+    { rectas: { A: 260, B: 4, C: 10, D: 6 }, tipo: 'tax', monto: 5 },
+    { rectas: { A: 260, B: 4, C: 10, D: 6 }, tipo: 'sub', monto: 5 },
+    { rectas: { A: 120, B: 1, C: -30, D: 2 }, tipo: 'tax', monto: 6 },
+    { rectas: { A: 120, B: 1, C: -30, D: 2 }, tipo: 'sub', monto: 6 },
+    { rectas: { A: 500, B: 5, C: 50, D: 5 }, tipo: 'tax', monto: 10 },
+    { rectas: { A: 500, B: 5, C: 50, D: 5 }, tipo: 'sub', monto: 10 },
+  ];
+
+  for (const { rectas, tipo, monto } of COMBINACIONES) {
+    const etiqueta = `${tipo === 'tax' ? 'impuesto' : 'subsidio'} ${monto} · ` +
+                     `A=${rectas.A} B=${rectas.B} C=${rectas.C} D=${rectas.D}`;
+    test(etiqueta, async () => {
+      const ml = await abrirMercaLab({ silenciar: true });
+      try {
+        for (const k of ['A', 'B', 'C', 'D']) {
+          const el = ml.document.getElementById('imp_' + k);
+          el.value = String(rectas[k]);
+          el.dispatchEvent(new ml.window.Event('input', { bubbles: true }));
+        }
+        ml.document.getElementById('imp_type_' + tipo).click();
+        const el = ml.document.getElementById('imp_amount');
+        el.value = String(monto);
+        el.dispatchEvent(new ml.window.Event('input', { bubbles: true }));
+
+        const ver = ml.document.getElementById('impVerification').textContent;
+        assert.match(ver, /=\s*0\s*\(≈ 0\)$/,
+          `la identidad debe cerrar en 0; dice: ${ver}`);
+      } finally {
+        ml.cerrar();
+      }
+    });
+  }
 });
 
 describe('aviso cuando falta shared/', () => {
