@@ -712,7 +712,8 @@ hr.sep {
 <div id="sharedMissing" class="warning" role="alert" style="display:none;margin:12px 24px;">
   <strong>Falta la carpeta <code>shared/</code>.</strong>
   MercaLab necesita los archivos <code>shared/mercalab-areas.js</code>,
-  <code>shared/mercalab-model.js</code> y <code>shared/mercalab-routes.js</code>, que van junto a
+  <code>shared/mercalab-model.js</code>, <code>shared/mercalab-routes.js</code> y
+  <code>shared/mercalab-formato.js</code>, que van junto a
   <code>index.html</code>. Si descargaste solo el archivo HTML, vuelve a descargar la carpeta completa
   desde <a href="https://github.com/PavelGomez/MercaLab-Equilibrium-Simulator">el repositorio</a>.
   Mientras falten, no se muestra ningún resultado: preferimos no mostrar nada antes que mostrar una cifra equivocada.
@@ -1247,9 +1248,9 @@ Qs = β₀ + β₁·P − β₂·Pi + β₃·Tec + β₄·N</pre>
       </tbody>
     </table>
     <p style="margin:0 0 1.5rem;line-height:1.55;">
-      Equilibrio base: 179 − 2·P = −20 + 3·P &nbsp;→&nbsp; 5·P = 199 &nbsp;→&nbsp; <strong>P* = 39.8</strong>, <strong>Q* = 99.4</strong>.<br>
-      Elasticidad-precio de la demanda en el equilibrio: ε_d = −α₁·(P*/Q*) ≈ <strong>−0.80</strong> (inelástica).<br>
-      Elasticidad-precio de la oferta en el equilibrio: ε_s = β₁·(P*/Q*) ≈ <strong>+1.20</strong> (ligeramente elástica).<br>
+      Equilibrio base: 179 − 2·P = −20 + 3·P &nbsp;→&nbsp; 5·P = 199 &nbsp;→&nbsp; <strong>P* = 39,8</strong>, <strong>Q* = 99,4</strong>.<br>
+      Elasticidad-precio de la demanda en el equilibrio: ε_d = −α₁·(P*/Q*) ≈ <strong>−0,80</strong> (inelástica).<br>
+      Elasticidad-precio de la oferta en el equilibrio: ε_s = β₁·(P*/Q*) ≈ <strong>+1,20</strong> (ligeramente elástica).<br>
       Esta calibración es ilustrativa, no estimada: su propósito es generar equilibrios con números enteros o casi enteros, signos correctos y elasticidades realistas para Introducción a la Economía. Las calibraciones específicas de cada caso de Política y de Cadenas se reportan dentro de los respectivos paneles.
     </p>
 
@@ -1261,9 +1262,9 @@ Paso 1 — Shock exógeno:        ΔPi = +5.
 Paso 2 — Desplazamiento:       el intercepto efectivo de oferta cae en β₂·ΔPi = 5;
                                β₀' = −20 − 5 = −25. La demanda no cambia.
 Paso 3 — Nuevo equilibrio:     179 − 2·P = −25 + 3·P
-                               5·P = 204  →  P*' = 40.8,  Q*' = 97.4.
+                               5·P = 204  →  P*' = 40,8,  Q*' = 97,4.
 
-Resultado:   ΔP* = +1.0,  ΔQ* = −2.0.
+Resultado:   ΔP* = +1,0,  ΔQ* = −2,0.
 Lectura:     sube el precio y cae la cantidad, consistente con contracción
              de oferta inducida por costo de insumo. La magnitud depende de
              β₂ (intensidad del acoplamiento) y de las elasticidades relativas.</pre>
@@ -1607,12 +1608,14 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 <script src="shared/mercalab-areas.js"></script>
 <script src="shared/mercalab-model.js"></script>
 <script src="shared/mercalab-routes.js"></script>
+<script src="shared/mercalab-formato.js"></script>
 
 <script>
 /* Guardián: si shared/ no cargó, se avisa y se deja la página sin resultados.
    No hay cálculo de respaldo a propósito: duplicar las fórmulas rompería la
    regla 4 y una cifra equivocada es peor que ninguna cifra. */
-window.MERCALAB_SHARED_OK = !!(window.MercaLabModel && window.MercaLabAreas && window.MercaLabRutas);
+window.MERCALAB_SHARED_OK = !!(window.MercaLabModel && window.MercaLabAreas &&
+                               window.MercaLabRutas && window.MercaLabFormato);
 if (!window.MERCALAB_SHARED_OK) {
   document.addEventListener('DOMContentLoaded', function () {
     var aviso = document.getElementById('sharedMissing');
@@ -1744,7 +1747,7 @@ window.MercaLabI18n.es.politica = {
       ],
       base: { alpha0: 80, alpha1: 1, beta0: -20, beta1: 4 },
       parametros: { impuesto: 5 },
-      funciones: "Demanda:  Qd = 80 − P\nOferta:   Qs = −20 + 4P\nEquilibrio base:  80 − P = −20 + 4P  →  P* = 20, Q* = 60\nCon t = 5 (cuña Pc − Pp = t):\n  80 − Pc = −20 + 4(Pc − 5)  →  Pc = 24, Pp = 19, Q = 56\nIncidencia consumidor = ε_s/(ε_s − ε_d) = (4/3)/(5/3) = 80%\nRecaudación: R = Q · t = 56 · 5 = 280\nε_d = −0.33     ε_s = +1.33\n\nPlausibilidad empírica:\n  ε_d cigarrillos: −0.3 a −0.5 (meta-análisis sobre tabaco en países\n    de ingreso alto/medio).\n  ε_s wholesale: típicamente ≥ +1 (producción industrial elástica).\n  La calibración usa el extremo inelástico de la demanda y un valor\n  moderado de oferta. Resultado consistente con la evidencia: la\n  incidencia del impuesto al tabaco recae mayoritariamente en el\n  consumidor."
+      funciones: "Demanda:  Qd = 80 − P\nOferta:   Qs = −20 + 4P\nEquilibrio base:  80 − P = −20 + 4P  →  P* = 20, Q* = 60\nCon t = 5 (cuña Pc − Pp = t):\n  80 − Pc = −20 + 4(Pc − 5)  →  Pc = 24, Pp = 19, Q = 56\nIncidencia consumidor = ε_s/(ε_s − ε_d) = (4/3)/(5/3) = 80%\nRecaudación: R = Q · t = 56 · 5 = 280\nε_d = −0,33     ε_s = +1,33\n\nPlausibilidad empírica:\n  ε_d cigarrillos: −0,3 a −0,5 (meta-análisis sobre tabaco en países\n    de ingreso alto/medio).\n  ε_s wholesale: típicamente ≥ +1 (producción industrial elástica).\n  La calibración usa el extremo inelástico de la demanda y un valor\n  moderado de oferta. Resultado consistente con la evidencia: la\n  incidencia del impuesto al tabaco recae mayoritariamente en el\n  consumidor."
     },
     {
       id: "salario-minimo",
@@ -1757,7 +1760,7 @@ window.MercaLabI18n.es.politica = {
       ],
       base: { alpha0: 100, alpha1: 1, beta0: 40, beta1: 2 },
       parametros: { precioPiso: 25 },
-      funciones: "Demanda laboral:  L^d = 100 − w\nOferta laboral:   L^s = 40 + 2w\nEquilibrio libre:  100 − w = 40 + 2w  →  w* = 20, L* = 80\nCon w_min = 25 (vinculante: > w*):\n  L^d(25) = 100 − 25 = 75   (lado corto)\n  L^s(25) = 40 + 50 = 90\n  Desempleo = L^s − L^d = 15\nε_d = −0.25     ε_s = +0.50\n\nPlausibilidad empírica:\n  ε_d salario propio para trabajadores de baja calificación: −0.1 a −0.4\n    (meta-análisis sobre demanda laboral).\n  ε_s baja calificación incl. earners secundarios: +0.2 a +0.6.\n  La calibración previa (ε_d = −0.79, ε_s = +1.18) era excesivamente\n  elástica en ambos lados. Con elasticidades realistas, los efectos\n  de desempleo de un salario mínimo vinculante son moderados —\n  consistente con la evidencia empírica reciente sobre salarios\n  mínimos en mercados laborales competitivos.",
+      funciones: "Demanda laboral:  L^d = 100 − w\nOferta laboral:   L^s = 40 + 2w\nEquilibrio libre:  100 − w = 40 + 2w  →  w* = 20, L* = 80\nCon w_min = 25 (vinculante: > w*):\n  L^d(25) = 100 − 25 = 75   (lado corto)\n  L^s(25) = 40 + 50 = 90\n  Desempleo = L^s − L^d = 15\nε_d = −0,25     ε_s = +0,50\n\nPlausibilidad empírica:\n  ε_d salario propio para trabajadores de baja calificación: −0,1 a −0,4\n    (meta-análisis sobre demanda laboral).\n  ε_s baja calificación incl. earners secundarios: +0,2 a +0,6.\n  La calibración previa (ε_d = −0,79, ε_s = +1,18) era excesivamente\n  elástica en ambos lados. Con elasticidades realistas, los efectos\n  de desempleo de un salario mínimo vinculante son moderados —\n  consistente con la evidencia empírica reciente sobre salarios\n  mínimos en mercados laborales competitivos.",
       evidencia: {
         titulo: "Predicción del modelo vs. evidencia empírica",
         cuerpo: [
@@ -1786,7 +1789,7 @@ window.MercaLabI18n.es.politica = {
       ],
       base: { alpha0: 100, alpha1: 1, beta0: 20, beta1: 3 },
       parametros: { subsidio: 4 },
-      funciones: "Demanda:  Qd = 100 − P\nOferta:   Qs = 20 + 3P\nEquilibrio base:  100 − P = 20 + 3P  →  P* = 20, Q* = 80\nCon s = 4 (productor recibe Pc + s):\n  100 − Pc = 20 + 3(Pc + 4)  →  Pc = 17, Pp = 21, Q = 83\nCosto fiscal: C = Q · s = 83 · 4 = 332\nIncidencia consumidor (captura del subsidio) = |ΔPc|/s = 3/4 = 75%\nε_d = −0.25     ε_s = +0.75\n\nPlausibilidad empírica:\n  ε_d combustibles transporte (corto plazo): −0.1 a −0.3 (meta-análisis\n    sobre demanda de combustibles en mercados desarrollados).\n  ε_s mediano plazo (refinación + importación): +0.5 a +1.0.\n  La calibración previa (ε_d = −0.67) era excesivamente elástica para\n  horizonte corto. La actual ubica ambas elasticidades en el rango\n  empírico, manteniendo la incidencia mayoritaria del subsidio en el\n  consumidor."
+      funciones: "Demanda:  Qd = 100 − P\nOferta:   Qs = 20 + 3P\nEquilibrio base:  100 − P = 20 + 3P  →  P* = 20, Q* = 80\nCon s = 4 (productor recibe Pc + s):\n  100 − Pc = 20 + 3(Pc + 4)  →  Pc = 17, Pp = 21, Q = 83\nCosto fiscal: C = Q · s = 83 · 4 = 332\nIncidencia consumidor (captura del subsidio) = |ΔPc|/s = 3/4 = 75%\nε_d = −0,25     ε_s = +0,75\n\nPlausibilidad empírica:\n  ε_d combustibles transporte (corto plazo): −0,1 a −0,3 (meta-análisis\n    sobre demanda de combustibles en mercados desarrollados).\n  ε_s mediano plazo (refinación + importación): +0,5 a +1,0.\n  La calibración previa (ε_d = −0,67) era excesivamente elástica para\n  horizonte corto. La actual ubica ambas elasticidades en el rango\n  empírico, manteniendo la incidencia mayoritaria del subsidio en el\n  consumidor."
     },
     {
       id: "control-precios-pan",
@@ -1798,7 +1801,7 @@ window.MercaLabI18n.es.politica = {
       ],
       base: { alpha0: 140, alpha1: 2, beta0: 0, beta1: 5 },
       parametros: { precioTecho: 15 },
-      funciones: "Demanda:  Qd = 140 − 2P\nOferta:   Qs = 5P\nEquilibrio libre:  140 − 2P = 5P  →  P* = 20, Q* = 100\nCon P_max = 15 (vinculante: < P*):\n  Qd(15) = 140 − 30 = 110\n  Qs(15) = 75   (lado corto)\n  Cantidad transada = Qs = 75     Escasez = Qd − Qs = 35\nε_d = −0.40     ε_s = +1.00\n\nPlausibilidad empírica:\n  ε_d alimentos básicos (harina, pan) en América Latina: −0.2 a −0.5\n    (estimaciones Banco Mundial para bienes de primera necesidad).\n  ε_s agroindustria de corto plazo: +0.8 a +1.2 (molineros y\n    panificadores responden fuertemente al precio administrado).\n  La calibración es coherente con la evidencia histórica: el control\n  de precios de 1972 generó escasez significativa y mercados paralelos,\n  consistente con una oferta elástica que reacciona al precio fijado."
+      funciones: "Demanda:  Qd = 140 − 2P\nOferta:   Qs = 5P\nEquilibrio libre:  140 − 2P = 5P  →  P* = 20, Q* = 100\nCon P_max = 15 (vinculante: < P*):\n  Qd(15) = 140 − 30 = 110\n  Qs(15) = 75   (lado corto)\n  Cantidad transada = Qs = 75     Escasez = Qd − Qs = 35\nε_d = −0,40     ε_s = +1,00\n\nPlausibilidad empírica:\n  ε_d alimentos básicos (harina, pan) en América Latina: −0,2 a −0,5\n    (estimaciones Banco Mundial para bienes de primera necesidad).\n  ε_s agroindustria de corto plazo: +0,8 a +1,2 (molineros y\n    panificadores responden fuertemente al precio administrado).\n  La calibración es coherente con la evidencia histórica: el control\n  de precios de 1972 generó escasez significativa y mercados paralelos,\n  consistente con una oferta elástica que reacciona al precio fijado."
     }
   ]
 };
@@ -1811,8 +1814,10 @@ function _mlResolveEq(p) {
 function _mlQd(p, P) { return p.alpha0 - p.alpha1 * P; }
 function _mlQs(p, P) { return p.beta0 + p.beta1 * P; }
 function _mlFmt(n) {
+  // Entero sin decimales; si no, siempre dos («57,50»). Escritura chilena (§7.6.4).
+  if (!window.MercaLabFormato) return '—';
   var rounded = Math.round(n * 100) / 100;
-  return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(2);
+  return Number.isInteger(rounded) ? MercaLabFormato.numero(rounded, 0) : MercaLabFormato.fijo(rounded, 2);
 }
 
 function _mlRenderImpuesto(caso) {
@@ -2015,8 +2020,8 @@ window.MercaLabI18n.es.cadenas = {
         base: { alpha0: 180, alpha1: 1, beta0: 80, beta1: 1 },
         gamma: 1
       },
-      funciones_m1: "Demanda M1:       Qd₁ = 240 − 2P₁\nOferta M1 base:   Qs₁ = 60 + P₁\nEquilibrio base:  240 − 2P₁ = 60 + P₁  →  P*₁ = 60, Q*₁ = 120\nShock (salida de oferentes → β₀ cae de 60 a 15):\nOferta post:      Qs₁ = 15 + P₁\nEquilibrio post:  240 − 2P₁ = 15 + P₁  →  P*₁ = 75, Q*₁ = 90\nΔP*₁ = +15   ΔQ*₁ = −30\nε_d = −1.0   ε_s = +0.5\n\nPlausibilidad empírica:\n  ε_d gas natural a corto plazo: −0.8 a −1.2 (mercados europeos,\n    evidencia Bruegel 2022 y estudios de demanda energética CE).\n  ε_s producción + importación: +0.3 a +0.7 (a corto plazo limitada\n    por contratos de largo plazo e infraestructura fija).\n  La calibración ubica ambas elasticidades dentro del rango documentado\n  para el mercado europeo de gas en el período 2021–2022.",
-      funciones_m2: "Demanda M2:       Qd₂ = 180 − P₂\nOferta M2 base:   Qs₂ = 80 + P₂   (Pi₂ = P*₁_base = 60 en β₀)\nEquilibrio base:  180 − P₂ = 80 + P₂  →  P*₂ = 50, Q*₂ = 130\nAcoplamiento (γ = 1): ΔPi₂ = +15  →  Δβ₀ = −γ · ΔPi₂ = −15\nOferta post:      Qs₂ = 65 + P₂\nEquilibrio post:  180 − P₂ = 65 + P₂  →  P*₂ = 57.5, Q*₂ = 122.5\nΔP*₂ = +7.5   ΔQ*₂ = −7.5\nε_d = −0.38   ε_s = +0.38\n\nPlausibilidad empírica:\n  ε_d fertilizantes (corto plazo): −0.3 a −0.5 (agricultores con\n    escasa sustitución inmediata de insumos; FAO 2022).\n  ε_s producción nitrogenados: +0.2 a +0.5 (intensiva en gas;\n    muy sensible al costo del insumo; IFA 2022–2023).\n  γ = 1 (traslado unitario del costo) es una simplificación conservadora:\n  el shock de 2022 se trasladó más que proporcionalmente a los precios\n  de fertilizantes en Europa (caída de producción >30 % en 2022).",
+      funciones_m1: "Demanda M1:       Qd₁ = 240 − 2P₁\nOferta M1 base:   Qs₁ = 60 + P₁\nEquilibrio base:  240 − 2P₁ = 60 + P₁  →  P*₁ = 60, Q*₁ = 120\nShock (salida de oferentes → β₀ cae de 60 a 15):\nOferta post:      Qs₁ = 15 + P₁\nEquilibrio post:  240 − 2P₁ = 15 + P₁  →  P*₁ = 75, Q*₁ = 90\nΔP*₁ = +15   ΔQ*₁ = −30\nε_d = −1,0   ε_s = +0,5\n\nPlausibilidad empírica:\n  ε_d gas natural a corto plazo: −0,8 a −1,2 (mercados europeos,\n    evidencia Bruegel 2022 y estudios de demanda energética CE).\n  ε_s producción + importación: +0,3 a +0,7 (a corto plazo limitada\n    por contratos de largo plazo e infraestructura fija).\n  La calibración ubica ambas elasticidades dentro del rango documentado\n  para el mercado europeo de gas en el período 2021–2022.",
+      funciones_m2: "Demanda M2:       Qd₂ = 180 − P₂\nOferta M2 base:   Qs₂ = 80 + P₂   (Pi₂ = P*₁_base = 60 en β₀)\nEquilibrio base:  180 − P₂ = 80 + P₂  →  P*₂ = 50, Q*₂ = 130\nAcoplamiento (γ = 1): ΔPi₂ = +15  →  Δβ₀ = −γ · ΔPi₂ = −15\nOferta post:      Qs₂ = 65 + P₂\nEquilibrio post:  180 − P₂ = 65 + P₂  →  P*₂ = 57,5, Q*₂ = 122,5\nΔP*₂ = +7,5   ΔQ*₂ = −7,5\nε_d = −0,38   ε_s = +0,38\n\nPlausibilidad empírica:\n  ε_d fertilizantes (corto plazo): −0,3 a −0,5 (agricultores con\n    escasa sustitución inmediata de insumos; FAO 2022).\n  ε_s producción nitrogenados: +0,2 a +0,5 (intensiva en gas;\n    muy sensible al costo del insumo; IFA 2022–2023).\n  γ = 1 (traslado unitario del costo) es una simplificación conservadora:\n  el shock de 2022 se trasladó más que proporcionalmente a los precios\n  de fertilizantes en Europa (caída de producción >30 % en 2022).",
       replicacion: "<div class=\"ml-cadenas__rep\"><strong>Replicación en el Simulador</strong><table class=\"ml-cadenas__rep-table\"><thead><tr><th>Mercado</th><th>Parámetro</th><th>Base</th><th>Post-shock</th></tr></thead><tbody><tr><td rowspan=\"4\">M1 · Gas</td><td>α₀ demanda</td><td>240</td><td>240</td></tr><tr><td>α₁ demanda</td><td>2</td><td>2</td></tr><tr><td>β₀ oferta</td><td>60</td><td>15</td></tr><tr><td>β₁ oferta</td><td>1</td><td>1</td></tr><tr><td rowspan=\"4\">M2 · Fertilizantes</td><td>α₀ demanda</td><td>180</td><td>—</td></tr><tr><td>α₁ demanda</td><td>1</td><td>—</td></tr><tr><td>β₀ oferta</td><td>80</td><td>65</td></tr><tr><td>β₁ oferta</td><td>1</td><td>1</td></tr></tbody></table><p class=\"ml-cadenas__rep-nota\">Para M2 post-shock: β₀_post = β₀_base − γ · ΔP*₁ = 80 − 1 · 15 = 65. El parámetro γ no está disponible en el Simulador de un solo mercado; ingresar directamente β₀ = 65 al simular M2 en estado post-shock.</p></div>",
       chainBroken: false,
       leccion: "El shock a la tubería se transmite íntegramente hacia abajo: P*₁ sube, Pi₂ sube en igual cuantía, la oferta downstream se contrae y P*₂ sube mientras Q*₂ cae. La cadena funciona como canal de transmisión de la disrupción física. La exposición estructural —dependencia de M2 respecto de M1— se realiza en vulnerabilidad efectiva.",
@@ -2046,8 +2051,8 @@ window.MercaLabI18n.es.cadenas = {
         base: { alpha0: 180, alpha1: 1, beta0: -20, beta1: 3 },
         gamma: 2
       },
-      funciones_m1: "Demanda M1 base:   Qd₁ = 200 − 2P₁\nOferta M1:         Qs₁ = −40 + 2P₁\nEquilibrio base:   200 − 2P₁ = −40 + 2P₁  →  P*₁ = 60, Q*₁ = 80\nShock (tope: α₀ cae de 200 a 140; demanda elegible en UE colapsa):\nDemanda post:      Qd₁ = 140 − 2P₁\nEquilibrio post:   140 − 2P₁ = −40 + 2P₁  →  P*₁ = 45, Q*₁ = 50\nΔP*₁ = −15   ΔQ*₁ = −30\nε_d = −1.50   ε_s = +1.50\n\nPlausibilidad empírica:\n  ε_d demanda de crudo ruso en Europa: −0.8 a −2.0. Alta elasticidad\n    porque existen sustitutos próximos (crudo saudí, noruego, africano).\n    Contrasta con ε_d del crudo en general (−0.05 a −0.20): aquí se\n    modela un proveedor específico, no el commodity total.\n  ε_s suministro ruso a Europa: +1.0 a +2.0 (Rusia puede redirigir\n    volúmenes a Asia; respuesta de oferta relativamente ágil).\n  Coherente con el episodio 2022: Rusia redirigió ~3 mb/d hacia India\n  y China con descuento considerable (spread Brent–Ural ≈ +20 $/b\n  en 2022–2023, IEA Oil Market Report 2023).",
-      funciones_m2: "Demanda M2:        Qd₂ = 180 − P₂\nOferta M2 base:    Qs₂ = −20 + 3P₂   (Pi₂ = P*₁_base = 60 en β₀)\nEquilibrio base:   180 − P₂ = −20 + 3P₂  →  P*₂ = 50, Q*₂ = 130\n\nCadena rota (chainBroken = true):\n  Pi₂_post = 80 (precio mundial del crudo sustituto, no P*₁_post = 45)\n  ΔPi₂ = 80 − 60 = +20   Δβ₀ = −γ · ΔPi₂ = −2 · 20 = −40\nOferta post:       Qs₂ = −60 + 3P₂\nEquilibrio post:   180 − P₂ = −60 + 3P₂  →  P*₂ = 60, Q*₂ = 120\nΔP*₂ = +10   ΔQ*₂ = −10\nε_d = −0.38   ε_s = +1.15\n\nPlausibilidad empírica:\n  ε_d combustibles refinados en Europa: −0.2 a −0.5 (poca sustitución\n    inmediata en transporte y calefacción; IEA, CE 2022).\n  ε_s refinación en Europa: +0.8 a +1.5 (capacidad instalada con\n    flexibilidad de throughput y mezcla de crudo procesado).\n  γ = 2 refleja un pass-through mayor que 1:1 del costo del insumo\n    (incluye prima de sustitución y costos logísticos del crudo no-ruso).\n  Pi₂_post = 80 es exógeno al modelo M1: la UE paga el precio mundial\n  del crudo de reemplazo, desconectado del P*₁_Rusia_post = 45.",
+      funciones_m1: "Demanda M1 base:   Qd₁ = 200 − 2P₁\nOferta M1:         Qs₁ = −40 + 2P₁\nEquilibrio base:   200 − 2P₁ = −40 + 2P₁  →  P*₁ = 60, Q*₁ = 80\nShock (tope: α₀ cae de 200 a 140; demanda elegible en UE colapsa):\nDemanda post:      Qd₁ = 140 − 2P₁\nEquilibrio post:   140 − 2P₁ = −40 + 2P₁  →  P*₁ = 45, Q*₁ = 50\nΔP*₁ = −15   ΔQ*₁ = −30\nε_d = −1,50   ε_s = +1,50\n\nPlausibilidad empírica:\n  ε_d demanda de crudo ruso en Europa: −0,8 a −2,0. Alta elasticidad\n    porque existen sustitutos próximos (crudo saudí, noruego, africano).\n    Contrasta con ε_d del crudo en general (−0,05 a −0,20): aquí se\n    modela un proveedor específico, no el commodity total.\n  ε_s suministro ruso a Europa: +1,0 a +2,0 (Rusia puede redirigir\n    volúmenes a Asia; respuesta de oferta relativamente ágil).\n  Coherente con el episodio 2022: Rusia redirigió ~3 mb/d hacia India\n  y China con descuento considerable (spread Brent–Ural ≈ +20 $/b\n  en 2022–2023, IEA Oil Market Report 2023).",
+      funciones_m2: "Demanda M2:        Qd₂ = 180 − P₂\nOferta M2 base:    Qs₂ = −20 + 3P₂   (Pi₂ = P*₁_base = 60 en β₀)\nEquilibrio base:   180 − P₂ = −20 + 3P₂  →  P*₂ = 50, Q*₂ = 130\n\nCadena rota (chainBroken = true):\n  Pi₂_post = 80 (precio mundial del crudo sustituto, no P*₁_post = 45)\n  ΔPi₂ = 80 − 60 = +20   Δβ₀ = −γ · ΔPi₂ = −2 · 20 = −40\nOferta post:       Qs₂ = −60 + 3P₂\nEquilibrio post:   180 − P₂ = −60 + 3P₂  →  P*₂ = 60, Q*₂ = 120\nΔP*₂ = +10   ΔQ*₂ = −10\nε_d = −0,38   ε_s = +1,15\n\nPlausibilidad empírica:\n  ε_d combustibles refinados en Europa: −0,2 a −0,5 (poca sustitución\n    inmediata en transporte y calefacción; IEA, CE 2022).\n  ε_s refinación en Europa: +0,8 a +1,5 (capacidad instalada con\n    flexibilidad de throughput y mezcla de crudo procesado).\n  γ = 2 refleja un pass-through mayor que 1:1 del costo del insumo\n    (incluye prima de sustitución y costos logísticos del crudo no-ruso).\n  Pi₂_post = 80 es exógeno al modelo M1: la UE paga el precio mundial\n  del crudo de reemplazo, desconectado del P*₁_Rusia_post = 45.",
       replicacion: "<div class=\"ml-cadenas__rep\"><strong>Replicación en el Simulador</strong><table class=\"ml-cadenas__rep-table\"><thead><tr><th>Mercado</th><th>Parámetro</th><th>Base</th><th>Post-shock</th></tr></thead><tbody><tr><td rowspan=\"4\">M1 · Crudo ruso</td><td>α₀ demanda</td><td>200</td><td>140</td></tr><tr><td>α₁ demanda</td><td>2</td><td>2</td></tr><tr><td>β₀ oferta</td><td>−40</td><td>−40</td></tr><tr><td>β₁ oferta</td><td>2</td><td>2</td></tr><tr><td rowspan=\"4\">M2 · Combustibles UE</td><td>α₀ demanda</td><td>180</td><td>—</td></tr><tr><td>α₁ demanda</td><td>1</td><td>—</td></tr><tr><td>β₀ oferta</td><td>−20</td><td>−60</td></tr><tr><td>β₁ oferta</td><td>3</td><td>3</td></tr></tbody></table><p class=\"ml-cadenas__rep-nota\">La cadena está rota: Pi₂_post = 80 se asigna directamente (no deriva de P*_M1_post = 45). Para M2 post-shock: β₀_post = −20 − γ · ΔPi₂ = −20 − 2 · 20 = −60. Al simular M2 en estado post-shock, ingresar β₀ = −60 directamente; el Simulador no modela cadenas rotas.</p></div>",
       chainBroken: true,
       Pi2OverridePost: 80,
@@ -2320,7 +2325,7 @@ const caseLibrary = [
     title: 'Alza del ingreso disponible',
     market: 'Ropa (bien normal)',
     context: 'El mercado laboral mejora y el ingreso real de los hogares sube de 100 a 130. ' +
-             'Con α₂ = 0.5, la demanda se desplaza a la derecha.',
+             'Con α₂ = 0,5, la demanda se desplaza a la derecha.',
     interpretation: 'Predicción: si la oferta no cambia, P* y Q* tienden a subir. ' +
                     'El Comparador ya tiene cargado el shock (Y: 100 → 130).',
     params: {
@@ -2336,7 +2341,7 @@ const caseLibrary = [
     title: 'Alza del precio del insumo',
     market: 'Pan (insumo: harina)',
     context: 'El precio de la harina sube de 50 a 80 por una disrupción en la cadena de suministro. ' +
-             'Con β₂ = -0.4, la oferta se contrae.',
+             'Con β₂ = -0,4, la oferta se contrae.',
     interpretation: 'Predicción: si la demanda no cambia, P* tiende a subir y Q* a bajar. ' +
                     'El Comparador ya tiene cargado el shock (Pi: 50 → 80).',
     params: {
@@ -2353,14 +2358,15 @@ let activeCaseId = null;   // ID del caso activo en el simulador; null cuando no
 let teachingMode = 'practice'; // 'practice' | 'evaluation' — controla visibilidad de paneles de ayuda
 
 const $ = (id) => document.getElementById(id);
-const fmt = (n, d=2) => {
-  if (!Number.isFinite(n)) return '—';
-  const s = Number(n).toFixed(d).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1');
-  // Nunca mostrar «-0» ni «-0,0»: el cero negativo de coma flotante no significa
-  // nada para quien lee y hacía que un mismo resultado se viera de dos formas
-  // según el camino de cálculo. La pestaña Comercio ya aplica este criterio.
-  return /^-0(\.0*)?$/.test(s) ? s.slice(1) : s;
-};
+// Toda cifra que ve el usuario se escribe con shared/mercalab-formato.js
+// (§7.6.4): coma decimal y punto de miles, «39,8» y «1.500». Solo para mostrar:
+// los <input>, las URL y los atributos de SVG siguen con punto decimal.
+// Sin shared/ no hay cifra que mostrar (el guardián ya avisa).
+const fmt = (n, d=2) => window.MercaLabFormato ? MercaLabFormato.numero(n, d) : '—';
+const fmtPct = (x, d=1) => window.MercaLabFormato ? MercaLabFormato.porcentaje(x, d) : '—';
+// Para copiar un valor calculado a un <input>: redondea a 6 decimales y
+// devuelve un número, nunca texto formateado (un «1.500» se leería como 1,5).
+const redondear6 = (n) => Number(Number(n).toFixed(6));
 const val = (id) => parseFloat($(id).value);
 
 // Lee todos los parámetros y variables exógenas del formulario para el prefijo dado ("sim" o "cmp")
@@ -3520,7 +3526,7 @@ function syncToExcedentes() {
   const p = readParams('sim');
   const m = computeMarket(p);
   if (!Number.isFinite(m.A)) return;
-  const f = n => parseFloat(fmt(n, 6));
+  const f = redondear6;
   $('exc_A').value = f(m.A); $('exc_B').value = f(m.B);
   $('exc_C').value = f(m.C); $('exc_D').value = f(m.D);
   updateExcedentes();
@@ -3576,10 +3582,10 @@ function updateExcedentes() {
 
   const ratiosEl = $('excRatios');
   if (ratiosEl && surplus && surplus.BT > 0) {
-    const pEC = (surplus.EC / surplus.BT * 100).toFixed(1);
-    const pEP = (surplus.EP / surplus.BT * 100).toFixed(1);
+    const pEC = fmtPct(surplus.EC / surplus.BT * 100);
+    const pEP = fmtPct(surplus.EP / surplus.BT * 100);
     const side = surplus.EC > surplus.EP ? 'consumidores (demanda más inelástica)' : surplus.EP > surplus.EC ? 'productores (oferta más inelástica)' : 'ambos por igual';
-    ratiosEl.innerHTML = `<span style="font-size:12px;color:var(--muted);">EC/BT = <strong>${pEC}%</strong> &nbsp;|&nbsp; EP/BT = <strong>${pEP}%</strong> &nbsp;— Mayor proporción: <strong>${side}</strong></span>`;
+    ratiosEl.innerHTML = `<span style="font-size:12px;color:var(--muted);">EC/BT = <strong>${pEC}</strong> &nbsp;|&nbsp; EP/BT = <strong>${pEP}</strong> &nbsp;— Mayor proporción: <strong>${side}</strong></span>`;
   } else if (ratiosEl) ratiosEl.innerHTML = '';
 
   if (chartEl) {
@@ -3601,7 +3607,7 @@ function updateExcedentes() {
 function syncToIntPreg() {
   const p = readParams('sim'), m = computeMarket(p);
   if (!Number.isFinite(m.A)) return;
-  const f = n => parseFloat(fmt(n, 6));
+  const f = redondear6;
   $('preg_A').value=f(m.A); $('preg_B').value=f(m.B);
   $('preg_C').value=f(m.C); $('preg_D').value=f(m.D);
   updatePrecios();
@@ -3825,7 +3831,7 @@ function updatePrecios() {
 function syncToIntImp() {
   const p = readParams('sim'), m = computeMarket(p);
   if (!Number.isFinite(m.A)) return;
-  const f = n => parseFloat(fmt(n, 6));
+  const f = redondear6;
   $('imp_A').value=f(m.A); $('imp_B').value=f(m.B);
   $('imp_C').value=f(m.C); $('imp_D').value=f(m.D);
   updateImpuesto();
@@ -3926,8 +3932,8 @@ function updateImpuesto() {
   // Incidence
   const incC = isTax ? (Pc-eqP) : (eqP-Pc);                // how much consumers pay more (tax) or less (sub)
   const incP = isTax ? (eqP-Pp) : (Pp-eqP);
-  const pctC = t>0 ? (incC/t*100).toFixed(1) : '—';
-  const pctP = t>0 ? (incP/t*100).toFixed(1) : '—';
+  const pctC = t>0 ? fmtPct(incC/t*100) : '—';
+  const pctP = t>0 ? fmtPct(incP/t*100) : '—';
 
   const tbody = $('impResultsBody');
   if (tbody) {
@@ -3938,8 +3944,8 @@ function updateImpuesto() {
       ['Pc',   fmt(Pc),  'Precio pagado por el consumidor (Pc = Pp + t)'],
       ['Pp',   fmt(Pp),  'Precio recibido por el productor'],
       ['Qt',   fmt(Qt),  'Cantidad de equilibrio con impuesto'],
-      ['Incidencia consumidor', `${fmt(incC)} (${pctC}%)`, `Pc − P* = D·t/(B+D)`],
-      ['Incidencia productor',  `${fmt(incP)} (${pctP}%)`, `P* − Pp = B·t/(B+D)`],
+      ['Incidencia consumidor', `${fmt(incC)} (${pctC})`, `Pc − P* = D·t/(B+D)`],
+      ['Incidencia productor',  `${fmt(incP)} (${pctP})`, `P* − Pp = B·t/(B+D)`],
       ['Recaudación',           fmt(t*Qt),  `t · Qt = ${fmt(t)} × ${fmt(Qt)}`],
       ['PPM',                   fmt(PPM),   `½·t·(Q*−Qt): pérdida de peso muerto (triángulo Harberger)`],
     ] : [
@@ -3949,8 +3955,8 @@ function updateImpuesto() {
       ['Pc',   fmt(Pc),  'Precio pagado por el consumidor (baja)'],
       ['Pp',   fmt(Pp),  'Precio recibido por el productor (sube)'],
       ['Qsub', fmt(Qt),  'Cantidad de equilibrio con subsidio'],
-      ['Beneficio consumidor', `${fmt(incC)} (${pctC}%)`, `P* − Pc = D·s/(B+D)`],
-      ['Beneficio productor',  `${fmt(incP)} (${pctP}%)`, `Pp − P* = B·s/(B+D)`],
+      ['Beneficio consumidor', `${fmt(incC)} (${pctC})`, `P* − Pc = D·s/(B+D)`],
+      ['Beneficio productor',  `${fmt(incP)} (${pctP})`, `Pp − P* = B·s/(B+D)`],
       ['Costo fiscal',          fmt(t*Qt),  `s · Qsub = ${fmt(t)} × ${fmt(Qt)}`],
       ['PIE',                   fmt(PPM),   `½·s·(Qsub−Q*): pérdida de eficiencia por sobreproducción`],
     ];
@@ -3967,8 +3973,8 @@ function updateImpuesto() {
 
   const sumEl = $('impWelfareSummary');
   if (sumEl) sumEl.innerHTML = isTax
-    ? `<strong>Impuesto t = ${fmt(t)}:</strong> El precio al consumidor sube a Pc = ${fmt(Pc)} (+${fmt(incC)}, ${pctC}% de la cuña) y el productor recibe Pp = ${fmt(Pp)} (−${fmt(incP)}, ${pctP}% de la cuña). Recaudación = ${fmt(t*Qt)}. Pérdida de peso muerto (PPM) = ${fmt(PPM)}.`
-    : `<strong>Subsidio s = ${fmt(t)}:</strong> El consumidor paga Pc = ${fmt(Pc)} (−${fmt(incC)}, ${pctC}% del subsidio) y el productor recibe Pp = ${fmt(Pp)} (+${fmt(incP)}, ${pctP}% del subsidio). Costo fiscal = ${fmt(t*Qt)}. Pérdida de eficiencia (PIE) = ${fmt(PPM)}.`;
+    ? `<strong>Impuesto t = ${fmt(t)}:</strong> El precio al consumidor sube a Pc = ${fmt(Pc)} (+${fmt(incC)}, ${pctC} de la cuña) y el productor recibe Pp = ${fmt(Pp)} (−${fmt(incP)}, ${pctP} de la cuña). Recaudación = ${fmt(t*Qt)}. Pérdida de peso muerto (PPM) = ${fmt(PPM)}.`
+    : `<strong>Subsidio s = ${fmt(t)}:</strong> El consumidor paga Pc = ${fmt(Pc)} (−${fmt(incC)}, ${pctC} del subsidio) y el productor recibe Pp = ${fmt(Pp)} (+${fmt(incP)}, ${pctP} del subsidio). Costo fiscal = ${fmt(t*Qt)}. Pérdida de eficiencia (PIE) = ${fmt(PPM)}.`;
 
   const verEl = $('impVerification');
   if (verEl) verEl.textContent = `Verificación: ΔEC + ΔEP + ${isTax?'Recaud.':'(−CF)'} + ${isTax?'PPM':'PIE'} = ${fmt(dEC)} + ${fmt(dEP)} + ${fmt(govFlow)} + ${fmt(PPM)} = ${fmt(checkSum)} (≈ 0)`;
@@ -4056,7 +4062,9 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
   };
   const GOODS = {imp:'televisores', exp:'trigo', partial:'televisores', prohib:'televisores'};
   let goodLabel='televisores';   // título del mercado; null → genérico
-  const fmt = (x,d=1)=> (Math.abs(x)<1e-9?0:x).toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d});
+  // Comercio muestra siempre sus decimales (sin recortar ceros). Misma función
+  // de formato que el resto de la interfaz (§7.6.4).
+  const fmt = (x,d=1)=> window.MercaLabFormato ? MercaLabFormato.fijo(x, d) : '—';
   const tri = (b,h)=>0.5*b*h;
 
   function readVals(){

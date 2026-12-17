@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 
 const R = require('../shared/mercalab-routes.js');
 const { abrirMercaLab } = require('./helpers/dom.js');
+const { leerCifra } = require('./helpers/cifras.js');
 
 describe('shared/mercalab-routes.js · lectura', () => {
   test('el ejemplo del §4 del encargo', () => {
@@ -162,8 +163,8 @@ describe('cableado con index.html', () => {
       const leer = (id) => ml.document.getElementById(id).textContent.trim();
       assert.equal(leer('excP'), '15', 'P* de la ruta 5');
       assert.equal(leer('excQ'), '480', 'Q* de la ruta 5');
-      assert.equal(leer('excEC'), '2880', 'EC0 de la ruta 5');
-      assert.equal(leer('excEP'), '1440', 'EP0 de la ruta 5');
+      assert.equal(leer('excEC'), '2.880', 'EC0 de la ruta 5 (punto de miles, §7.6.4)');
+      assert.equal(leer('excEP'), '1.440', 'EP0 de la ruta 5');
       assert.equal(ml.document.getElementById('rutaAviso').style.display, 'none');
     } finally {
       ml.cerrar();
@@ -203,7 +204,7 @@ describe('cableado con index.html', () => {
       assert.equal(ml.document.getElementById('sim_a0').value, '3300');
       assert.equal(ml.document.getElementById('sim_a1').value, '-30');
       assert.equal(ml.document.getElementById('simEvalP').value, '35');
-      const epd = parseFloat(ml.document.getElementById('simEpd').textContent.replace(',', '.'));
+      const epd = leerCifra(ml.document.getElementById('simEpd').textContent);
       assert.ok(Math.abs(epd - (-7 / 15)) < 0.01, `Epd = ${epd}, se esperaba −0,47`);
     } finally {
       ml.cerrar();

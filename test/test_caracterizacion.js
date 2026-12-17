@@ -17,6 +17,7 @@ const { abrirMercaLab, RAIZ } = require('./helpers/dom.js');
 const Areas = require('../shared/mercalab-areas.js');
 const { ESCENARIOS } = require('./helpers/escenarios.js');
 const { capturar } = require('./helpers/capturar.js');
+const { cifrasMalEscritas } = require('./helpers/cifras.js');
 
 const INSTANTANEA = JSON.parse(
   fs.readFileSync(path.join(RAIZ, 'test', 'snapshot', 'presets.json'), 'utf8'),
@@ -63,6 +64,29 @@ const DIFERENCIAS_ACEPTADAS = {
 const sinCeroNegativo = (s) =>
   typeof s === 'string' ? s.replace(/-0(?![.,]?[1-9])(?![\d])/g, '0') : s;
 
+// Diferencia aceptada en CUALQUIER escenario: la escritura chilena de las
+// cifras (§7.6.4 del encargo, fase 1). Desde la v1.2.0 la interfaz escribe
+// «39,8», «10.000» y «80,0 %» donde antes escribía «39.8», «10000» y «80.0%».
+// El encargo pide actualizar la instantánea «solo en el formato»; en vez de
+// regenerarla, se lleva el texto de los dos lados a una misma escritura antes
+// de comparar. Así la instantánea sigue siendo la de index.html intacto y la
+// prueba demuestra que ningún valor cambió: si una cifra difiriera en algo más
+// que su escritura, la comparación fallaría.
+//   · «80,0 %» → «80,0%»  (el espacio duro antes del signo; capturar ya lo
+//     convirtió en espacio simple)
+//   · «10.000» → «10000»  (punto de miles: un punto seguido de tres dígitos)
+//   · «39,8»   → «39.8»   (coma decimal: una coma entre dígitos)
+// Se aplica a los dos lados: un «1.500» antiguo que fuera decimal quedaría
+// «1500» en un lado y «1.5» en el otro, y la prueba lo detectaría.
+const sinFormatoCL = (s) =>
+  typeof s === 'string'
+    ? s.replace(/(\d) %/g, '$1%')
+        .replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1')
+        .replace(/(\d),(?=\d)/g, '$1.')
+    : s;
+
+const normalizado = (s) => sinCeroNegativo(sinFormatoCL(s));
+
 // Los polígonos se comparan por geometría, no por la cadena `points`. Enumerar
 // los mismos vértices desde otro punto de partida dibuja exactamente la misma
 // figura, y eso no es una regresión. Lo que sí lo es: que cambie el conjunto de
@@ -88,7 +112,7 @@ function canonizarGraficos(graficos) {
     fuera[id] = {
       polygons: (g.polygons || []).map(canonizarPoligono).sort(),
       polylines: g.polylines,
-      textos: g.textos,
+      textos: (g.textos || []).map(normalizado),
     };
   }
   return fuera;
@@ -98,7 +122,7 @@ function diferencias(esperado, real) {
   const fuera = [];
   for (const id of Object.keys(esperado)) {
     if (esperado[id] === real[id]) continue;
-    if (sinCeroNegativo(esperado[id]) === sinCeroNegativo(real[id])) continue;
+    if (normalizado(esperado[id]) === normalizado(real[id])) continue;
     fuera.push({ id, antes: esperado[id], ahora: real[id] });
   }
   return fuera;
@@ -119,6 +143,10 @@ describe('caracterización de los ejemplos precargados', () => {
           `la página lanzó errores: ${ml.errores.map((e) => e.message.split('\n')[0]).join(' | ')}`);
         assert.equal(ml.peticionesDeRed.length, 0,
           `la página hizo ${ml.peticionesDeRed.length} petición(es) de red`);
+
+        // §7.6.4: ninguna cifra visible con punto decimal, en ninguna pestaña.
+        const malas = cifrasMalEscritas(ml.document);
+        assert.deepEqual(malas, [], 'cifras con punto decimal:\n  ' + malas.join('\n  '));
 
         const permitido = DIFERENCIAS_ACEPTADAS[esc.nombre];
         const cambios = diferencias(guardado.salidas, ahora.salidas);
@@ -300,9 +328,10 @@ describe('corrección del EP con c > 0 (§5.3): valores correctos, no solo disti
       const leer = (id) => ml.document.getElementById(id).textContent.trim();
       assert.equal(leer('excP'), '25');
       assert.equal(leer('excQ'), '160');
-      assert.equal(leer('excEC'), '3200');
-      assert.equal(leer('excEP'), '2125', 'EP debe ser el trapecio ½·25·(10+160)');
-      assert.equal(leer('excBT'), '5325');
+      // Con punto de miles desde la v1.2.0 (§7.6.4); los valores no cambian.
+      assert.equal(leer('excEC'), '3.200');
+      assert.equal(leer('excEP'), '2.125', 'EP debe ser el trapecio ½·25·(10+160)');
+      assert.equal(leer('excBT'), '5.325');
     } finally {
       ml.cerrar();
     }

@@ -12,6 +12,7 @@ const path = require('node:path');
 
 const M = require('../shared/mercalab-model.js');
 const { abrirMercaLab, RAIZ } = require('./helpers/dom.js');
+const { leerCifra } = require('./helpers/cifras.js');
 
 async function conRectas(rectas, prefijo = 'exc') {
   const ml = await abrirMercaLab({ silenciar: true });
@@ -27,15 +28,15 @@ const texto = (ml, id) =>
   ml.document.getElementById(id).textContent.replace(/\s+/g, ' ').trim();
 
 /**
- * Del texto «… = 2125 (trapecio…)» extrae el resultado.
+ * Del texto «… = 2.125 (trapecio…)» extrae el resultado.
  * Primero se quita el paréntesis explicativo del final, porque en la rama del
  * triángulo termina en «Ps_min = −C/D = 15» y ese 15 no es el resultado.
  */
 function ultimoIgual(fragmento) {
   const sinNota = String(fragmento).replace(/\s*\([^()]*\)\s*$/, '');
-  const nums = sinNota.match(/=\s*(-?[\d.]+)/g) || [];
+  const nums = sinNota.match(/=\s*(-?[\d.,]*\d)/g) || [];
   if (!nums.length) return NaN;
-  return parseFloat(nums[nums.length - 1].replace(/=\s*/, ''));
+  return leerCifra(nums[nums.length - 1].replace(/=\s*/, ''));
 }
 
 /** Aísla el trozo de la nota que habla del EP. */
@@ -58,9 +59,9 @@ describe('la fórmula mostrada da el mismo número que la cifra', () => {
       const ml = await conRectas(caso);
       try {
         const nota = texto(ml, 'excFormula');
-        const mostradoEP = parseFloat(texto(ml, 'excEP'));
-        const mostradoEC = parseFloat(texto(ml, 'excEC'));
-        const mostradoBT = parseFloat(texto(ml, 'excBT'));
+        const mostradoEP = leerCifra(texto(ml, 'excEP'));
+        const mostradoEC = leerCifra(texto(ml, 'excEC'));
+        const mostradoBT = leerCifra(texto(ml, 'excBT'));
 
         // 1 · El número con el que cierra la fórmula del EP es el que se muestra.
         const delTextoEP = ultimoIgual(trozoEP(nota));
@@ -99,12 +100,13 @@ describe('la fórmula mostrada da el mismo número que la cifra', () => {
     const ml = await conRectas({ A: 260, B: 4, C: 10, D: 6 });
     try {
       const nota = texto(ml, 'excFormula');
-      // Lo que debe decir: ½·P*·(C + Q*) = ½·25·(10 + 160) = 2125
+      // Lo que debe decir: ½·P*·(C + Q*) = ½·25·(10 + 160) = 2.125
       assert.match(nota, /EP = ½·P\*·\(C \+ Q\*\)/);
-      assert.match(nota, /½·25·\(10 \+ 160\) = 2125/);
+      assert.match(nota, /½·25·\(10 \+ 160\) = 2\.125/);
       assert.match(nota, /a precio cero ya se ofrecen 10 unidades/);
-      // Lo que NO debe decir: el triángulo, que daría 2000.
-      assert.equal(/2000/.test(nota), false, `la nota menciona 2000: ${nota}`);
+      // Lo que NO debe decir: el triángulo, que daría 2.000 (con punto de miles
+      // desde la v1.2.0; se busca también sin él, por si volviera el formato antiguo).
+      assert.equal(/2\.?000/.test(nota), false, `la nota menciona 2.000: ${nota}`);
       assert.equal(/Ps_min/.test(nota), false,
         `con C > 0 la nota no debe hablar de Ps_min: ${nota}`);
     } finally {
@@ -126,9 +128,9 @@ describe('la fórmula mostrada da el mismo número que la cifra', () => {
         b0: 10, b1: 6, b2: 0, b3: 0, b4: 0, Pi: 0, Tec: 0, N: 0,
       })) set('sim_' + k, v);
 
-      assert.equal(texto(ml, 'simEP'), '2125');
+      assert.equal(texto(ml, 'simEP'), '2.125');
       const nota = texto(ml, 'simFormula');
-      assert.match(nota, /½·25·\(10 \+ 160\) = 2125/);
+      assert.match(nota, /½·25·\(10 \+ 160\) = 2\.125/);
       assert.equal(/max\(0/.test(nota), false);
     } finally {
       ml.cerrar();
