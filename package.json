@@ -1,0 +1,23 @@
+{
+  "name": "mercalab-equilibrium-simulator",
+  "version": "1.1.0",
+  "description": "Simulador de oferta y demanda para Introducción a la Economía (Universidad Finis Terrae)",
+  "private": true,
+  "license": "CC-BY-NC-SA-4.0",
+  "author": "Pável Gómez Valera",
+  "homepage": "https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PavelGomez/MercaLab-Equilibrium-Simulator.git"
+  },
+  "scripts": {
+    "test": "node --test test/test_*.js",
+    "instantanea": "node test/helpers/generar_instantanea.js"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
