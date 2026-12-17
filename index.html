@@ -698,6 +698,16 @@ hr.sep {
     </div>
   </div>
 </header>
+<!-- Aviso si shared/ no se cargó: la página nunca muestra un número calculado
+     por una vía alternativa. Lo activa el guardián al final del documento. -->
+<div id="sharedMissing" class="warning" role="alert" style="display:none;margin:12px 24px;">
+  <strong>Falta la carpeta <code>shared/</code>.</strong>
+  MercaLab necesita los archivos <code>shared/mercalab-areas.js</code>,
+  <code>shared/mercalab-model.js</code> y <code>shared/mercalab-routes.js</code>, que van junto a
+  <code>index.html</code>. Si descargaste solo el archivo HTML, vuelve a descargar la carpeta completa
+  desde <a href="https://github.com/PavelGomez/MercaLab-Equilibrium-Simulator">el repositorio</a>.
+  Mientras falten, no se muestra ningún resultado: preferimos no mostrar nada antes que mostrar una cifra equivocada.
+</div>
 <nav>
   <button class="tab active" data-target="inicio">Inicio</button>
   <button class="tab" data-target="simulador">Simulador</button>
@@ -1569,6 +1579,29 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 
 </main>
 
+<!-- ══════════════════════════════════════════════════════════════
+     MODELO COMPARTIDO
+     Se carga antes del código propio. Son los mismos archivos que usan
+     el módulo Trayectoria y el consolidador en Python, de modo que toda
+     cifra económica salga del mismo sitio (regla 4 del encargo).
+     Sin red, sin CDN: archivos locales junto a index.html.
+═══════════════════════════════════════════════════════════════ -->
+<script src="shared/mercalab-areas.js"></script>
+<script src="shared/mercalab-model.js"></script>
+
+<script>
+/* Guardián: si shared/ no cargó, se avisa y se deja la página sin resultados.
+   No hay cálculo de respaldo a propósito: duplicar las fórmulas rompería la
+   regla 4 y una cifra equivocada es peor que ninguna cifra. */
+window.MERCALAB_SHARED_OK = !!(window.MercaLabModel && window.MercaLabAreas);
+if (!window.MERCALAB_SHARED_OK) {
+  document.addEventListener('DOMContentLoaded', function () {
+    var aviso = document.getElementById('sharedMissing');
+    if (aviso) aviso.style.display = 'block';
+  });
+}
+</script>
+
 <script>
 /* ================================================================
    i18n namespace compartido por sprints de MercaLab.
@@ -2301,7 +2334,14 @@ let activeCaseId = null;   // ID del caso activo en el simulador; null cuando no
 let teachingMode = 'practice'; // 'practice' | 'evaluation' — controla visibilidad de paneles de ayuda
 
 const $ = (id) => document.getElementById(id);
-const fmt = (n, d=2) => Number.isFinite(n) ? Number(n).toFixed(d).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1') : '—';
+const fmt = (n, d=2) => {
+  if (!Number.isFinite(n)) return '—';
+  const s = Number(n).toFixed(d).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1');
+  // Nunca mostrar «-0» ni «-0,0»: el cero negativo de coma flotante no significa
+  // nada para quien lee y hacía que un mismo resultado se viera de dos formas
+  // según el camino de cálculo. La pestaña Comercio ya aplica este criterio.
+  return /^-0(\.0*)?$/.test(s) ? s.slice(1) : s;
+};
 const val = (id) => parseFloat($(id).value);
 
 // Lee todos los parámetros y variables exógenas del formulario para el prefijo dado ("sim" o "cmp")
@@ -2443,6 +2483,11 @@ document.querySelectorAll('.tab').forEach(btn => {
 //   Interceptos efectivos calculados: A (demanda), C (oferta)
 //   Pendientes efectivas (ambas positivas): B = −a1, D = b1
 //   Resultados calculados: eqP (P* de equilibrio), eqQ (Q* de equilibrio)
+// Envoltorio sobre shared/mercalab-model.js. Conserva el nombre, la firma y la
+// forma del objeto devuelto para no tocar el resto de la interfaz. La agregación
+// de las exógenas (A, C) es propia del Simulador y se queda aquí; el equilibrio
+// lo resuelve el modelo compartido, en la notación del curso a = A, b = B,
+// c = C, d = D.
 function computeMarket(p) {
   const A = p.a0 + p.a2*p.Y + p.a3*p.Ps + p.a4*p.Pc + p.a5*p.Exp;
   const B = -p.a1;
@@ -2450,9 +2495,9 @@ function computeMarket(p) {
   const D = p.b1;
   const denom = B + D;
   let eqP = NaN, eqQ = NaN;
-  if (Number.isFinite(denom) && denom !== 0) {
-    eqP = (A - C) / denom;
-    eqQ = A - B*eqP;
+  if (window.MERCALAB_SHARED_OK) {
+    const eq = MercaLabModel.equilibrio({a: A, b: B, c: C, d: D});
+    if (eq.ok) { eqP = eq.P; eqQ = eq.Q; }
   }
   return {A, B, C, D, eqP, eqQ, denom};
 }
@@ -2704,28 +2749,52 @@ function computeElasticities(p, m, evalP) {
   // P < Ps_min → oferta no definida en este dominio: solo Epo indefinida
   const supplyUndef = P < Ps_min - 1e-9;
 
+  // Las elasticidades precio pasan por el modelo compartido. Las de ingreso y
+  // cruzadas (Eid, EcdS, EcdC) dependen de la descomposición en exógenas del
+  // Simulador, que el modelo no conoce: se quedan aquí.
+  const ePd = MercaLabModel.elasticidadPunto({tipo: 'demanda', a: m.A, b: m.B}, P);
+  const ePo = supplyUndef ? null
+            : MercaLabModel.elasticidadPunto({tipo: 'oferta', c: m.C, d: m.D}, P);
+
   return {
     P, Qd, Qs, Pd_max, Ps_min, demandZero: false, supplyUndef,
-    Epd:  p.a1 * P / Qd,
+    Epd:  ePd.ok ? ePd.epsilon : null,
     Eid:  p.a2 * p.Y  / Qd,
     EcdS: p.a3 * p.Ps / Qd,
     EcdC: p.a4 * p.Pc / Qd,
     Epo:  supplyUndef ? ('undef:' + fmt(Ps_min, 2)) :
-          (Math.abs(Qs) < 1e-9 ? null : p.b1 * P / Qs)
+          (ePo && ePo.ok ? ePo.epsilon : null)
   };
 }
 
 // ── Excedente del consumidor y productor ─────────────────────────
+// Envoltorio sobre shared/mercalab-model.js. Mantiene el nombre, la firma y las
+// claves devueltas (EC, EP, BT, Pd_max, Ps_min) que usa el resto de la interfaz.
+//
+// CORRECCIÓN respecto de la versión anterior: el EP se calculaba siempre como
+// el triángulo ½·(P − Ps_min)·Q con Ps_min = max(0, −C/D). Cuando C > 0 la
+// oferta ya entrega cantidad positiva a precio cero, el costo marginal es cero
+// entre q = 0 y q = C, y el excedente del productor es un trapecio:
+// ½·P·(C + Q). El cálculo anterior lo subestimaba en ½·P·C. Con C ≤ 0 el
+// resultado es idéntico al de antes.
+//
+// Ps_min se sigue devolviendo con la convención de la interfaz (recortado en
+// cero), porque varios paneles lo muestran como «precio mínimo de oferta».
 function computeSurplus(m) {
+  if (!window.MERCALAB_SHARED_OK) return null;
   if (!Number.isFinite(m.eqP) || !Number.isFinite(m.eqQ)) return null;
   if (m.eqP < 0 || m.eqQ < 0) return null;
   if (m.B <= 0 || m.D <= 0) return null;
   const Pd_max = m.A / m.B;
   const Ps_min = Math.max(0, -m.C / m.D);
   if (m.eqP >= Pd_max || m.eqP < Ps_min - 1e-9) return null;
-  const EC = 0.5 * (Pd_max - m.eqP) * m.eqQ;
-  const EP = 0.5 * (m.eqP - Ps_min) * m.eqQ;
-  return { EC, EP, BT: EC + EP, Pd_max, Ps_min };
+
+  const e = MercaLabModel.excedentes({a: m.A, b: m.B, c: m.C, d: m.D}, m.eqP, m.eqQ);
+  if (!e.ok) return null;
+  return {
+    EC: e.EC, EP: e.EP, BT: e.BT, Pd_max, Ps_min,
+    poligonoEC: e.poligonoEC, poligonoEP: e.poligonoEP
+  };
 }
 
 const elastClass = {
@@ -3730,11 +3799,39 @@ function updateImpuesto() {
     Qt = A - B*Pc;
   }
 
-  // Surplus calculation using direct triangle areas
-  const EC_pre = Number.isFinite(Pd_max) && Pd_max > eqP ? 0.5*(Pd_max-eqP)*eqQ : 0;
-  const EP_pre = eqP > Ps_min ? 0.5*(eqP-Ps_min)*eqQ : 0;
-  const EC_post = Number.isFinite(Pd_max) && Pd_max > Pc && Qt >= 0 ? 0.5*(Pd_max-Pc)*Qt : 0;
-  const EP_post = Pp >= Ps_min && Qt >= 0 ? 0.5*(Pp-Ps_min)*Qt : 0;
+  // Excedentes por el modelo compartido. Antes se calculaban aquí como
+  // triángulos, con el mismo error del EP que computeSurplus: con C > 0 el
+  // excedente del productor es un trapecio. Aquí el error NO se cancelaba al
+  // restar, porque el precio del productor cambia: el ΔEP quedaba desviado en
+  // ½·C·(Pp − P*).
+  //
+  // Tras la cuña hay DOS precios distintos: el comprador paga Pc y el vendedor
+  // recibe Pp. Cada excedente se evalúa en el suyo, con la cantidad transada Qt.
+  // Por eso se usan las funciones de un solo lado y no excedentes(): con un
+  // subsidio, Qt supera lo que se ofrece al precio del comprador, cosa que no
+  // afecta al excedente del consumidor pero sí incumple la condición conjunta.
+  const rectas = {a: A, b: B, c: C, d: D};
+  const ok = window.MERCALAB_SHARED_OK;
+  const ec = (precio, cantidad) => {
+    if (!ok) return null;
+    const e = MercaLabModel.excedenteConsumidor(rectas, precio, cantidad);
+    return e.ok ? e.EC : null;
+  };
+  const ep = (precio, cantidad) => {
+    if (!ok) return null;
+    const e = MercaLabModel.excedenteProductor(rectas, precio, cantidad);
+    return e.ok ? e.EP : null;
+  };
+
+  const ecPre  = ec(eqP, eqQ);
+  const epPre  = ep(eqP, eqQ);
+  const ecPost = Qt >= 0 ? ec(Pc, Qt) : null;
+  const epPost = Qt >= 0 ? ep(Pp, Qt) : null;
+
+  const EC_pre  = (ecPre  !== null && Number.isFinite(Pd_max) && Pd_max > eqP) ? ecPre  : 0;
+  const EP_pre  = (epPre  !== null && eqP > Ps_min) ? epPre : 0;
+  const EC_post = (ecPost !== null && Number.isFinite(Pd_max) && Pd_max > Pc) ? ecPost : 0;
+  const EP_post = (epPost !== null && Pp >= Ps_min) ? epPost : 0;
 
   const dEC = EC_post - EC_pre;
   const dEP = EP_post - EP_pre;

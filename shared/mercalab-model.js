@@ -111,24 +111,10 @@
   function precioOferta(r, q) { return Math.max(0, (q - r.c) / r.d); }
 
   // ── Excedentes (§5.3, corregido) ────────────────────────────────
-  /**
-   * Excedentes para un precio P y una cantidad transada Q.
-   *
-   *   EC = ∫₀^Q [(a − q)/b − P] dq
-   *   EP = ∫₀^Q [P − max(0, (q − c)/d)] dq
-   *
-   * La diferencia con el cálculo anterior de MercaLab está en el EP: cuando
-   * c > 0 la oferta ya entrega una cantidad positiva a precio cero, de modo que
-   * para q entre 0 y c el costo marginal es cero y el excedente del productor
-   * es un trapecio, no un triángulo. Con Q sobre la oferta y c > 0 esto vale
-   * ½·P·(c + Q); con c ≤ 0 se reduce al triángulo ½·(P − Pmin)·Q.
-   *
-   * @param {{a,b,c,d}} r
-   * @param {number} [P] precio; por defecto, el de equilibrio
-   * @param {number} [Q] cantidad transada; por defecto, Qd(P) y Qo(P) (deben coincidir)
-   * @returns {{ok, P, Q, EC, EP, BT, Pmax, Pmin, poligonoEC, poligonoEP}}
-   */
-  function excedentes(r, P, Q) {
+  var TOL_CANTIDAD = 1e-6;
+
+  /** Resuelve precio y cantidad por defecto, comunes a los tres cálculos. */
+  function contexto(r, P, Q) {
     var v = validarRectas(r);
     if (!v.ok) return v;
 
@@ -147,38 +133,92 @@
     }
     if (!esFinito(cantidad)) return mal('La cantidad transada no es un número válido.');
     if (cantidad < -EPS) return mal('La cantidad transada no puede ser negativa.');
-    cantidad = Math.max(0, cantidad);
 
-    if (cantidad > cantidadDemandada(r, precio) + 1e-6) {
-      return mal('La cantidad transada no puede superar lo que se demanda a ese precio.');
+    return { ok: true, eq: eq, precio: precio, cantidad: Math.max(0, cantidad) };
+  }
+
+  /**
+   * Excedente del consumidor a un precio P por una cantidad Q.
+   *
+   *   EC = ∫₀^Q [(a − q)/b − P] dq = (a·Q − Q²/2)/b − P·Q
+   *
+   * Solo depende de la demanda: la condición es Q ≤ Qd(P). Con una cuña fiscal
+   * se evalúa al precio que paga el comprador, donde la cantidad transada puede
+   * superar lo que se ofrece a ese precio (caso del subsidio) sin que eso tenga
+   * nada que ver con el excedente del consumidor.
+   */
+  function excedenteConsumidor(r, P, Q) {
+    var ctx = contexto(r, P, Q);
+    if (!ctx.ok) return ctx;
+    if (ctx.cantidad > cantidadDemandada(r, ctx.precio) + TOL_CANTIDAD) {
+      return mal('La cantidad no puede superar lo que se demanda a ese precio.');
     }
-    if (cantidad > cantidadOfrecida(r, precio) + 1e-6) {
-      return mal('La cantidad transada no puede superar lo que se ofrece a ese precio.');
+    var EC = (r.a * ctx.cantidad - ctx.cantidad * ctx.cantidad / 2) / r.b
+           - ctx.precio * ctx.cantidad;
+    return {
+      ok: true, P: ctx.precio, Q: ctx.cantidad, EC: EC,
+      Pmax: ctx.eq.Pmax, poligono: poligonoEC(r, ctx.precio, ctx.cantidad)
+    };
+  }
+
+  /**
+   * Excedente del productor a un precio P por una cantidad Q.
+   *
+   *   EP = ∫₀^Q [P − max(0, (q − c)/d)] dq
+   *      = P·Q − [ max(0, Q − c)² − max(0, −c)² ] / (2d)
+   *
+   * Aquí está la corrección del §5.3: cuando c > 0 la oferta ya entrega una
+   * cantidad positiva a precio cero, de modo que entre q = 0 y q = c el costo
+   * marginal es cero y el excedente es un trapecio, no un triángulo.
+   *   c ≤ 0      → ½·(P − Pmin)·Q   triángulo (idéntico al cálculo anterior)
+   *   0 < c < Q  → ½·P·(c + Q)      trapecio  (antes se subestimaba en ½·P·c)
+   *   c ≥ Q      → P·Q              rectángulo
+   *
+   * Solo depende de la oferta: la condición es Q ≤ Qo(P).
+   */
+  function excedenteProductor(r, P, Q) {
+    var ctx = contexto(r, P, Q);
+    if (!ctx.ok) return ctx;
+    if (ctx.cantidad > cantidadOfrecida(r, ctx.precio) + TOL_CANTIDAD) {
+      return mal('La cantidad no puede superar lo que se ofrece a ese precio.');
     }
-
-    // EC: ∫₀^Q [(a − q)/b − P] dq = (a·Q − Q²/2)/b − P·Q
-    var EC = (r.a * cantidad - cantidad * cantidad / 2) / r.b - precio * cantidad;
-
-    // EP: P·Q − (1/(2d))·[ max(0, Q − c)² − max(0, −c)² ]
-    //   c ≤ 0      → P·Q − (Q² − 2cQ)/(2d) = ½·(P − Pmin)·Q  (triángulo)
-    //   0 < c < Q  → P·Q − (Q − c)²/(2d)   = ½·P·(c + Q)     (trapecio)
-    //   c ≥ Q      → P·Q                                      (rectángulo)
-    var sobreOferta = Math.max(0, cantidad - r.c);
+    var sobreOferta = Math.max(0, ctx.cantidad - r.c);
     var bajoCero = Math.max(0, -r.c);
-    var EP = precio * cantidad -
+    var EP = ctx.precio * ctx.cantidad -
              (sobreOferta * sobreOferta - bajoCero * bajoCero) / (2 * r.d);
+    return {
+      ok: true, P: ctx.precio, Q: ctx.cantidad, EP: EP,
+      Pmin: ctx.eq.Pmin, poligono: poligonoEP(r, ctx.precio, ctx.cantidad)
+    };
+  }
 
+  /**
+   * Los dos excedentes a un mismo precio. Es el caso habitual: equilibrio
+   * competitivo, o un precio regulado con la cantidad del lado corto. Exige las
+   * dos condiciones, Q ≤ Qd(P) y Q ≤ Qo(P), como dice el §5.3.
+   *
+   * Cuando hay dos precios distintos (impuesto o subsidio), no se usa esta
+   * función: se llama a excedenteConsumidor al precio del comprador y a
+   * excedenteProductor al del vendedor.
+   *
+   * @returns {{ok, P, Q, EC, EP, BT, Pmax, Pmin, poligonoEC, poligonoEP}}
+   */
+  function excedentes(r, P, Q) {
+    var ec = excedenteConsumidor(r, P, Q);
+    if (!ec.ok) return ec;
+    var ep = excedenteProductor(r, P, Q);
+    if (!ep.ok) return ep;
     return {
       ok: true,
-      P: precio,
-      Q: cantidad,
-      EC: EC,
-      EP: EP,
-      BT: EC + EP,
-      Pmax: eq.Pmax,
-      Pmin: eq.Pmin,
-      poligonoEC: poligonoEC(r, precio, cantidad),
-      poligonoEP: poligonoEP(r, precio, cantidad)
+      P: ec.P,
+      Q: ec.Q,
+      EC: ec.EC,
+      EP: ep.EP,
+      BT: ec.EC + ep.EP,
+      Pmax: ec.Pmax,
+      Pmin: ep.Pmin,
+      poligonoEC: ec.poligono,
+      poligonoEP: ep.poligono
     };
   }
 
@@ -313,6 +353,8 @@
     precioDemanda: precioDemanda,
     precioOferta: precioOferta,
     excedentes: excedentes,
+    excedenteConsumidor: excedenteConsumidor,
+    excedenteProductor: excedenteProductor,
     poligonoEC: poligonoEC,
     poligonoEP: poligonoEP,
     elasticidadPunto: elasticidadPunto,

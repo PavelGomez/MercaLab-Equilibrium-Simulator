@@ -1,0 +1,323 @@
+// Pruebas de caracterización (§13 del encargo, regla 1).
+//
+// Fijan el comportamiento de index.html contra test/snapshot/presets.json,
+// generado desde el archivo intacto antes del refactor de la fase 0.
+//
+// Si una de estas pruebas falla, lo que cambió es el comportamiento visible de
+// MercaLab. La instantánea NO se regenera para hacerla pasar: o el cambio es un
+// error que hay que arreglar, o es deliberado y se documenta en el CHANGELOG
+// con el antes y el después (ver DIFERENCIAS_ACEPTADAS abajo).
+
+const { test, describe, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const { abrirMercaLab, RAIZ } = require('./helpers/dom.js');
+const { ESCENARIOS } = require('./helpers/escenarios.js');
+const { capturar } = require('./helpers/capturar.js');
+
+const INSTANTANEA = JSON.parse(
+  fs.readFileSync(path.join(RAIZ, 'test', 'snapshot', 'presets.json'), 'utf8'),
+);
+
+// ── Diferencias deliberadas respecto de la instantánea ────────────
+// Cada entrada necesita una razón. Cualquier otra diferencia es un fallo.
+const DIFERENCIAS_ACEPTADAS = {
+  // Corrección del EP con c > 0 (§5.3 del encargo). Estos dos escenarios se
+  // añadieron a la instantánea justamente para dejar constancia del error.
+  'excedentes/trapecio-260-4-10-6': {
+    razon: 'EP con c > 0 es un trapecio, no un triángulo: ½·P·(c+Q) = ½·25·170. '
+         + 'excRatios se deriva de EC/BT y EP/BT, así que se mueve por construcción.',
+    soloEstos: ['excEP', 'excBT', 'excRatios'],
+  },
+  'imp/impuesto-trapecio-260-4-10-6': {
+    razon: 'Mismo error del EP en updateImpuesto. El ΔEP pasa de −298 a −308.',
+    soloEstos: ['impWelfareRow', 'impResultsBody', 'impWelfareSummary', 'impVerification'],
+  },
+  'imp/subsidio-trapecio-260-4-10-6': {
+    razon: 'Mismo error del EP en updateImpuesto, rama del subsidio.',
+    soloEstos: ['impWelfareRow', 'impResultsBody', 'impWelfareSummary', 'impVerification'],
+  },
+  'preg/techo-trapecio-260-4-10-6': {
+    razon: 'Precios regulados descompone el bienestar en áreas A/B/C y no usa '
+         + 'computeSurplus: no debería cambiar. Se vigila igual.',
+    soloEstos: [],
+  },
+};
+
+// Diferencia aceptada en CUALQUIER escenario: fmt ya no imprime «-0».
+// El cero negativo de coma flotante no significa nada para quien lee, y hacía
+// que un mismo resultado se mostrara de dos formas según el camino de cálculo.
+// La pestaña Comercio ya aplicaba este criterio en su fmt local.
+const sinCeroNegativo = (s) =>
+  typeof s === 'string' ? s.replace(/-0(?![.,]?[1-9])(?![\d])/g, '0') : s;
+
+function diferencias(esperado, real) {
+  const fuera = [];
+  for (const id of Object.keys(esperado)) {
+    if (esperado[id] === real[id]) continue;
+    if (sinCeroNegativo(esperado[id]) === sinCeroNegativo(real[id])) continue;
+    fuera.push({ id, antes: esperado[id], ahora: real[id] });
+  }
+  return fuera;
+}
+
+describe('caracterización de los ejemplos precargados', () => {
+  for (const esc of ESCENARIOS) {
+    test(esc.nombre, async () => {
+      const guardado = INSTANTANEA.escenarios[esc.nombre];
+      assert.ok(guardado, `falta ${esc.nombre} en la instantánea; corre npm run instantanea`);
+
+      const ml = await abrirMercaLab({ silenciar: true });
+      try {
+        esc.aplicar(ml);
+        const ahora = capturar(ml, esc);
+
+        assert.equal(ml.errores.length, 0,
+          `la página lanzó errores: ${ml.errores.map((e) => e.message.split('\n')[0]).join(' | ')}`);
+        assert.equal(ml.peticionesDeRed.length, 0,
+          `la página hizo ${ml.peticionesDeRed.length} petición(es) de red`);
+
+        const permitido = DIFERENCIAS_ACEPTADAS[esc.nombre];
+        const cambios = diferencias(guardado.salidas, ahora.salidas);
+
+        if (!permitido) {
+          assert.deepEqual(cambios, [],
+            'cambiaron salidas que debían quedar iguales:\n' +
+            cambios.map((c) => `  ${c.id}\n    antes: ${c.antes}\n    ahora: ${c.ahora}`).join('\n'));
+        } else {
+          const ids = permitido.soloEstos ||
+            Object.keys(permitido).filter((k) => k !== 'razon' && k !== 'soloEstos');
+          const inesperados = cambios.filter((c) => !ids.includes(c.id));
+          assert.deepEqual(inesperados, [],
+            `en ${esc.nombre} solo se aceptan cambios en [${ids.join(', ')}] ` +
+            `(${permitido.razon}), pero también cambiaron:\n` +
+            inesperados.map((c) => `  ${c.id}\n    antes: ${c.antes}\n    ahora: ${c.ahora}`).join('\n'));
+        }
+
+        // Los polígonos y rótulos del SVG se vigilan en todos los escenarios
+        // salvo donde la corrección del EP los mueve legítimamente.
+        if (!permitido) {
+          assert.deepEqual(ahora.poligonos, guardado.poligonos,
+            'cambió el dibujo del gráfico');
+        }
+
+        if (guardado.visibilidad) {
+          assert.deepEqual(ahora.visibilidad, guardado.visibilidad,
+            'cambió qué paneles se ocultan');
+        }
+      } finally {
+        ml.cerrar();
+      }
+    });
+  }
+});
+
+describe('navegación: ids, alias y modo de enseñanza', () => {
+  let ml;
+  before(async () => { ml = await abrirMercaLab({ silenciar: true }); });
+  after(() => ml && ml.cerrar());
+
+  const PESTANAS = ['inicio', 'simulador', 'comparador', 'casos', 'marco-teorico',
+                    'cadenas', 'excedentes', 'intervenciones', 'comercio'];
+
+  test('las nueve pestañas siguen existiendo con sus ids', () => {
+    const botones = [...ml.document.querySelectorAll('.tab')].map((b) => b.dataset.target);
+    assert.deepEqual(botones, PESTANAS);
+    for (const id of PESTANAS) {
+      assert.ok(ml.document.getElementById(id), `falta la sección ${id}`);
+    }
+  });
+
+  test('activateTab activa la sección y desactiva las demás', () => {
+    for (const id of PESTANAS) {
+      ml.window.activateTab(id);
+      const activas = [...ml.document.querySelectorAll('.section.active')].map((s) => s.id);
+      assert.deepEqual(activas, [id], `activateTab('${id}')`);
+      const botonesActivos = [...ml.document.querySelectorAll('.tab.active')]
+        .map((b) => b.dataset.target);
+      assert.deepEqual(botonesActivos, [id], `el botón de '${id}' debe quedar activo`);
+    }
+  });
+
+  test('los alias antiguos redirigen a marco-teorico', () => {
+    for (const alias of ['supuestos', 'politica', 'uso']) {
+      ml.window.activateTab(alias);
+      const activas = [...ml.document.querySelectorAll('.section.active')].map((s) => s.id);
+      assert.deepEqual(activas, ['marco-teorico'], `activateTab('${alias}')`);
+    }
+  });
+
+  test('goToAnchor redirige igual y no rompe', () => {
+    ml.window.goToAnchor('uso', 'caso-0');
+    const activas = [...ml.document.querySelectorAll('.section.active')].map((s) => s.id);
+    assert.deepEqual(activas, ['marco-teorico']);
+    assert.doesNotThrow(() => ml.window.goToAnchor('casos', 'no-existe-este-ancla'));
+  });
+
+  test('un clic en el botón de pestaña hace lo mismo que activateTab', () => {
+    const boton = ml.document.querySelector('.tab[data-target="excedentes"]');
+    boton.click();
+    const activas = [...ml.document.querySelectorAll('.section.active')].map((s) => s.id);
+    assert.deepEqual(activas, ['excedentes']);
+  });
+
+  test('las subpestañas de Intervenciones siguen alternando', () => {
+    const subtabs = [...ml.document.querySelectorAll('.subtab')].map((b) => b.dataset.subtarget);
+    assert.deepEqual(subtabs, ['preg-panel', 'imp-panel']);
+    ml.document.querySelector('.subtab[data-subtarget="imp-panel"]').click();
+    assert.ok(ml.document.getElementById('imp-panel').classList.contains('active'));
+    assert.equal(ml.document.getElementById('preg-panel').classList.contains('active'), false);
+  });
+
+  test('el modo Práctica vuelve a mostrar lo que Evaluación oculta', () => {
+    ml.window.applyCase('ingreso_alza');
+    ml.window.applyTeachingMode('evaluation');
+    assert.equal(ml.document.getElementById('caseActiveInterp').style.display, 'none');
+    ml.window.applyTeachingMode('practice');
+    assert.notEqual(ml.document.getElementById('caseActiveInterp').style.display, 'none');
+    assert.match(ml.document.getElementById('teachingModeLabel').textContent, /práctica/i);
+  });
+});
+
+describe('los tres botones «Sincronizar con Simulador»', () => {
+  // El encargo (§2) dice que hay uno, en Intervenciones. Hay tres, y los tres
+  // destinos están en forma directa, así que copian A, B, C, D sin convertir.
+  const DESTINOS = [
+    { fn: 'syncToExcedentes', campos: ['exc_A', 'exc_B', 'exc_C', 'exc_D'] },
+    { fn: 'syncToIntPreg', campos: ['preg_A', 'preg_B', 'preg_C', 'preg_D'] },
+    { fn: 'syncToIntImp', campos: ['imp_A', 'imp_B', 'imp_C', 'imp_D'] },
+  ];
+
+  for (const { fn, campos } of DESTINOS) {
+    test(`${fn} copia el mercado del Simulador`, async () => {
+      const ml = await abrirMercaLab({ silenciar: true });
+      try {
+        ml.document.getElementById('sim_reset').click();
+        const p = ml.window.readParams('sim');
+        const m = ml.window.computeMarket(p);
+        ml.window[fn]();
+        const leidos = campos.map((id) => parseFloat(ml.document.getElementById(id).value));
+        const esperados = [m.A, m.B, m.C, m.D];
+        for (let i = 0; i < 4; i++) {
+          assert.ok(Math.abs(leidos[i] - esperados[i]) < 1e-6,
+            `${campos[i]}: se esperaba ${esperados[i]} y se obtuvo ${leidos[i]}`);
+        }
+      } finally {
+        ml.cerrar();
+      }
+    });
+  }
+});
+
+describe('regla 2: sin red y sin terceros', () => {
+  test('cargar la página no hace ninguna petición de red', async () => {
+    const ml = await abrirMercaLab({ silenciar: true });
+    try {
+      assert.deepEqual(ml.peticionesDeRed, []);
+      assert.equal(ml.errores.length, 0);
+    } finally {
+      ml.cerrar();
+    }
+  });
+
+  test('no hay ningún recurso externo en el HTML', () => {
+    const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+    const externos = html.match(/(?:src|href)\s*=\s*["']https?:\/\/[^"']+/gi) || [];
+    const noEnlaces = externos.filter((u) => /src\s*=/i.test(u));
+    assert.deepEqual(noEnlaces, [],
+      `hay recursos externos cargados: ${noEnlaces.join(', ')}`);
+  });
+
+  test('el modelo compartido se carga antes del código propio', () => {
+    const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+    const posAreas = html.indexOf('shared/mercalab-areas.js');
+    const posModelo = html.indexOf('shared/mercalab-model.js');
+    const posComputeMarket = html.indexOf('function computeMarket');
+    assert.ok(posAreas > 0, 'falta el <script src> de mercalab-areas.js');
+    assert.ok(posModelo > posAreas, 'mercalab-model.js debe ir después de mercalab-areas.js');
+    assert.ok(posComputeMarket > posModelo, 'el código propio debe ir después de shared/');
+  });
+});
+
+describe('corrección del EP con c > 0 (§5.3): valores correctos, no solo distintos', () => {
+  // Las diferencias aceptadas de arriba dicen «esto puede cambiar». Estas
+  // pruebas dicen «y tiene que cambiar a ESTO».
+  const RECTAS = { A: 260, B: 4, C: 10, D: 6 };  // Qd = 260 − 4P, Qo = 10 + 6P
+
+  test('Excedentes: EC 3.200, EP 2.125 (antes 2.000), BT 5.325', async () => {
+    const ml = await abrirMercaLab({ silenciar: true });
+    try {
+      for (const k of ['A', 'B', 'C', 'D']) {
+        const el = ml.document.getElementById('exc_' + k);
+        el.value = String(RECTAS[k]);
+        el.dispatchEvent(new ml.window.Event('input', { bubbles: true }));
+      }
+      const leer = (id) => ml.document.getElementById(id).textContent.trim();
+      assert.equal(leer('excP'), '25');
+      assert.equal(leer('excQ'), '160');
+      assert.equal(leer('excEC'), '3200');
+      assert.equal(leer('excEP'), '2125', 'EP debe ser el trapecio ½·25·(10+160)');
+      assert.equal(leer('excBT'), '5325');
+    } finally {
+      ml.cerrar();
+    }
+  });
+
+  test('el modelo y la interfaz dan el mismo EP', async () => {
+    const ml = await abrirMercaLab({ silenciar: true });
+    try {
+      const M = require('../shared/mercalab-model.js');
+      const delModelo = M.excedentes({ a: 260, b: 4, c: 10, d: 6 });
+      const m = { A: 260, B: 4, C: 10, D: 6, eqP: 25, eqQ: 160 };
+      const deLaInterfaz = ml.window.computeSurplus(m);
+      assert.ok(Math.abs(delModelo.EP - deLaInterfaz.EP) < 1e-9,
+        `modelo ${delModelo.EP} vs interfaz ${deLaInterfaz.EP}`);
+      assert.ok(Math.abs(delModelo.EC - deLaInterfaz.EC) < 1e-9,
+        `modelo ${delModelo.EC} vs interfaz ${deLaInterfaz.EC}`);
+    } finally {
+      ml.cerrar();
+    }
+  });
+
+  test('Impuestos: ΔEP pasa de −298 a −308 y la identidad contable cierra', async () => {
+    const ml = await abrirMercaLab({ silenciar: true });
+    try {
+      for (const k of ['A', 'B', 'C', 'D']) {
+        const el = ml.document.getElementById('imp_' + k);
+        el.value = String(RECTAS[k]);
+        el.dispatchEvent(new ml.window.Event('input', { bubbles: true }));
+      }
+      ml.document.getElementById('imp_type_tax').click();
+      const monto = ml.document.getElementById('imp_amount');
+      monto.value = '5';
+      monto.dispatchEvent(new ml.window.Event('input', { bubbles: true }));
+
+      const fila = ml.document.getElementById('impWelfareRow').textContent;
+      assert.match(fila, /ΔEC-462/, 'ΔEC no cambia: el EC nunca estuvo mal');
+      assert.match(fila, /ΔEP-308/, 'ΔEP corregido (antes −298)');
+
+      const ver = ml.document.getElementById('impVerification').textContent;
+      assert.match(ver, /=\s*0\s*\(≈ 0\)/,
+        `la identidad ΔEC+ΔEP+Recaud.+PPM debe cerrar en 0; dice: ${ver}`);
+    } finally {
+      ml.cerrar();
+    }
+  });
+});
+
+describe('aviso cuando falta shared/', () => {
+  test('el aviso existe y arranca oculto', async () => {
+    const ml = await abrirMercaLab({ silenciar: true });
+    try {
+      const aviso = ml.document.getElementById('sharedMissing');
+      assert.ok(aviso, 'falta el aviso #sharedMissing');
+      assert.equal(aviso.style.display, 'none', 'con shared/ cargado debe estar oculto');
+      assert.equal(aviso.getAttribute('role'), 'alert');
+      assert.equal(ml.window.MERCALAB_SHARED_OK, true);
+    } finally {
+      ml.cerrar();
+    }
+  });
+});
