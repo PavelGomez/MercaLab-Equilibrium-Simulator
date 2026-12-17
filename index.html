@@ -2668,18 +2668,36 @@ function svgChart(el, series, eqPoints, title='', opts={}) {
     const xEqQ = xForQ(s.eqQ, qTop, w, mg);
     const yEqP  = yForP(s.eqP,  pTop, h, mg);
 
-    // EC: triangle (0, Pd_max) — (0, P*) — (Q*, P*)
+    // Los polígonos vienen del modelo compartido: son los MISMOS vértices con
+    // los que se calcula la cifra, de modo que el área dibujada y el número no
+    // puedan discrepar (regla 5 y criterio de aceptación 4). Importa sobre todo
+    // en el EP con c > 0, donde la región tiene un quiebre en (c, 0) y no es un
+    // triángulo: dibujarla como triángulo haría que el gráfico contradijera la
+    // cifra corregida.
+    const aPuntos = (poligono) => poligono
+      .map(([q, p]) => `${xForQ(Math.min(q, qTop), qTop, w, mg)},${yForP(Math.min(p, pTop), pTop, h, mg)}`)
+      .join(' ');
+
+    // EC
     if (s.Pd_max <= pTop * 1.01) {
       const yPdMax = yForP(Math.min(s.Pd_max, pTop), pTop, h, mg);
-      out += `<polygon points="${x0},${yPdMax} ${x0},${yEqP} ${xEqQ},${yEqP}" fill="rgba(53,92,222,0.22)" stroke="none"/>`;
+      const puntosEC = (s.poligonoEC && s.poligonoEC.length >= 3)
+        ? aPuntos(s.poligonoEC)
+        : `${x0},${yPdMax} ${x0},${yEqP} ${xEqQ},${yEqP}`;
+      out += `<polygon points="${puntosEC}" fill="rgba(53,92,222,0.22)" stroke="none"/>`;
       const ecLabelX = x0 + (xEqQ - x0) * 0.22;
       const ecLabelY = yPdMax + (yEqP - yPdMax) * 0.45;
       out += `<text x="${ecLabelX}" y="${ecLabelY}" text-anchor="middle" style="font-size:11px;fill:#355cde;font-weight:700;">EC</text>`;
     }
-    // EP: triangle (0, Ps_min) — (0, P*) — (Q*, P*)
-    if (Number.isFinite(s.Ps_min) && s.Ps_min >= 0 && s.Ps_min < s.eqP) {
-      const yPsMin = yForP(s.Ps_min, pTop, h, mg);
-      out += `<polygon points="${x0},${yPsMin} ${x0},${yEqP} ${xEqQ},${yEqP}" fill="rgba(15,118,110,0.22)" stroke="none"/>`;
+    // EP. Con c > 0 el polígono baja hasta el eje y pasa por (c, 0), así que la
+    // condición Ps_min < eqP del triángulo ya no basta para decidir si hay área.
+    const hayPoligonoEP = s.poligonoEP && s.poligonoEP.length >= 3;
+    if (hayPoligonoEP || (Number.isFinite(s.Ps_min) && s.Ps_min >= 0 && s.Ps_min < s.eqP)) {
+      const yPsMin = yForP(Math.max(0, Math.min(s.Ps_min, pTop)), pTop, h, mg);
+      const puntosEP = hayPoligonoEP
+        ? aPuntos(s.poligonoEP)
+        : `${x0},${yPsMin} ${x0},${yEqP} ${xEqQ},${yEqP}`;
+      out += `<polygon points="${puntosEP}" fill="rgba(15,118,110,0.22)" stroke="none"/>`;
       const epLabelX = x0 + (xEqQ - x0) * 0.22;
       const epLabelY = yEqP - (yEqP - yPsMin) * 0.45;
       out += `<text x="${epLabelX}" y="${epLabelY}" text-anchor="middle" style="font-size:11px;fill:#0f766e;font-weight:700;">EP</text>`;
@@ -3143,7 +3161,8 @@ function updateSim() {
 
   // Chart with surplus shading and domain labels
   const chartOpts = {
-    shade: surplus ? [{Pd_max: surplus.Pd_max, Ps_min: surplus.Ps_min, eqP: m.eqP, eqQ: m.eqQ}] : [],
+    shade: surplus ? [{Pd_max: surplus.Pd_max, Ps_min: surplus.Ps_min, eqP: m.eqP, eqQ: m.eqQ,
+                       poligonoEC: surplus.poligonoEC, poligonoEP: surplus.poligonoEP}] : [],
     domainLabels: (m.B > 0 && m.D > 0) ? [{pdMax: m.A / m.B, psMin: Math.max(0, -m.C / m.D)}] : []
   };
   svgChart($('simChart'), [
@@ -3234,7 +3253,8 @@ function updateCmp() {
   $('cmpDeltaBT').textContent = fmtDelta(sb && sb.BT, sp && sp.BT);
 
   // Chart with shading for post-shock equilibrium + dashed lines for both
-  const cmpShade = sp ? [{Pd_max: sp.Pd_max, Ps_min: sp.Ps_min, eqP: mp.eqP, eqQ: mp.eqQ}] : [];
+  const cmpShade = sp ? [{Pd_max: sp.Pd_max, Ps_min: sp.Ps_min, eqP: mp.eqP, eqQ: mp.eqQ,
+                          poligonoEC: sp.poligonoEC, poligonoEP: sp.poligonoEP}] : [];
   const cmpDomLabels = (mp.B > 0 && mp.D > 0) ? [{pdMax: mp.A / mp.B, psMin: Math.max(0, -mp.C / mp.D)}] : [];
   svgChart($('cmpChart'), [
     {type:'demand', market:mb, color:'#355cde'},
@@ -3254,7 +3274,8 @@ function renderExampleChart() {
   const post = {A:120, B:1, C:-60, D:2, eqP:60, eqQ:60};
   // Solo sombrear el equilibrio base para evitar solapamiento de etiquetas EC/EP
   const sb = computeSurplus(base);
-  const shades = sb ? [{Pd_max: sb.Pd_max, Ps_min: sb.Ps_min, eqP: base.eqP, eqQ: base.eqQ}] : [];
+  const shades = sb ? [{Pd_max: sb.Pd_max, Ps_min: sb.Ps_min, eqP: base.eqP, eqQ: base.eqQ,
+                        poligonoEC: sb.poligonoEC, poligonoEP: sb.poligonoEP}] : [];
   const domLabels = [{pdMax: base.A / base.B, psMin: Math.max(0, -base.C / base.D)}];
   svgChart($('exampleChart'), [
     {type:'demand', market:base, color:'#355cde'},
@@ -3526,7 +3547,8 @@ function updateExcedentes() {
 
   if (chartEl) {
     const opts = {
-      shade: surplus ? [{Pd_max:surplus.Pd_max, Ps_min:surplus.Ps_min, eqP, eqQ}] : [],
+      shade: surplus ? [{Pd_max:surplus.Pd_max, Ps_min:surplus.Ps_min, eqP, eqQ,
+                         poligonoEC: surplus.poligonoEC, poligonoEP: surplus.poligonoEP}] : [],
       domainLabels: (B>0&&D>0) ? [{pdMax:A/B, psMin:Math.max(0,-C/D)}] : []
     };
     svgChart(chartEl,

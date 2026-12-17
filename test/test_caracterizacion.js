@@ -14,6 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { abrirMercaLab, RAIZ } = require('./helpers/dom.js');
+const Areas = require('../shared/mercalab-areas.js');
 const { ESCENARIOS } = require('./helpers/escenarios.js');
 const { capturar } = require('./helpers/capturar.js');
 
@@ -62,6 +63,37 @@ const DIFERENCIAS_ACEPTADAS = {
 const sinCeroNegativo = (s) =>
   typeof s === 'string' ? s.replace(/-0(?![.,]?[1-9])(?![\d])/g, '0') : s;
 
+// Los polígonos se comparan por geometría, no por la cadena `points`. Enumerar
+// los mismos vértices desde otro punto de partida dibuja exactamente la misma
+// figura, y eso no es una regresión. Lo que sí lo es: que cambie el conjunto de
+// vértices o el área.
+function canonizarPoligono(puntos) {
+  if (typeof puntos !== 'string') return puntos;
+  const vertices = puntos.trim().split(/\s+/)
+    .map((par) => par.split(',').map(Number))
+    .filter((v) => v.length === 2 && v.every(Number.isFinite));
+  const area = Areas.shoelace(vertices);
+  const ordenados = vertices
+    .map(([x, y]) => `${x.toFixed(6)},${y.toFixed(6)}`)
+    .sort()
+    .join(' ');
+  return `n=${vertices.length} area=${area.toFixed(6)} ${ordenados}`;
+}
+
+function canonizarGraficos(graficos) {
+  const fuera = {};
+  for (const id of Object.keys(graficos || {})) {
+    const g = graficos[id];
+    if (!g) { fuera[id] = g; continue; }
+    fuera[id] = {
+      polygons: (g.polygons || []).map(canonizarPoligono).sort(),
+      polylines: g.polylines,
+      textos: g.textos,
+    };
+  }
+  return fuera;
+}
+
 function diferencias(esperado, real) {
   const fuera = [];
   for (const id of Object.keys(esperado)) {
@@ -108,7 +140,9 @@ describe('caracterización de los ejemplos precargados', () => {
         // Los polígonos y rótulos del SVG se vigilan en todos los escenarios
         // salvo donde la corrección del EP los mueve legítimamente.
         if (!permitido) {
-          assert.deepEqual(ahora.poligonos, guardado.poligonos,
+          assert.deepEqual(
+            canonizarGraficos(ahora.poligonos),
+            canonizarGraficos(guardado.poligonos),
             'cambió el dibujo del gráfico');
         }
 
