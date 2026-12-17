@@ -596,6 +596,7 @@ hr.sep {
 }
 .welfare-kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .welfare-kpi .value { font-size: 16px; font-weight: 700; margin-top: 2px; font-family: monospace; }
+.welfare-kpi .kpi-rotulo { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 1px; }
 .welfare-kpi.pos  { background: var(--soft-green); border-color: #b8ddc2; }
 .welfare-kpi.neg  { background: var(--soft-rose);  border-color: #f2d2c9; }
 .welfare-kpi.gov  { background: var(--soft-teal);  border-color: #caebea; }
@@ -3503,12 +3504,16 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
 }
 
 // ── Helper: welfare KPI tile ─────────────────────────────────────────
-function welfareKpi(label, value, cls, note) {
-  const sign = Number.isFinite(value) && value > 0 ? '+' : '';
+// `rotulo` (opcional) va justo bajo el número y lo muestra sin «+»: sirve
+// para montos que son siempre positivos y cuyo sentido dice el rótulo, como la
+// pérdida de eficiencia («se resta del bienestar», §7.6.2 del encargo).
+function welfareKpi(label, value, cls, note, rotulo) {
+  const sign = !rotulo && Number.isFinite(value) && value > 0 ? '+' : '';
   const disp = Number.isFinite(value) ? sign + fmt(value) : '—';
   return `<div class="welfare-kpi ${cls}">` +
     `<div class="label">${label}</div>` +
     `<div class="value">${disp}</div>` +
+    (rotulo ? `<div class="kpi-rotulo">${rotulo}</div>` : '') +
     (note ? `<div style="font-size:10px;color:var(--muted);margin-top:3px;">${note}</div>` : '') +
     `</div>`;
 }
@@ -3969,7 +3974,9 @@ function updateImpuesto() {
     welfareKpi('ΔEC', dEC, welfareClass(dEC), isTax ? 'Pérdida consumidores' : 'Ganancia consumidores') +
     welfareKpi('ΔEP', dEP, welfareClass(dEP), isTax ? 'Pérdida productores'  : 'Ganancia productores') +
     welfareKpi(isTax ? 'Recaudación' : 'Costo fiscal (−)', isTax?t*Qt:-t*Qt, 'gov', isTax ? `t·Qt = ${fmt(t*Qt)}` : `s·Qsub = −${fmt(t*Qt)}`) +
-    welfareKpi(isTax ? 'PPM' : 'PIE', -PPM, 'loss', '½·t·|Q*−Qt|');
+    // Monto positivo, igual al término que suma la línea de verificación;
+    // el rótulo dice que se resta (§7.6.2). El cálculo no cambia.
+    welfareKpi(isTax ? 'PPM' : 'PIE', PPM, 'loss', '½·t·|Q*−Qt|', 'se resta del bienestar');
 
   const sumEl = $('impWelfareSummary');
   if (sumEl) sumEl.innerHTML = isTax

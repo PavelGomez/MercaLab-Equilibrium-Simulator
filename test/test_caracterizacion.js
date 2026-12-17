@@ -17,7 +17,7 @@ const { abrirMercaLab, RAIZ } = require('./helpers/dom.js');
 const Areas = require('../shared/mercalab-areas.js');
 const { ESCENARIOS } = require('./helpers/escenarios.js');
 const { capturar } = require('./helpers/capturar.js');
-const { cifrasMalEscritas } = require('./helpers/cifras.js');
+const { cifrasMalEscritas, leerCifra } = require('./helpers/cifras.js');
 
 const INSTANTANEA = JSON.parse(
   fs.readFileSync(path.join(RAIZ, 'test', 'snapshot', 'presets.json'), 'utf8'),
@@ -87,6 +87,23 @@ const sinFormatoCL = (s) =>
 
 const normalizado = (s) => sinCeroNegativo(sinFormatoCL(s));
 
+// Diferencia aceptada en la tarjeta de pérdida de eficiencia de Impuestos y
+// Subsidios (§7.6.2 del encargo, fase 1). Antes decía «PPM -15»; desde la
+// v1.2.0 dice «PPM 15» con el rótulo «se resta del bienestar» bajo el número,
+// igual que la línea de verificación, que siempre sumó +PPM. Se quitan el
+// signo y el rótulo en los dos lados: el monto debe seguir siendo el mismo.
+const sinSignoDePerdida = (s) =>
+  typeof s === 'string'
+    ? s.replace(/(PPM|PIE)[-−]?(?=\d)/g, '$1').replace(/se resta del bienestar/g, '')
+    : s;
+
+const NORMALIZACION_POR_CAMPO = { impWelfareRow: sinSignoDePerdida };
+
+function normalizadoCampo(id, s) {
+  const propio = NORMALIZACION_POR_CAMPO[id];
+  return normalizado(propio ? propio(s) : s);
+}
+
 // Los polígonos se comparan por geometría, no por la cadena `points`. Enumerar
 // los mismos vértices desde otro punto de partida dibuja exactamente la misma
 // figura, y eso no es una regresión. Lo que sí lo es: que cambie el conjunto de
@@ -122,7 +139,7 @@ function diferencias(esperado, real) {
   const fuera = [];
   for (const id of Object.keys(esperado)) {
     if (esperado[id] === real[id]) continue;
-    if (normalizado(esperado[id]) === normalizado(real[id])) continue;
+    if (normalizadoCampo(id, esperado[id]) === normalizadoCampo(id, real[id])) continue;
     fuera.push({ id, antes: esperado[id], ahora: real[id] });
   }
   return fuera;
@@ -411,6 +428,42 @@ describe('la identidad contable de Impuestos y Subsidios cierra en cero', () => 
         const ver = ml.document.getElementById('impVerification').textContent;
         assert.match(ver, /=\s*0\s*\(≈ 0\)$/,
           `la identidad debe cerrar en 0; dice: ${ver}`);
+      } finally {
+        ml.cerrar();
+      }
+    });
+  }
+});
+
+describe('tarjeta PPM/PIE: positiva e igual a la verificación (§7.6.2)', () => {
+  // La tarjeta de la pérdida de eficiencia muestra el monto positivo con el
+  // rótulo «se resta del bienestar», y ese monto es el mismo término que suma
+  // la línea de verificación. Antes la tarjeta decía −PPM y la línea +PPM.
+  const DE_IMPUESTOS = ESCENARIOS.filter((e) => e.nombre.startsWith('imp/') && e.nombre !== 'imp/vacio');
+
+  test('hay escenarios precargados de Impuestos y Subsidios que revisar', () => {
+    assert.ok(DE_IMPUESTOS.length >= 5, `solo ${DE_IMPUESTOS.length}`);
+  });
+
+  for (const esc of DE_IMPUESTOS) {
+    test(esc.nombre, async () => {
+      const ml = await abrirMercaLab({ silenciar: true });
+      try {
+        esc.aplicar(ml);
+        const tarjeta = ml.document.querySelector('#impWelfareRow .welfare-kpi.loss');
+        assert.ok(tarjeta, 'falta la tarjeta de la pérdida de eficiencia');
+        const enTarjeta = tarjeta.querySelector('.value').textContent.trim();
+        assert.equal(tarjeta.querySelector('.kpi-rotulo').textContent.trim(),
+          'se resta del bienestar');
+
+        // «Verificación: … + 15 = 0 (≈ 0)»: el término justo antes del «=» final.
+        const ver = ml.document.getElementById('impVerification').textContent;
+        const m = ver.match(/\+\s*(\S+)\s*=\s*\S+\s*\(≈ 0\)\s*$/);
+        assert.ok(m, `no se encontró el término PPM en: ${ver}`);
+
+        assert.equal(enTarjeta, m[1], 'la tarjeta y la verificación deben decir lo mismo');
+        const valor = leerCifra(enTarjeta);
+        assert.ok(Number.isFinite(valor) && valor >= 0, `la tarjeta dice ${enTarjeta}`);
       } finally {
         ml.cerrar();
       }
