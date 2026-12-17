@@ -2,7 +2,7 @@
 %“Œ‹ž ReportLab Generated PDF document (opensource)
 1 0 obj
 <<
-/F1 2 0 R /F2 3 0 R /F3 7 0 R
+/F1 2 0 R /F2 3 0 R /F3 8 0 R
 >>
 endobj
 2 0 obj
@@ -19,31 +19,38 @@ endobj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/)
->> /Border [ 0 0 0 ] /Rect [ 117.41 618 390.28 630 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 119.7595 618.7 378.986 630.1 ] /Subtype /Link /Type /Annot
 >>
 endobj
 5 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://github.com/pavelgomez/MercaLab-Equilibrium-Simulator)
->> /Border [ 0 0 0 ] /Rect [ 148.53 598 429.73 610 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 149.3235 599.2 416.4635 610.6 ] /Subtype /Link /Type /Annot
 >>
 endobj
 6 0 obj
 <<
 /A <<
 /S /URI /Type /Action /URI (https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode)
->> /Border [ 0 0 0 ] /Rect [ 146.87 538 414.75 550 ] /Subtype /Link /Type /Annot
+>> /Border [ 0 0 0 ] /Rect [ 147.7465 546.7 402.2325 558.1 ] /Subtype /Link /Type /Annot
 >>
 endobj
 7 0 obj
 <<
-/BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+/A <<
+/S /URI /Type /Action /URI (https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/marca/)
+>> /Border [ 0 0 0 ] /Rect [ 96 177.4 384.2585 188.8 ] /Subtype /Link /Type /Annot
 >>
 endobj
 8 0 obj
 <<
-/Annots [ 4 0 R 5 0 R 6 0 R ] /Contents 12 0 R /MediaBox [ 0 0 612 792 ] /Parent 11 0 R /Resources <<
+/BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+9 0 obj
+<<
+/Annots [ 4 0 R 5 0 R 6 0 R 7 0 R ] /Contents 13 0 R /MediaBox [ 0 0 612 792 ] /Parent 12 0 R /Resources <<
 /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >> /Rotate 0 
   /Trans <<
@@ -51,54 +58,55 @@ endobj
 >> /Type /Page
 >>
 endobj
-9 0 obj
-<<
-/PageMode /UseNone /Pages 11 0 R /Type /Catalog
->>
-endobj
 10 0 obj
 <<
-/Author (\(anonymous\)) /CreationDate (D:20260417002813+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20260417002813+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
-  /Subject (\(unspecified\)) /Title (\(anonymous\)) /Trapped /False
+/PageMode /UseNone /Pages 12 0 R /Type /Catalog
 >>
 endobj
 11 0 obj
 <<
-/Count 1 /Kids [ 8 0 R ] /Type /Pages
+/Author (P\341vel G\363mez Valera) /CreationDate (D:20261217144257-03'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261217144257-03'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (\(unspecified\)) /Title (Licencia \267 MercaLab Equilibrium Simulator) /Trapped /False
 >>
 endobj
 12 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 1596
+/Count 1 /Kids [ 9 0 R ] /Type /Pages
+>>
+endobj
+13 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2074
 >>
 stream
-Gatm;?$G!^&:Mm.Qq+G0(e_0=l!)$%h<rDIlk]HEF*J9d+mRdE/(nY#YMYHN,^^kT[QmRr66=IdF6AQX+N?>Hs76l]C'oUf":0_G*KVO=@!Vq,e$Et*AA*%PEH.@X\/eWq&sL_)^sb#rfnb5cSma%QND;39M4l@&%A>R"\2UioeET?:fT`5[%PI)$Wd.MnU\hMiqdjJ_-&V]_?<DJUW.-*=;1&l&Y;#naH678]XVNpg+H"Dn-N"Cg&!HW'O0%s3)GJB8;$Kn'4q-tH*^F.<,bu_8+ScDo'K9J2fA@KHW4>o&#np;sKrC!u8;t<F(`U2KjePT[lPDcYD+6Md)Ufl-4_"eDO9L$!YotXZ&"$3^pfV)5XA]M3JG2Yd#?,?=OR94bTkbs?joWQsWfS5t84Ugp5+H>[4Gkki.-48,*MlW![GM=Y*'r*6Gf',/*RL9(eBU,]=n_:L\oR6DK1[9MV*VoE;UtNd4AodqWEB1'`VS>H%:7)s7mDWi%jSqL3#P@6`_M6ZPH9^AR-5^I28n:7c[^5Tm6I-e7g7'2)[5N]r_T:#:KX-a0`;KpCKCltF"9Meg<13<PtR)PYRiK)?O\"F$u[#ons\..=VU_7n\;NXdB;EZ9%[<Mppb.3S0AFZ772VH,Cs!94GKmirS)=AEp4$GFrkdFeCCY&,1'6:XWf0Q(dF90VXguM:roI]p(`^n.Ebr8,%Hsl5c^)d0OOKqhKNFZ-jS`'gakM?SC9=SCUb@uj,\\]7;/+J0*([791X"D`D7Q2OYFn5D8X:Sb@gqhomeGY/0-&dH-,(>kD7Lnj\$uWl\R!:S+mS(p1$dKE0bcLCq-B-_>Tr.HWOQdkO1_a:UTN)mrC$$jJit2:h-69`l$%+Xune\J3ne7Y#b5%W%[tRh_4^LNP35Th%U(>H[Rfsc=,ffp\E8I/2.Ip*OJ3#$"^<e80a_F)1(*X=krDuhX1(TM7BO"j8t0S*:en<+e]V&]DeV]BXh!pZb-TtT:OC^g$4>pZai_pI&sDk,/=^.45dG]oEosYNQD,3d@NcM"-^o<$qqA.)-4.a?so[5d,#+LmVm/sBY<-g74p17+F#9"\Q#^G]C7`h$[\JsaTD9\$XdY'-SU):a1Q*@:Da)gD7j^r0m[YH@Am#[hMlMOU0e[\7"<a\KiO/j>Vf_1pGc1nQI=P[Mj&"3<@NXA=Vdgekgm+[aD'nHMN,:5;6s2sLh8d.4BrQ->tMC-ojE1-$abcGRt>a!0,lQoS]e%Q:UTgDfoXX.UuLJfk(-FOXmnuPd^t25LH4>i_Na7:]@ZLO1R?HL9#]^7ZiMQ56"43Wah/As$so@KNFFuR46/c8lkD7/i^c5S%(S7Wge*XBZ=\fh9Lo*C.K<ber?6PZGS4,uHZdnJf/.'[1R;E5h.QEbf*0l<]<^:,]s+;t]2d[n`GgDN3eceg5YC$C0-3]?V^U@(%=T`W5,\T)G?BCYq?2jZJ,%]$.Vs&)Q!B-AB5jhj&c!;u>ns728qOjj/@42JG"_tEo&E>M[n,72EsXnTZ(#]!2`Ams$hfVdcf/'3!/Q2-YX_(_U._!5USkn*C2'rN_=on2YOF%5&!6Z+_V'DL9IRI~>endstream
+Gatm<bAu@I'&Dk(H7@aW+QC5(n&j%#AhrIfbs\#><,i"kD&Kl0TE(&ekNf$29!T_sF>EC+1*NsVkMZ!sL+"=/!:Bcc(?"!MVXGs1#)c]YJd>I`_pr5gGso,cQ5O4Y8MX-0kjsU,7anFA68O`O)3B)GADgL`G71)@k`!ERL$<pg2!mVr1%6G3$&?J9(sa2ET^NJ)[V`/:E#F8Vb>$@79Q$qgbNP1Vc")8N*F:Z#s*+a+:U'U),[C[A')5i93[9ou7Q.l^Y83lt7t7*q8CK_T,V9?MJ;B0G+pB/MjZ.eli=Q+Xab^;C^S=`u=t\e!o0tZbl1Cj,\Sa?c%+Ylb^b\<,N()-l5bTGdM`cGp_mj/)"dZA$ri!?"pXm87(!h,_hk4F]%Y#@EO3[&pf'lubm9tRk8aO3_9,"[;flNP:klqC!VV,a3s7)G<!QI^&Q74Lc:mOEUXC.hTZJ@hLo4P;p!$,HpR2[!hFjTg`\pVPB+ftX]FLme4fW8nIhoJEF]?QLP45Fc&jC"H(qe_c3+\p5Y[=.<OVjq_G%hNfJ&<T,Y]F!Y[\@,]Kl^e18U/eWbi8>@2K>9;5UB79;7.@9I#u?IQo[SEPK*8f.'$uC^=D5'.UU7*K/EJ5echKf5"/Vcm%9/9tE+@q;]dr_*1Y](/$eiFPeODG>894&/8,`M=GW(1uInsroPPJe&\N1sfKF%*Rg.s0>7<YV_,U88S[oL9H^BP&TY%2UR"LVf:p#H_N<n!(;O++ZfQl%^NE[jU8m2f?;*j#1%(L,B,Hl5fVD+'9,,_6YTFAF#*bqkLVnDeRA#SoWLd\lU`gKAGD-nTtrP0l)k_HAA2QY__*SpLjPkWEcq9s*GNU*!!6jE^d2B8&rL+qg3,;&t_qZgZlQ7$6MRIog8!>p]dq3/7Il&j7W`U]];#g]Zr9)F*cVlKfK/$/50I_a2qAS3,Sgc*=oK`R?Y[)@P(GNN"skL\SHq5$gU9%J]._KAm\6%.Hec;3m1@$Q>),G^M;oQGjdNlODG/@H42B[XlfJJ1a$^XFXSm,0d_jkeV&`Z`V!a*M)tJmEj$deft+]`aSe0%cM%EbOU--UJoL=`q.Ad.@=n4[9Nt$_*Y8P-bfoYa(1]-h$NLE.Wg[;h6`<kC>[1IboRO;ie#'),]P5[9/kdSZ&eZ9IW4s[2&lRq+)k8Do#J<[V_@[!:@aot'OFuSXf\k5*`-"g't%)nKAS4%Ud>aA6T)<]k^nHmW3MVbQG%H#VY;fY[)"0IF22)3g7u?U,Y\Z/VVOn1D:]VHd.]GEJb27/kS*1Wo!YeGN5B_A*Wj?O>aNpJl^D!<W"E48S;g\+2B%ASDbXK?D6(oQ!onFBF1,nlZL@k6Jk*=@"7d4-OL=bc[U";FMJZ0cS8lF'<)9U>pCVmE:VTQ#,WK&J;NnL.6G\gopWfPT3UQ3"OHcV2H>F,Le`A<InlMo_jW)W7gZ;Y7M7XPXs'bJK#-`Xh2j]#ALiZ?3o;f4hUTL(4KI/f57CUUtBD^L,D[24?;R)`4/^ZC(74HMJ2:<]TH4K[q(%i&\1<KS9?r9W>f0NoYF;V2`_D;8FO",\_(HP0H:nGY^hjs;e-AK=]p&c4=7j5mqW:*p1;iKrm0+r:+*`l4E#5eZfWa.,_eTb5f<FaT;?L+:SL[)&>#M(YP'mlGV:G\=0V>&>,pK[r)"*XJHK8kpM#Ju7!fCg-iGHkei)GQ<!JbTZk)n@qh4j1]GpQ*J7U#Q!WoX!uA`e'-BJ.>?ogjf4pfKAG,#Bqbj"C7c/qGo-2^]nF[m;0I5_*Y55G9=l)II-""5OG8OBuWH8Oi)%"k39SuLM#]0n>'.t(9?PnBmDqUrTMY.=*/OkX#;Puk_o.8pB/=P%`V;8,Wf-;SgS5QOShfnNs`=VpbRphf*5:(8^kqHEj1O$7L=F:?S?jk/.ScC.S=NRPpCA;;mmd)*tY5<Dn!40UHT&T`t;,dV9o__Z8=$-bYQe_^'DTc5Qi[FU];TrN90<Q+169I>n6ZG;UPTWFQuWY>?IRb-Yj[W="^%]HKScUJbc&S`=C[K[o?c\)uXX>fC<s(i0PuVKa"6$!*j\&Gl~>endstream
 endobj
 xref
-0 13
+0 14
 0000000000 65535 f 
 0000000061 00000 n 
 0000000112 00000 n 
 0000000219 00000 n 
 0000000331 00000 n 
-0000000529 00000 n 
-0000000727 00000 n 
-0000000924 00000 n 
-0000001039 00000 n 
-0000001264 00000 n 
-0000001333 00000 n 
-0000001614 00000 n 
-0000001674 00000 n 
+0000000536 00000 n 
+0000000742 00000 n 
+0000000947 00000 n 
+0000001153 00000 n 
+0000001268 00000 n 
+0000001499 00000 n 
+0000001569 00000 n 
+0000001892 00000 n 
+0000001952 00000 n 
 trailer
 <<
 /ID 
-[<78d78f051f00702dad00cd208eb78fee><78d78f051f00702dad00cd208eb78fee>]
+[<3fbb1742fceeb1a884f2bb3fdebf30ff><3fbb1742fceeb1a884f2bb3fdebf30ff>]
 % ReportLab generated PDF document -- digest (opensource)
 
-/Info 10 0 R
-/Root 9 0 R
-/Size 13
+/Info 11 0 R
+/Root 10 0 R
+/Size 14
 >>
 startxref
-3362
+4118
 %%EOF

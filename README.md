@@ -52,4 +52,23 @@ https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/
 
 CC BY-NC-SA 4.0. Ver [LICENSE.md](LICENSE.md).
 
-«MercaLab Equilibrium Simulator» es nombre de proyecto del autor. Todos los derechos reservados sobre el nombre.
+## Marca registrada
+
+**MercaLab Equilibrium Simulator®** es una marca denominativa registrada en el
+Instituto Nacional de Propiedad Industrial (INAPI) de Chile.
+
+| | |
+|---|---|
+| Registro | N.º 1509494 (solicitud N.º 1667665) |
+| Clase | 41 · Clases personalizadas [educación y formación] |
+| Publicación | Diario Oficial, 4 de mayo de 2026 · CVE 2803097 |
+| Concesión | Resolución C-2026-222847 |
+| Vigencia | Hasta el 2 de septiembre de 2036 |
+
+El título, la resolución de concesión y la publicación del Diario Oficial están en
+[`marca/documentos/`](marca/documentos/), con sus huellas SHA-256, y se presentan en
+la página [Marca registrada](https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/marca/).
+
+La licencia CC BY-NC-SA 4.0 cubre el contenido y el código, no la marca (sección 2(b)(2)
+de la licencia). Usar la denominación para identificar otro producto o servicio requiere
+autorización del titular.
