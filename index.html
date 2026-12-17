@@ -198,6 +198,15 @@ input[type=number] {
   border-radius:14px;
   background:#fff3cd; border:1px solid #ead081; color:#6b5a00;
 }
+/* Botón «Copiar enlace a este escenario» (parámetros por URL) */
+.ml-enlace {
+  border:1px solid #cad8ee; background:var(--soft-blue); color:var(--navy-2);
+  padding:7px 14px; border-radius:10px; cursor:pointer;
+  font-weight:700; font-size:13px; font-family:inherit;
+}
+.ml-enlace:hover { background:#e4edfb; }
+.ml-enlace:focus-visible { outline:3px solid var(--navy-2); outline-offset:2px; }
+.ml-enlace[data-copiado="1"] { background:#dcfce7; border-color:#86cfa2; color:#14532d; }
 .actions {
   display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;
 }
@@ -698,6 +707,19 @@ hr.sep {
     </div>
   </div>
 </header>
+<!-- Aviso si shared/ no se cargó: la página nunca muestra un número calculado
+     por una vía alternativa. Lo activa el guardián al final del documento. -->
+<div id="sharedMissing" class="warning" role="alert" style="display:none;margin:12px 24px;">
+  <strong>Falta la carpeta <code>shared/</code>.</strong>
+  MercaLab necesita los archivos <code>shared/mercalab-areas.js</code>,
+  <code>shared/mercalab-model.js</code> y <code>shared/mercalab-routes.js</code>, que van junto a
+  <code>index.html</code>. Si descargaste solo el archivo HTML, vuelve a descargar la carpeta completa
+  desde <a href="https://github.com/PavelGomez/MercaLab-Equilibrium-Simulator">el repositorio</a>.
+  Mientras falten, no se muestra ningún resultado: preferimos no mostrar nada antes que mostrar una cifra equivocada.
+</div>
+<!-- Aviso de los parámetros por URL: enlace con valores fuera de rango,
+     notaciones mezcladas o claves que no deben viajar en una dirección. -->
+<div id="rutaAviso" class="warning" role="status" aria-live="polite" style="display:none;margin:12px 24px;"></div>
 <nav>
   <button class="tab active" data-target="inicio">Inicio</button>
   <button class="tab" data-target="simulador">Simulador</button>
@@ -929,6 +951,7 @@ hr.sep {
       </div>
       <div class="actions">
         <button id="sim_reset">Restablecer valores por defecto</button>
+        <button type="button" class="ml-enlace" data-ruta="simulador" title="Copia una dirección que abre esta pestaña con estos mismos valores.">🔗 Copiar enlace a este escenario</button>
       </div>
     </div>
 
@@ -1001,7 +1024,7 @@ hr.sep {
           <div class="surplus-kpi"><div class="label">EP (excedente productor)</div><div id="simEP" class="value">—</div></div>
           <div class="surplus-kpi"><div class="label">BT = EC + EP (bienestar total)</div><div id="simBT" class="value">—</div></div>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:6px;">EC = ½·(Pd_max − P*)·Q*  |  EP = ½·(P* − Ps_min)·Q*  |  Pd_max = A/B  |  Ps_min = max(0, −C/D). Solo válido en el equilibrio de mercado (P* en el interior de ambos dominios).</div>
+        <div id="simFormula" style="font-size:12px;color:var(--muted);margin-top:6px;"></div>
       </div>
 
       <div style="margin-top:16px;">
@@ -1126,6 +1149,7 @@ hr.sep {
 
           <div class="actions">
             <button id="cmp_reset">Restablecer valores por defecto</button>
+            <button type="button" class="ml-enlace" data-ruta="comparador" title="Copia una dirección que abre esta pestaña con estos mismos valores.">🔗 Copiar enlace a este escenario</button>
           </div>
         </div>
       </div>
@@ -1280,7 +1304,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
         <summary><div class="table-title" style="margin:0;">Concepto (clic para expandir)</div></summary>
         <div style="padding:14px 0 4px;font-size:14px;line-height:1.7;">
           <p><strong>EC — Excedente del consumidor:</strong> área entre la curva de demanda y el precio P*. Mide cuánto más valoran los consumidores el bien de lo que efectivamente pagan. En el modelo lineal: EC = ½·(Pd_max − P*)·Q*, donde Pd_max = A/B es el precio donde la demanda se hace cero.</p>
-          <p><strong>EP — Excedente del productor:</strong> área entre P* y la curva de oferta. Mide cuánto más reciben los productores por encima de su precio mínimo de reserva. EP = ½·(P* − Ps_min)·Q*, con Ps_min = max(0, −C/D).</p>
+          <p id="excConceptoEP"><strong>EP — Excedente del productor:</strong> área entre P* y la curva de oferta, recortada en precio cero. Mide cuánto más reciben los productores por encima de su costo marginal. Tiene dos casos. Si <strong>C &le; 0</strong>, la oferta parte en Ps_min = −C/D y el área es un triángulo: EP = ½·(P* − Ps_min)·Q*. Si <strong>C &gt; 0</strong>, a precio cero ya se ofrecen C unidades, de modo que entre q = 0 y q = C el costo marginal es cero y el área es un <strong>trapecio</strong>: EP = ½·P*·(C + Q*). Usar el triángulo cuando C &gt; 0 subestima el EP en ½·P*·C.</p>
           <p><strong>BT — Bienestar total:</strong> BT = EC + EP. En el equilibrio competitivo sin intervenciones, BT es el máximo posible. Cualquier intervención que aleje la cantidad de Q* genera pérdida de peso muerto (DWL).</p>
           <p style="margin:0;padding:10px 12px;background:var(--soft-teal);border-radius:10px;border:1px solid #caebea;"><strong>Distribución según elasticidades:</strong> el lado más inelástico del mercado captura mayor proporción del bienestar total. Si la demanda es más inelástica que la oferta (|Epd| &lt; Epo), los consumidores se quedan con EC &gt; EP, y viceversa.</p>
         </div>
@@ -1289,6 +1313,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
       <div class="table-title">Parámetros del mercado (Qd = A − B·P &nbsp;|&nbsp; Qs = C + D·P)</div>
       <p class="note" style="margin:4px 0 8px;">Ingresa los coeficientes de las ecuaciones efectivas, o sincroniza directamente desde el Simulador.</p>
       <button onclick="syncToExcedentes()" style="border:1px solid #cad8ee;background:var(--soft-blue);color:var(--navy-2);padding:7px 14px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px;">↓ Sincronizar con Simulador</button>
+      <button type="button" class="ml-enlace" data-ruta="excedentes" title="Copia una dirección que abre esta pestaña con estos mismos valores.">🔗 Copiar enlace a este escenario</button>
       <div class="abcd-grid">
         <div class="abcd-group"><label title="A: intercepto de demanda en Qd = A − B·P">A (intercepto D)</label><input id="exc_A" type="number" step="any" placeholder="ej. 120"></div>
         <div class="abcd-group"><label title="B: pendiente (positiva) de demanda">B (pendiente D)</label><input id="exc_B" type="number" step="any" placeholder="ej. 1"></div>
@@ -1312,7 +1337,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
           <div class="surplus-kpi"><div class="label">EP (excedente productor)</div><div id="excEP" class="value">—</div></div>
           <div class="surplus-kpi"><div class="label">BT = EC + EP</div><div id="excBT" class="value">—</div></div>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:6px;">EC = ½·(A/B − P*)·Q* &nbsp;|&nbsp; EP = ½·(P* − max(0,−C/D))·Q* &nbsp;|&nbsp; BT = EC + EP</div>
+        <div id="excFormula" style="font-size:12px;color:var(--muted);margin-top:6px;"></div>
         <div id="excRatios" style="margin-top:8px;font-size:13px;line-height:1.6;"></div>
       </div>
     </div>
@@ -1320,13 +1345,13 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
     <div class="card">
       <h2>Gráfico de excedentes</h2>
       <svg id="excChart" viewBox="0 0 760 420" aria-label="Excedentes del consumidor y productor"></svg>
-      <div class="legend" style="margin-top:8px;">
+      <div id="excLegend" class="legend" style="margin-top:8px;">
         <span><i class="swatch" style="background:#355cde"></i> Demanda</span>
         <span><i class="swatch" style="background:#d94f3b"></i> Oferta</span>
-        <span><i class="swatch" style="background:rgba(53,92,222,0.3)"></i> EC (triángulo azul)</span>
-        <span><i class="swatch" style="background:rgba(15,118,110,0.3)"></i> EP (triángulo verde)</span>
+        <span><i class="swatch" style="background:rgba(53,92,222,0.3)"></i> EC (área azul)</span>
+        <span><i class="swatch" style="background:rgba(15,118,110,0.3)"></i> EP (área verde)</span>
       </div>
-      <div class="footer-note">Las líneas punteadas proyectan P* y Q* sobre los ejes. El triángulo azul es el excedente del consumidor; el verde, el del productor. Pd_max = A/B (intercepto en Y de demanda); Ps_min = −C/D (precio mínimo de oferta).</div>
+      <div id="excFooter" class="footer-note">Las líneas punteadas proyectan P* y Q* sobre los ejes. El área azul es el excedente del consumidor; la verde, el del productor. Pd_max = A/B (intercepto en Y de demanda). Cuando C &lt; 0, la oferta parte en Ps_min = −C/D y el área verde es un triángulo; cuando C &gt; 0 ya se ofrecen C unidades a precio cero y el área verde es un trapecio, con un quiebre en (C, 0).</div>
     </div>
   </div>
 </section>
@@ -1349,6 +1374,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 
         <div class="table-title">Parámetros del mercado</div>
         <button onclick="syncToIntPreg()" style="border:1px solid #cad8ee;background:var(--soft-blue);color:var(--navy-2);padding:7px 14px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px;margin-bottom:8px;">↓ Sincronizar con Simulador</button>
+        <button type="button" class="ml-enlace" data-ruta="intervenciones" data-panel="precios" title="Copia una dirección que abre esta pestaña con estos mismos valores.">🔗 Copiar enlace a este escenario</button>
         <div class="abcd-grid">
           <div class="abcd-group"><label>A (intercepto D)</label><input id="preg_A" type="number" step="any" placeholder="ej. 120"></div>
           <div class="abcd-group"><label>B (pendiente D)</label><input id="preg_B" type="number" step="any" placeholder="ej. 1"></div>
@@ -1408,6 +1434,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 
         <div class="table-title">Parámetros del mercado</div>
         <button onclick="syncToIntImp()" style="border:1px solid #cad8ee;background:var(--soft-blue);color:var(--navy-2);padding:7px 14px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px;margin-bottom:8px;">↓ Sincronizar con Simulador</button>
+        <button type="button" class="ml-enlace" data-ruta="intervenciones" data-panel="impuestos" title="Copia una dirección que abre esta pestaña con estos mismos valores.">🔗 Copiar enlace a este escenario</button>
         <div class="abcd-grid">
           <div class="abcd-group"><label>A (intercepto D)</label><input id="imp_A" type="number" step="any" placeholder="ej. 120"></div>
           <div class="abcd-group"><label>B (pendiente D)</label><input id="imp_B" type="number" step="any" placeholder="ej. 1"></div>
@@ -1501,6 +1528,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
         </div>
         <p class="hint">Cargan una calibración típica de cada caso (incluye el nombre del bien). Puedes ajustar cualquier valor después.</p>
         <button class="reset" id="ci_reset">↺ Restablecer valores por defecto</button>
+        <button type="button" class="ml-enlace" data-ruta="comercio" title="Copia una dirección que abre esta pestaña con estos mismos valores.">🔗 Copiar enlace a este escenario</button>
       </div>
 
       <div class="card">
@@ -1568,6 +1596,30 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 </section>
 
 </main>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MODELO COMPARTIDO
+     Se carga antes del código propio. Son los mismos archivos que usan
+     el módulo Trayectoria y el consolidador en Python, de modo que toda
+     cifra económica salga del mismo sitio (regla 4 del encargo).
+     Sin red, sin CDN: archivos locales junto a index.html.
+═══════════════════════════════════════════════════════════════ -->
+<script src="shared/mercalab-areas.js"></script>
+<script src="shared/mercalab-model.js"></script>
+<script src="shared/mercalab-routes.js"></script>
+
+<script>
+/* Guardián: si shared/ no cargó, se avisa y se deja la página sin resultados.
+   No hay cálculo de respaldo a propósito: duplicar las fórmulas rompería la
+   regla 4 y una cifra equivocada es peor que ninguna cifra. */
+window.MERCALAB_SHARED_OK = !!(window.MercaLabModel && window.MercaLabAreas && window.MercaLabRutas);
+if (!window.MERCALAB_SHARED_OK) {
+  document.addEventListener('DOMContentLoaded', function () {
+    var aviso = document.getElementById('sharedMissing');
+    if (aviso) aviso.style.display = 'block';
+  });
+}
+</script>
 
 <script>
 /* ================================================================
@@ -2301,7 +2353,14 @@ let activeCaseId = null;   // ID del caso activo en el simulador; null cuando no
 let teachingMode = 'practice'; // 'practice' | 'evaluation' — controla visibilidad de paneles de ayuda
 
 const $ = (id) => document.getElementById(id);
-const fmt = (n, d=2) => Number.isFinite(n) ? Number(n).toFixed(d).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1') : '—';
+const fmt = (n, d=2) => {
+  if (!Number.isFinite(n)) return '—';
+  const s = Number(n).toFixed(d).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1');
+  // Nunca mostrar «-0» ni «-0,0»: el cero negativo de coma flotante no significa
+  // nada para quien lee y hacía que un mismo resultado se viera de dos formas
+  // según el camino de cálculo. La pestaña Comercio ya aplica este criterio.
+  return /^-0(\.0*)?$/.test(s) ? s.slice(1) : s;
+};
 const val = (id) => parseFloat($(id).value);
 
 // Lee todos los parámetros y variables exógenas del formulario para el prefijo dado ("sim" o "cmp")
@@ -2443,6 +2502,11 @@ document.querySelectorAll('.tab').forEach(btn => {
 //   Interceptos efectivos calculados: A (demanda), C (oferta)
 //   Pendientes efectivas (ambas positivas): B = −a1, D = b1
 //   Resultados calculados: eqP (P* de equilibrio), eqQ (Q* de equilibrio)
+// Envoltorio sobre shared/mercalab-model.js. Conserva el nombre, la firma y la
+// forma del objeto devuelto para no tocar el resto de la interfaz. La agregación
+// de las exógenas (A, C) es propia del Simulador y se queda aquí; el equilibrio
+// lo resuelve el modelo compartido, en la notación del curso a = A, b = B,
+// c = C, d = D.
 function computeMarket(p) {
   const A = p.a0 + p.a2*p.Y + p.a3*p.Ps + p.a4*p.Pc + p.a5*p.Exp;
   const B = -p.a1;
@@ -2450,9 +2514,9 @@ function computeMarket(p) {
   const D = p.b1;
   const denom = B + D;
   let eqP = NaN, eqQ = NaN;
-  if (Number.isFinite(denom) && denom !== 0) {
-    eqP = (A - C) / denom;
-    eqQ = A - B*eqP;
+  if (window.MERCALAB_SHARED_OK) {
+    const eq = MercaLabModel.equilibrio({a: A, b: B, c: C, d: D});
+    if (eq.ok) { eqP = eq.P; eqQ = eq.Q; }
   }
   return {A, B, C, D, eqP, eqQ, denom};
 }
@@ -2604,18 +2668,36 @@ function svgChart(el, series, eqPoints, title='', opts={}) {
     const xEqQ = xForQ(s.eqQ, qTop, w, mg);
     const yEqP  = yForP(s.eqP,  pTop, h, mg);
 
-    // EC: triangle (0, Pd_max) — (0, P*) — (Q*, P*)
+    // Los polígonos vienen del modelo compartido: son los MISMOS vértices con
+    // los que se calcula la cifra, de modo que el área dibujada y el número no
+    // puedan discrepar (regla 5 y criterio de aceptación 4). Importa sobre todo
+    // en el EP con c > 0, donde la región tiene un quiebre en (c, 0) y no es un
+    // triángulo: dibujarla como triángulo haría que el gráfico contradijera la
+    // cifra corregida.
+    const aPuntos = (poligono) => poligono
+      .map(([q, p]) => `${xForQ(Math.min(q, qTop), qTop, w, mg)},${yForP(Math.min(p, pTop), pTop, h, mg)}`)
+      .join(' ');
+
+    // EC
     if (s.Pd_max <= pTop * 1.01) {
       const yPdMax = yForP(Math.min(s.Pd_max, pTop), pTop, h, mg);
-      out += `<polygon points="${x0},${yPdMax} ${x0},${yEqP} ${xEqQ},${yEqP}" fill="rgba(53,92,222,0.22)" stroke="none"/>`;
+      const puntosEC = (s.poligonoEC && s.poligonoEC.length >= 3)
+        ? aPuntos(s.poligonoEC)
+        : `${x0},${yPdMax} ${x0},${yEqP} ${xEqQ},${yEqP}`;
+      out += `<polygon points="${puntosEC}" fill="rgba(53,92,222,0.22)" stroke="none"/>`;
       const ecLabelX = x0 + (xEqQ - x0) * 0.22;
       const ecLabelY = yPdMax + (yEqP - yPdMax) * 0.45;
       out += `<text x="${ecLabelX}" y="${ecLabelY}" text-anchor="middle" style="font-size:11px;fill:#355cde;font-weight:700;">EC</text>`;
     }
-    // EP: triangle (0, Ps_min) — (0, P*) — (Q*, P*)
-    if (Number.isFinite(s.Ps_min) && s.Ps_min >= 0 && s.Ps_min < s.eqP) {
-      const yPsMin = yForP(s.Ps_min, pTop, h, mg);
-      out += `<polygon points="${x0},${yPsMin} ${x0},${yEqP} ${xEqQ},${yEqP}" fill="rgba(15,118,110,0.22)" stroke="none"/>`;
+    // EP. Con c > 0 el polígono baja hasta el eje y pasa por (c, 0), así que la
+    // condición Ps_min < eqP del triángulo ya no basta para decidir si hay área.
+    const hayPoligonoEP = s.poligonoEP && s.poligonoEP.length >= 3;
+    if (hayPoligonoEP || (Number.isFinite(s.Ps_min) && s.Ps_min >= 0 && s.Ps_min < s.eqP)) {
+      const yPsMin = yForP(Math.max(0, Math.min(s.Ps_min, pTop)), pTop, h, mg);
+      const puntosEP = hayPoligonoEP
+        ? aPuntos(s.poligonoEP)
+        : `${x0},${yPsMin} ${x0},${yEqP} ${xEqQ},${yEqP}`;
+      out += `<polygon points="${puntosEP}" fill="rgba(15,118,110,0.22)" stroke="none"/>`;
       const epLabelX = x0 + (xEqQ - x0) * 0.22;
       const epLabelY = yEqP - (yEqP - yPsMin) * 0.45;
       out += `<text x="${epLabelX}" y="${epLabelY}" text-anchor="middle" style="font-size:11px;fill:#0f766e;font-weight:700;">EP</text>`;
@@ -2704,28 +2786,75 @@ function computeElasticities(p, m, evalP) {
   // P < Ps_min → oferta no definida en este dominio: solo Epo indefinida
   const supplyUndef = P < Ps_min - 1e-9;
 
+  // Las elasticidades precio pasan por el modelo compartido. Las de ingreso y
+  // cruzadas (Eid, EcdS, EcdC) dependen de la descomposición en exógenas del
+  // Simulador, que el modelo no conoce: se quedan aquí.
+  const ePd = MercaLabModel.elasticidadPunto({tipo: 'demanda', a: m.A, b: m.B}, P);
+  const ePo = supplyUndef ? null
+            : MercaLabModel.elasticidadPunto({tipo: 'oferta', c: m.C, d: m.D}, P);
+
   return {
     P, Qd, Qs, Pd_max, Ps_min, demandZero: false, supplyUndef,
-    Epd:  p.a1 * P / Qd,
+    Epd:  ePd.ok ? ePd.epsilon : null,
     Eid:  p.a2 * p.Y  / Qd,
     EcdS: p.a3 * p.Ps / Qd,
     EcdC: p.a4 * p.Pc / Qd,
     Epo:  supplyUndef ? ('undef:' + fmt(Ps_min, 2)) :
-          (Math.abs(Qs) < 1e-9 ? null : p.b1 * P / Qs)
+          (ePo && ePo.ok ? ePo.epsilon : null)
   };
 }
 
+// ── Nota de fórmulas de los excedentes, según el caso ─────────────
+// El EP tiene dos formas y la nota tiene que decir la que corresponde, con los
+// números del caso: con C > 0 el área es un trapecio y la fórmula del triángulo
+// daría un número distinto del que se muestra arriba.
+function notaFormulasExcedentes(m, surplus, opciones) {
+  const conEC = !opciones || opciones.conEC !== false;
+  if (!surplus) return '';
+  const Pd_max = surplus.Pd_max, P = m.eqP, Q = m.eqQ, C = m.C, D = m.D;
+  const partes = [];
+  if (conEC) {
+    partes.push(`EC = ½·(Pd_max − P*)·Q* = ½·(${fmt(Pd_max)} − ${fmt(P)})·${fmt(Q)} = ${fmt(surplus.EC)}`);
+  }
+  if (C > 0) {
+    partes.push(`EP = ½·P*·(C + Q*) = ½·${fmt(P)}·(${fmt(C)} + ${fmt(Q)}) = ${fmt(surplus.EP)} ` +
+                `(trapecio: a precio cero ya se ofrecen ${fmt(C)} unidades)`);
+  } else {
+    partes.push(`EP = ½·(P* − Ps_min)·Q* = ½·(${fmt(P)} − ${fmt(surplus.Ps_min)})·${fmt(Q)} = ${fmt(surplus.EP)} ` +
+                `(triángulo; Ps_min = −C/D = ${fmt(-C / D)})`);
+  }
+  partes.push(`BT = EC + EP = ${fmt(surplus.BT)}`);
+  return partes.join(' \u00a0|\u00a0 ');
+}
+
 // ── Excedente del consumidor y productor ─────────────────────────
+// Envoltorio sobre shared/mercalab-model.js. Mantiene el nombre, la firma y las
+// claves devueltas (EC, EP, BT, Pd_max, Ps_min) que usa el resto de la interfaz.
+//
+// CORRECCIÓN respecto de la versión anterior: el EP se calculaba siempre como
+// el triángulo ½·(P − Ps_min)·Q con Ps_min = max(0, −C/D). Cuando C > 0 la
+// oferta ya entrega cantidad positiva a precio cero, el costo marginal es cero
+// entre q = 0 y q = C, y el excedente del productor es un trapecio:
+// ½·P·(C + Q). El cálculo anterior lo subestimaba en ½·P·C. Con C ≤ 0 el
+// resultado es idéntico al de antes.
+//
+// Ps_min se sigue devolviendo con la convención de la interfaz (recortado en
+// cero), porque varios paneles lo muestran como «precio mínimo de oferta».
 function computeSurplus(m) {
+  if (!window.MERCALAB_SHARED_OK) return null;
   if (!Number.isFinite(m.eqP) || !Number.isFinite(m.eqQ)) return null;
   if (m.eqP < 0 || m.eqQ < 0) return null;
   if (m.B <= 0 || m.D <= 0) return null;
   const Pd_max = m.A / m.B;
   const Ps_min = Math.max(0, -m.C / m.D);
   if (m.eqP >= Pd_max || m.eqP < Ps_min - 1e-9) return null;
-  const EC = 0.5 * (Pd_max - m.eqP) * m.eqQ;
-  const EP = 0.5 * (m.eqP - Ps_min) * m.eqQ;
-  return { EC, EP, BT: EC + EP, Pd_max, Ps_min };
+
+  const e = MercaLabModel.excedentes({a: m.A, b: m.B, c: m.C, d: m.D}, m.eqP, m.eqQ);
+  if (!e.ok) return null;
+  return {
+    EC: e.EC, EP: e.EP, BT: e.BT, Pd_max, Ps_min,
+    poligonoEC: e.poligonoEC, poligonoEP: e.poligonoEP
+  };
 }
 
 const elastClass = {
@@ -3052,10 +3181,18 @@ function updateSim() {
   $('simEC').textContent = surplus ? fmt(surplus.EC) : '—';
   $('simEP').textContent = surplus ? fmt(surplus.EP) : '—';
   $('simBT').textContent = surplus ? fmt(surplus.BT) : '—';
+  const simFormulaEl = $('simFormula');
+  if (simFormulaEl) {
+    simFormulaEl.textContent = surplus
+      ? notaFormulasExcedentes(m, surplus) +
+        '. Solo válido en el equilibrio de mercado (P* en el interior de ambos dominios).'
+      : 'EC y EP solo se calculan con un equilibrio dentro de ambos dominios.';
+  }
 
   // Chart with surplus shading and domain labels
   const chartOpts = {
-    shade: surplus ? [{Pd_max: surplus.Pd_max, Ps_min: surplus.Ps_min, eqP: m.eqP, eqQ: m.eqQ}] : [],
+    shade: surplus ? [{Pd_max: surplus.Pd_max, Ps_min: surplus.Ps_min, eqP: m.eqP, eqQ: m.eqQ,
+                       poligonoEC: surplus.poligonoEC, poligonoEP: surplus.poligonoEP}] : [],
     domainLabels: (m.B > 0 && m.D > 0) ? [{pdMax: m.A / m.B, psMin: Math.max(0, -m.C / m.D)}] : []
   };
   svgChart($('simChart'), [
@@ -3146,7 +3283,8 @@ function updateCmp() {
   $('cmpDeltaBT').textContent = fmtDelta(sb && sb.BT, sp && sp.BT);
 
   // Chart with shading for post-shock equilibrium + dashed lines for both
-  const cmpShade = sp ? [{Pd_max: sp.Pd_max, Ps_min: sp.Ps_min, eqP: mp.eqP, eqQ: mp.eqQ}] : [];
+  const cmpShade = sp ? [{Pd_max: sp.Pd_max, Ps_min: sp.Ps_min, eqP: mp.eqP, eqQ: mp.eqQ,
+                          poligonoEC: sp.poligonoEC, poligonoEP: sp.poligonoEP}] : [];
   const cmpDomLabels = (mp.B > 0 && mp.D > 0) ? [{pdMax: mp.A / mp.B, psMin: Math.max(0, -mp.C / mp.D)}] : [];
   svgChart($('cmpChart'), [
     {type:'demand', market:mb, color:'#355cde'},
@@ -3166,7 +3304,8 @@ function renderExampleChart() {
   const post = {A:120, B:1, C:-60, D:2, eqP:60, eqQ:60};
   // Solo sombrear el equilibrio base para evitar solapamiento de etiquetas EC/EP
   const sb = computeSurplus(base);
-  const shades = sb ? [{Pd_max: sb.Pd_max, Ps_min: sb.Ps_min, eqP: base.eqP, eqQ: base.eqQ}] : [];
+  const shades = sb ? [{Pd_max: sb.Pd_max, Ps_min: sb.Ps_min, eqP: base.eqP, eqQ: base.eqQ,
+                        poligonoEC: sb.poligonoEC, poligonoEP: sb.poligonoEP}] : [];
   const domLabels = [{pdMax: base.A / base.B, psMin: Math.max(0, -base.C / base.D)}];
   svgChart($('exampleChart'), [
     {type:'demand', market:base, color:'#355cde'},
@@ -3396,7 +3535,7 @@ function updateExcedentes() {
   const chartEl = $('excChart');
 
   const setBlank = () => {
-    ['excDemandEq','excSupplyEq','excP','excQ','excEC','excEP','excBT','excRatios'].forEach(id => {
+    ['excDemandEq','excSupplyEq','excP','excQ','excEC','excEP','excBT','excRatios','excFormula'].forEach(id => {
       const el = $(id); if (el) el.textContent = '—';
     });
     if (chartEl) chartEl.innerHTML = '';
@@ -3428,6 +3567,13 @@ function updateExcedentes() {
   $('excEP').textContent = surplus ? fmt(surplus.EP) : '—';
   $('excBT').textContent = surplus ? fmt(surplus.BT) : '—';
 
+  const excFormulaEl = $('excFormula');
+  if (excFormulaEl) {
+    excFormulaEl.textContent = surplus
+      ? notaFormulasExcedentes(m, surplus)
+      : 'EC y EP solo se calculan con un equilibrio dentro de ambos dominios.';
+  }
+
   const ratiosEl = $('excRatios');
   if (ratiosEl && surplus && surplus.BT > 0) {
     const pEC = (surplus.EC / surplus.BT * 100).toFixed(1);
@@ -3438,7 +3584,8 @@ function updateExcedentes() {
 
   if (chartEl) {
     const opts = {
-      shade: surplus ? [{Pd_max:surplus.Pd_max, Ps_min:surplus.Ps_min, eqP, eqQ}] : [],
+      shade: surplus ? [{Pd_max:surplus.Pd_max, Ps_min:surplus.Ps_min, eqP, eqQ,
+                         poligonoEC: surplus.poligonoEC, poligonoEP: surplus.poligonoEP}] : [],
       domainLabels: (B>0&&D>0) ? [{pdMax:A/B, psMin:Math.max(0,-C/D)}] : []
     };
     svgChart(chartEl,
@@ -3730,18 +3877,51 @@ function updateImpuesto() {
     Qt = A - B*Pc;
   }
 
-  // Surplus calculation using direct triangle areas
-  const EC_pre = Number.isFinite(Pd_max) && Pd_max > eqP ? 0.5*(Pd_max-eqP)*eqQ : 0;
-  const EP_pre = eqP > Ps_min ? 0.5*(eqP-Ps_min)*eqQ : 0;
-  const EC_post = Number.isFinite(Pd_max) && Pd_max > Pc && Qt >= 0 ? 0.5*(Pd_max-Pc)*Qt : 0;
-  const EP_post = Pp >= Ps_min && Qt >= 0 ? 0.5*(Pp-Ps_min)*Qt : 0;
+  // Excedentes por el modelo compartido. Antes se calculaban aquí como
+  // triángulos, con el mismo error del EP que computeSurplus: con C > 0 el
+  // excedente del productor es un trapecio. Aquí el error NO se cancelaba al
+  // restar, porque el precio del productor cambia: el ΔEP quedaba desviado en
+  // ½·C·(Pp − P*).
+  //
+  // Tras la cuña hay DOS precios distintos: el comprador paga Pc y el vendedor
+  // recibe Pp. Cada excedente se evalúa en el suyo, con la cantidad transada Qt.
+  // Por eso se usan las funciones de un solo lado y no excedentes(): con un
+  // subsidio, Qt supera lo que se ofrece al precio del comprador, cosa que no
+  // afecta al excedente del consumidor pero sí incumple la condición conjunta.
+  const rectas = {a: A, b: B, c: C, d: D};
+  const ok = window.MERCALAB_SHARED_OK;
+  const ec = (precio, cantidad) => {
+    if (!ok) return null;
+    const e = MercaLabModel.excedenteConsumidor(rectas, precio, cantidad);
+    return e.ok ? e.EC : null;
+  };
+  const ep = (precio, cantidad) => {
+    if (!ok) return null;
+    const e = MercaLabModel.excedenteProductor(rectas, precio, cantidad);
+    return e.ok ? e.EP : null;
+  };
+
+  const ecPre  = ec(eqP, eqQ);
+  const epPre  = ep(eqP, eqQ);
+  const ecPost = Qt >= 0 ? ec(Pc, Qt) : null;
+  const epPost = Qt >= 0 ? ep(Pp, Qt) : null;
+
+  const EC_pre  = (ecPre  !== null && Number.isFinite(Pd_max) && Pd_max > eqP) ? ecPre  : 0;
+  const EP_pre  = (epPre  !== null && eqP > Ps_min) ? epPre : 0;
+  const EC_post = (ecPost !== null && Number.isFinite(Pd_max) && Pd_max > Pc) ? ecPost : 0;
+  const EP_post = (epPost !== null && Pp >= Ps_min) ? epPost : 0;
 
   const dEC = EC_post - EC_pre;
   const dEP = EP_post - EP_pre;
   const PPM = 0.5 * t * Math.abs(eqQ - Qt);                 // Harberger triangle
 
   const govFlow  = isTax ? t*Qt : -t*Qt;                    // + = revenue, - = fiscal cost
-  const checkSum = dEC + dEP + govFlow + (isTax ? PPM : -PPM); // ≈ 0
+  // La variación del bienestar total es ΔEC + ΔEP + govFlow, y equivale a
+  // −(pérdida de eficiencia). La identidad que cierra en cero es, por tanto,
+  // ΔEC + ΔEP + govFlow + PPM = 0, con PPM > 0, igual para el impuesto y para
+  // el subsidio. Antes aquí se restaba el PPM en la rama del subsidio, de modo
+  // que la verificación nunca cerraba: se desviaba en 2·PPM.
+  const checkSum = dEC + dEP + govFlow + PPM;               // ≈ 0
 
   // Incidence
   const incC = isTax ? (Pc-eqP) : (eqP-Pc);                // how much consumers pay more (tax) or less (sub)
@@ -3791,7 +3971,7 @@ function updateImpuesto() {
     : `<strong>Subsidio s = ${fmt(t)}:</strong> El consumidor paga Pc = ${fmt(Pc)} (−${fmt(incC)}, ${pctC}% del subsidio) y el productor recibe Pp = ${fmt(Pp)} (+${fmt(incP)}, ${pctP}% del subsidio). Costo fiscal = ${fmt(t*Qt)}. Pérdida de eficiencia (PIE) = ${fmt(PPM)}.`;
 
   const verEl = $('impVerification');
-  if (verEl) verEl.textContent = `Verificación: ΔEC + ΔEP + ${isTax?'Recaud.':'(−CF)'} + ${isTax?'PPM':'−PIE'} = ${fmt(dEC)} + ${fmt(dEP)} + ${fmt(govFlow)} + ${fmt(isTax?PPM:-PPM)} = ${fmt(checkSum)} (≈ 0)`;
+  if (verEl) verEl.textContent = `Verificación: ΔEC + ΔEP + ${isTax?'Recaud.':'(−CF)'} + ${isTax?'PPM':'PIE'} = ${fmt(dEC)} + ${fmt(dEP)} + ${fmt(govFlow)} + ${fmt(PPM)} = ${fmt(checkSum)} (≈ 0)`;
 
   // Chart
   if (chartEl) {
@@ -4209,6 +4389,350 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
   });
   $('reset').addEventListener('click',()=> applyVals(DEFAULTS,'televisores') );
   applyVals(DEFAULTS,'televisores');
+
+  // Único enganche que este módulo expone, para los parámetros por URL (§4).
+  // Sigue sin compartir sus globales: solo publica leer, aplicar y restablecer.
+  window.MercaLabComercio = {
+    leer: readVals,
+    aplicar: (obj, label) => applyVals(obj, label),
+    restablecer: () => applyVals(DEFAULTS, 'televisores')
+  };
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PARÁMETROS POR URL (§4 del encargo)
+     Formato: #/excedentes?a=1080&b=40&c=-720&d=80
+     Va en el hash para que no viaje al servidor. La lectura, la validación y
+     la escritura están en shared/mercalab-routes.js; aquí solo se cablea con
+     los campos de cada pestaña.
+═══════════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+  'use strict';
+  if (!window.MERCALAB_SHARED_OK) {
+    // Sin shared/ los botones no funcionarían: se ocultan en vez de mentir.
+    document.querySelectorAll('.ml-enlace').forEach(function (b) { b.style.display = 'none'; });
+    return;
+  }
+
+  var R = window.MercaLabRutas;
+  var M = window.MercaLabModel;
+  var $ = function (id) { return document.getElementById(id); };
+  var avisoEl = $('rutaAviso');
+  // Guardián determinista: se recuerda EXACTAMENTE el hash que escribimos
+  // nosotros, en vez de confiar en un temporizador. hashchange es asíncrono, de
+  // modo que un setTimeout(0) podía dispararse antes que el evento y dejar que
+  // nuestro propio cambio se releyera. Releerlo no colgaba nada (aplicar es
+  // idempotente y no reescribe el hash, así que no hay ciclo), pero sí producía
+  // trabajo redundante en una carrera que dependía del orden del navegador.
+  var hashPropio = null;
+  var aplicando = false;     // mientras aplicamos, no se borra el hash
+
+  function avisar(mensajes) {
+    if (!avisoEl) return;
+    if (!mensajes || !mensajes.length) { avisoEl.style.display = 'none'; avisoEl.textContent = ''; return; }
+    avisoEl.textContent = mensajes.join(' ');
+    avisoEl.style.display = 'block';
+  }
+
+  function poner(id, valor) {
+    var el = $(id);
+    if (el) el.value = String(valor);
+  }
+
+  function leerNum(id) {
+    var el = $(id);
+    return el ? parseFloat(el.value) : NaN;
+  }
+
+  // ── Notación del curso → campos nativos del Simulador y el Comparador ──
+  // a0 = a, a1 = −b, b0 = c, b1 = d, y el resto en cero (§5.1). Para el
+  // Comparador, el desplazamiento post-shock se carga en una exógena con
+  // coeficiente 1 (b4·N para la oferta, a5·Exp para la demanda), que es la
+  // forma más directa de mover solo el intercepto sin tocar las pendientes.
+  // Un enlace puede traer solo la demanda: la ruta 6 del Anexo A es
+  // #/simulador?a={a}&b={b}&P={P0}, porque la elasticidad se lee en la tarifa
+  // actual y no necesita la oferta. En ese caso la curva que no viene se deja
+  // como está, en vez de escribirle «undefined».
+  function cursoAPrefijo(prefijo, v) {
+    var ceros = {a2: 0, a3: 0, a4: 0, a5: 0, Y: 0, Ps: 0, Pc: 0, Exp: 0,
+                 b2: 0, b3: 0, b4: 0, Pi: 0, Tec: 0, N: 0};
+    Object.keys(ceros).forEach(function (k) { poner(prefijo + '_' + k, ceros[k]); });
+    if (typeof v.a === 'number') poner(prefijo + '_a0', v.a);
+    if (typeof v.b === 'number') poner(prefijo + '_a1', -v.b);
+    if (typeof v.c === 'number') poner(prefijo + '_b0', v.c);
+    if (typeof v.d === 'number') poner(prefijo + '_b1', v.d);
+  }
+
+  function aplicarSimulador(v, notacion) {
+    if (notacion === 'nativa') {
+      Object.keys(v).forEach(function (k) {
+        if (k !== 'P' && k !== 'resuelve') poner('sim_' + k, v[k]);
+      });
+    } else {
+      cursoAPrefijo('sim', v);
+    }
+    poner('simEvalP', typeof v.P === 'number' ? v.P : '');
+    window.updateSim();
+  }
+
+  function aplicarComparador(v, notacion) {
+    if (notacion === 'nativa') {
+      Object.keys(v).forEach(function (k) {
+        if (k !== 'resuelve') poner('cmp_' + k, v[k]);
+      });
+    } else {
+      cursoAPrefijo('cmp', v);
+      // Las exógenas post arrancan iguales a las base; luego se aplica el shock.
+      ['Y', 'Ps', 'Pc', 'Exp', 'Pi', 'Tec', 'N'].forEach(function (k) {
+        poner('cmp_' + k + '_post', 0);
+      });
+      if (typeof v.c1 === 'number') {       // desplazamiento de la oferta
+        poner('cmp_b4', 1);
+        poner('cmp_N', 0);
+        poner('cmp_N_post', v.c1 - v.c);
+      }
+      if (typeof v.a1post === 'number') {   // desplazamiento de la demanda
+        poner('cmp_a5', 1);
+        poner('cmp_Exp', 0);
+        poner('cmp_Exp_post', v.a1post - v.a);
+      }
+    }
+    window.updateCmp();
+  }
+
+  function aplicarExcedentes(v) {
+    poner('exc_A', v.a); poner('exc_B', v.b);
+    poner('exc_C', v.c); poner('exc_D', v.d);
+    window.updateExcedentes();
+  }
+
+  function aplicarIntervenciones(v) {
+    var panel = v.panel === 'impuestos' ? 'imp-panel' : 'preg-panel';
+    var boton = document.querySelector('.subtab[data-subtarget="' + panel + '"]');
+    if (boton) boton.click();
+
+    if (panel === 'preg-panel') {
+      poner('preg_A', v.a); poner('preg_B', v.b);
+      poner('preg_C', v.c); poner('preg_D', v.d);
+      if (typeof v.Preg === 'number') poner('preg_Preg', v.Preg);
+      var tipo = $('preg_type_' + (v.tipo === 'min' ? 'min' : 'max'));
+      if (tipo) tipo.checked = true;
+      if (v.conoce) {
+        var conoce = $('preg_knows_' + (v.conoce === 'no' ? 'no' : 'yes'));
+        if (conoce) conoce.checked = true;
+      }
+      window.updatePrecios();
+    } else {
+      poner('imp_A', v.a); poner('imp_B', v.b);
+      poner('imp_C', v.c); poner('imp_D', v.d);
+      var esSubsidio = typeof v.s === 'number';
+      var monto = esSubsidio ? v.s : v.t;
+      var radio = $('imp_type_' + (esSubsidio ? 'sub' : 'tax'));
+      if (radio) radio.checked = true;
+      if (typeof monto === 'number') poner('imp_amount', monto);
+      window.updateImpuesto();
+    }
+  }
+
+  function aplicarComercio(v) {
+    // La URL viene en la notación del curso; la pestaña trabaja en la inversa.
+    var inv = M.aInversa({a: v.a, b: v.b, c: v.c, d: v.d});
+    if (!inv.ok) { avisar([inv.motivo]); return; }
+    var obj = {A: inv.A, B: inv.B, C: inv.C, D: inv.D};
+    if (typeof v.Pw === 'number') obj.Pw = v.Pw;
+    if (typeof v.t === 'number') obj.t = v.t;
+    window.MercaLabComercio.aplicar(obj, null);
+  }
+
+  var APLICAR = {
+    simulador: aplicarSimulador,
+    comparador: aplicarComparador,
+    excedentes: aplicarExcedentes,
+    intervenciones: aplicarIntervenciones,
+    comercio: aplicarComercio
+  };
+
+  var RESTABLECER = {
+    simulador: function () { var b = $('sim_reset'); if (b) b.click(); },
+    comparador: function () { var b = $('cmp_reset'); if (b) b.click(); },
+    comercio: function () { window.MercaLabComercio.restablecer(); }
+  };
+
+  // ── Construcción del enlace desde el estado actual ──────────────
+  function valoresDe(ruta, boton) {
+    if (ruta === 'simulador' || ruta === 'comparador') {
+      // Se emiten los parámetros nativos: el Simulador tiene 18 y reducirlo a
+      // a, b, c, d perdería la descomposición en exógenas (un caso como «Alza
+      // del ingreso» dejaría de poder compartirse). Las URL del Anexo A, que
+      // vienen en la notación del curso, se siguen leyendo igual.
+      var p = window.readParams(ruta === 'simulador' ? 'sim' : 'cmp');
+      var v = {};
+      Object.keys(p).forEach(function (k) { if (isFinite(p[k])) v[k] = p[k]; });
+      if (ruta === 'simulador') {
+        var evalP = leerNum('simEvalP');
+        if (isFinite(evalP) && evalP >= 0) v.P = evalP;
+      }
+      return v;
+    }
+    if (ruta === 'excedentes') {
+      return {a: leerNum('exc_A'), b: leerNum('exc_B'), c: leerNum('exc_C'), d: leerNum('exc_D')};
+    }
+    if (ruta === 'intervenciones') {
+      var panel = boton && boton.dataset.panel === 'impuestos' ? 'impuestos' : 'precios';
+      if (panel === 'precios') {
+        var reg = {
+          panel: 'precios',
+          a: leerNum('preg_A'), b: leerNum('preg_B'),
+          c: leerNum('preg_C'), d: leerNum('preg_D'),
+          tipo: ($('preg_type_min') && $('preg_type_min').checked) ? 'min' : 'max',
+          conoce: ($('preg_knows_no') && $('preg_knows_no').checked) ? 'no' : 'si'
+        };
+        var preg = leerNum('preg_Preg');
+        if (isFinite(preg)) reg.Preg = preg;
+        return reg;
+      }
+      var fis = {
+        panel: 'impuestos',
+        a: leerNum('imp_A'), b: leerNum('imp_B'),
+        c: leerNum('imp_C'), d: leerNum('imp_D')
+      };
+      var monto = leerNum('imp_amount');
+      var esSub = $('imp_type_sub') && $('imp_type_sub').checked;
+      if (isFinite(monto) && monto > 0) fis[esSub ? 's' : 't'] = monto;
+      return fis;
+    }
+    if (ruta === 'comercio') {
+      var ci = window.MercaLabComercio.leer();
+      var dir = M.aDirecta({A: ci.A, B: ci.B, C: ci.C, D: ci.D});
+      if (!dir.ok) return null;
+      var com = {a: dir.a, b: dir.b, c: dir.c, d: dir.d, Pw: ci.Pw};
+      if (isFinite(ci.t) && ci.t > 0) com.t = ci.t;
+      return com;
+    }
+    return null;
+  }
+
+  // Temporizadores de restauración pendientes, uno por botón.
+  var restauraciones = new WeakMap();
+
+  function copiar(texto, boton) {
+    var marcar = function (txt) {
+      // La etiqueta original se lee UNA sola vez y se guarda. Leerla en cada
+      // clic hacía que una segunda pulsación dentro de los 2,2 segundos
+      // capturara «✓ Enlace copiado» como si fuera la etiqueta, y el botón se
+      // quedaba con ese texto para siempre.
+      if (!boton.dataset.etiqueta) boton.dataset.etiqueta = boton.textContent;
+      // Y se cancela la restauración pendiente, para que dos temporizadores no
+      // se pisen entre sí.
+      var pendiente = restauraciones.get(boton);
+      if (pendiente) clearTimeout(pendiente);
+
+      boton.dataset.copiado = '1';
+      boton.textContent = txt;
+      restauraciones.set(boton, setTimeout(function () {
+        boton.textContent = boton.dataset.etiqueta;
+        delete boton.dataset.copiado;
+        restauraciones.delete(boton);
+      }, 2200));
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(
+        function () { marcar('✓ Enlace copiado'); },
+        function () { marcar('Cópialo de la barra de direcciones'); }
+      );
+    } else {
+      marcar('Cópialo de la barra de direcciones');
+    }
+  }
+
+  document.querySelectorAll('.ml-enlace').forEach(function (boton) {
+    boton.addEventListener('click', function () {
+      var ruta = boton.dataset.ruta;
+      var valores = valoresDe(ruta, boton);
+      if (!valores) { avisar(['No se puede armar un enlace con estos valores.']); return; }
+      var hash = R.escribir(ruta, valores);
+      if (!hash) { avisar(['No se puede armar un enlace con estos valores.']); return; }
+      avisar(null);
+      // La dirección también se deja en la barra, que es lo que la gente copia
+      // cuando el portapapeles no está disponible.
+      hashPropio = hash;
+      try { window.location.hash = hash; } catch (e) { /* file:// restringido */ }
+      copiar(window.location.href, boton);
+    });
+  });
+
+  // ── Lectura al cargar y al cambiar el hash ──────────────────────
+  function aplicarDesdeHash() {
+    if (window.MercaLabRutasUI) window.MercaLabRutasUI.vecesAplicado++;
+    // Si el hash es el que acabamos de escribir al copiar el enlace, no hay nada
+    // que volver a aplicar: la página ya está en ese estado.
+    if (hashPropio !== null && window.location.hash === hashPropio) {
+      hashPropio = null;
+      return;
+    }
+    hashPropio = null;
+
+    var r = R.leer(window.location.hash);
+    if (!r.ok || !r.ruta) return;
+
+    aplicando = true;
+    try {
+      window.activateTab(r.ruta);
+      avisar(r.avisos);
+      if (r.usarDefectos) {
+        if (RESTABLECER[r.ruta]) RESTABLECER[r.ruta]();
+      } else if (Object.keys(r.valores).length && APLICAR[r.ruta]) {
+        APLICAR[r.ruta](r.valores, r.notacion);
+      }
+    } finally {
+      aplicando = false;
+    }
+  }
+
+  // ── Borrar el hash al cambiar de pestaña a mano ──────────────────
+  // Si no, el escenario anterior queda en la barra de direcciones mientras se
+  // ve otra pestaña: #/simulador?a0=… con Impuestos y Subsidios en pantalla.
+  // Se usa replaceState para no dejar una entrada en el historial, y porque
+  // replaceState no dispara hashchange: no puede realimentarse.
+  function limpiarHash() {
+    if (aplicando) return;                       // viene de un enlace: se conserva
+    if (!window.location.hash) return;           // nada que borrar
+    try {
+      // Camino normal (http y https, que es como se publica en GitHub Pages):
+      // replaceState no deja entrada en el historial y no emite hashchange, de
+      // modo que no puede realimentarse.
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    } catch (e) {
+      // Abierto desde file://, algunos navegadores rechazan replaceState con un
+      // SecurityError. Respaldo: vaciar el hash. Cuesta una entrada en el
+      // historial, pero deja de mostrarse un escenario que ya no está en
+      // pantalla. Emite hashchange, y aplicarDesdeHash con el hash vacío no
+      // hace nada, así que tampoco aquí hay ciclo.
+      try { window.location.hash = ''; } catch (e2) { /* sin salida: se deja */ }
+    }
+    avisar(null);
+  }
+
+  document.querySelectorAll('.tab, .subtab').forEach(function (boton) {
+    boton.addEventListener('click', limpiarHash);
+  });
+
+  window.addEventListener('hashchange', aplicarDesdeHash);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', aplicarDesdeHash);
+  } else {
+    aplicarDesdeHash();
+  }
+
+  // Para las pruebas.
+  window.MercaLabRutasUI = {
+    aplicarDesdeHash: aplicarDesdeHash,
+    valoresDe: valoresDe,
+    limpiarHash: limpiarHash,
+    vecesAplicado: 0
+  };
 })();
 </script>
 <section class="ml-cierre">

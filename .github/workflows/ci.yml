@@ -1,0 +1,58 @@
+name: Pruebas
+
+# Criterio de aceptación 1 del encargo: npm test en verde en cada PR.
+# pytest entra en la fase 2a, cuando exista tools/consolidador/.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  npm-test:
+    name: npm test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test
+
+  sin-red:
+    name: Sin recursos externos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Regla 2: sitio estático, ninguna llamada de red en tiempo de ejecución.
+      # npm test ya lo comprueba en jsdom; esto además impide que entre un
+      # src/href remoto en el HTML sin que nadie se dé cuenta.
+      - name: Buscar src remotos en el HTML
+        run: |
+          if grep -nE '(src|href)[[:space:]]*=[[:space:]]*"https?://' index.html 404.html \
+             | grep -E 'src[[:space:]]*='; then
+            echo "::error::Hay recursos externos cargados en el HTML (regla 2 del encargo)."
+            exit 1
+          fi
+          echo "Sin recursos externos."
+
+      - name: Comprobar que shared/ está completo
+        run: |
+          for f in shared/mercalab-areas.js shared/mercalab-model.js shared/mercalab-routes.js; do
+            test -f "$f" || { echo "::error::Falta $f"; exit 1; }
+          done
+          echo "shared/ completo."

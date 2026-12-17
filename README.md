@@ -16,7 +16,26 @@ Sitio web: https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/
 - Compara escenarios antes/después de un shock (ΔP, ΔQ)
 - Estima elasticidades puntuales (Epd, Eid, Ecd, Epo)
 - Incluye casos guiados y modo evaluación
+- Permite compartir un escenario por enlace («Copiar enlace a este escenario»)
 - Funciona offline, sin instalación, en cualquier navegador
+
+## Cómo usarlo sin internet
+
+Descarga **la carpeta completa** del repositorio (botón «Code → Download ZIP»),
+descomprímela y abre `index.html` con doble clic. No basta con bajar solo
+`index.html`: el modelo económico vive en `shared/`, junto al HTML, y sin esa
+carpeta la página avisa y no muestra ninguna cifra. Preferimos no mostrar nada
+antes que mostrar un número calculado por otra vía.
+
+## Para desarrollar
+
+```
+npm install
+npm test
+```
+
+`jsdom` es la única dependencia, y solo de desarrollo: el sitio publicado no
+carga ninguna biblioteca ni hace ninguna llamada de red.
 
 ## Sitio
 
