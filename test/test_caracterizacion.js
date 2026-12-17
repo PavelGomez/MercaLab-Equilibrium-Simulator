@@ -368,4 +368,58 @@ describe('aviso cuando falta shared/', () => {
       ml.cerrar();
     }
   });
+
+  test('con index.html suelto: avisa, no muestra cifras y esconde los botones', async () => {
+    // Reproduce el caso que el aviso existe para cubrir: alguien descarga solo
+    // el archivo HTML, sin la carpeta shared/. Se copia index.html a un
+    // directorio temporal vacío y se carga desde ahí.
+    const os = require('node:os');
+    const { pathToFileURL } = require('node:url');
+    const { JSDOM, VirtualConsole } = require('jsdom');
+
+    const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'mercalab-suelto-'));
+    const copia = path.join(carpeta, 'index.html');
+    fs.copyFileSync(path.join(RAIZ, 'index.html'), copia);
+
+    const consola = new VirtualConsole();   // silencia los 404 esperados de shared/
+    const dom = new JSDOM(fs.readFileSync(copia, 'utf8'), {
+      url: pathToFileURL(copia).href,
+      runScripts: 'dangerously',
+      resources: 'usable',
+      virtualConsole: consola,
+      beforeParse(window) {
+        window.scrollTo = () => {};
+        window.Element.prototype.scrollIntoView = function () {};
+      },
+    });
+
+    try {
+      await new Promise((r) => {
+        if (dom.window.document.readyState === 'complete') return r();
+        dom.window.addEventListener('load', r);
+        setTimeout(r, 5000);
+      });
+      const d = dom.window.document;
+
+      assert.equal(dom.window.MERCALAB_SHARED_OK, false,
+        'sin shared/ el guardián debe marcar que falta');
+      assert.equal(d.getElementById('sharedMissing').style.display, 'block',
+        'el aviso tiene que verse');
+      assert.match(d.getElementById('sharedMissing').textContent, /carpeta completa/);
+
+      // Ninguna cifra: preferimos no mostrar nada antes que una cifra equivocada.
+      for (const id of ['simP', 'simQ', 'simEC', 'simEP', 'simBT']) {
+        assert.equal(d.getElementById(id).textContent.trim(), '—',
+          `${id} debía quedar en «—»`);
+      }
+
+      // Y ningún botón que no funcionaría (regla 10: sin funciones fantasma).
+      const visibles = [...d.querySelectorAll('.ml-enlace')]
+        .filter((b) => b.style.display !== 'none');
+      assert.deepEqual(visibles, [], 'los botones «Copiar enlace» deben ocultarse');
+    } finally {
+      dom.window.close();
+      fs.rmSync(carpeta, { recursive: true, force: true });
+    }
+  });
 });

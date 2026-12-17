@@ -198,6 +198,15 @@ input[type=number] {
   border-radius:14px;
   background:#fff3cd; border:1px solid #ead081; color:#6b5a00;
 }
+/* Botón «Copiar enlace a este escenario» (parámetros por URL) */
+.ml-enlace {
+  border:1px solid #cad8ee; background:var(--soft-blue); color:var(--navy-2);
+  padding:7px 14px; border-radius:10px; cursor:pointer;
+  font-weight:700; font-size:13px; font-family:inherit;
+}
+.ml-enlace:hover { background:#e4edfb; }
+.ml-enlace:focus-visible { outline:3px solid var(--navy-2); outline-offset:2px; }
+.ml-enlace[data-copiado="1"] { background:#dcfce7; border-color:#86cfa2; color:#14532d; }
 .actions {
   display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;
 }
@@ -708,6 +717,9 @@ hr.sep {
   desde <a href="https://github.com/PavelGomez/MercaLab-Equilibrium-Simulator">el repositorio</a>.
   Mientras falten, no se muestra ningún resultado: preferimos no mostrar nada antes que mostrar una cifra equivocada.
 </div>
+<!-- Aviso de los parámetros por URL: enlace con valores fuera de rango,
+     notaciones mezcladas o claves que no deben viajar en una dirección. -->
+<div id="rutaAviso" class="warning" role="status" aria-live="polite" style="display:none;margin:12px 24px;"></div>
 <nav>
   <button class="tab active" data-target="inicio">Inicio</button>
   <button class="tab" data-target="simulador">Simulador</button>
@@ -939,6 +951,7 @@ hr.sep {
       </div>
       <div class="actions">
         <button id="sim_reset">Restablecer valores por defecto</button>
+        <button type="button" class="ml-enlace" data-ruta="simulador" title="Copia una dirección que abre esta pestaña con estos mismos valores.">🔗 Copiar enlace a este escenario</button>
       </div>
     </div>
 
@@ -1136,6 +1149,7 @@ hr.sep {
 
           <div class="actions">
             <button id="cmp_reset">Restablecer valores por defecto</button>
+            <button type="button" class="ml-enlace" data-ruta="comparador" title="Copia una dirección que abre esta pestaña con estos mismos valores.">🔗 Copiar enlace a este escenario</button>
           </div>
         </div>
       </div>
@@ -1299,6 +1313,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
       <div class="table-title">Parámetros del mercado (Qd = A − B·P &nbsp;|&nbsp; Qs = C + D·P)</div>
       <p class="note" style="margin:4px 0 8px;">Ingresa los coeficientes de las ecuaciones efectivas, o sincroniza directamente desde el Simulador.</p>
       <button onclick="syncToExcedentes()" style="border:1px solid #cad8ee;background:var(--soft-blue);color:var(--navy-2);padding:7px 14px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px;">↓ Sincronizar con Simulador</button>
+      <button type="button" class="ml-enlace" data-ruta="excedentes" title="Copia una dirección que abre esta pestaña con estos mismos valores.">🔗 Copiar enlace a este escenario</button>
       <div class="abcd-grid">
         <div class="abcd-group"><label title="A: intercepto de demanda en Qd = A − B·P">A (intercepto D)</label><input id="exc_A" type="number" step="any" placeholder="ej. 120"></div>
         <div class="abcd-group"><label title="B: pendiente (positiva) de demanda">B (pendiente D)</label><input id="exc_B" type="number" step="any" placeholder="ej. 1"></div>
@@ -1359,6 +1374,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 
         <div class="table-title">Parámetros del mercado</div>
         <button onclick="syncToIntPreg()" style="border:1px solid #cad8ee;background:var(--soft-blue);color:var(--navy-2);padding:7px 14px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px;margin-bottom:8px;">↓ Sincronizar con Simulador</button>
+        <button type="button" class="ml-enlace" data-ruta="intervenciones" data-panel="precios" title="Copia una dirección que abre esta pestaña con estos mismos valores.">🔗 Copiar enlace a este escenario</button>
         <div class="abcd-grid">
           <div class="abcd-group"><label>A (intercepto D)</label><input id="preg_A" type="number" step="any" placeholder="ej. 120"></div>
           <div class="abcd-group"><label>B (pendiente D)</label><input id="preg_B" type="number" step="any" placeholder="ej. 1"></div>
@@ -1418,6 +1434,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 
         <div class="table-title">Parámetros del mercado</div>
         <button onclick="syncToIntImp()" style="border:1px solid #cad8ee;background:var(--soft-blue);color:var(--navy-2);padding:7px 14px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px;margin-bottom:8px;">↓ Sincronizar con Simulador</button>
+        <button type="button" class="ml-enlace" data-ruta="intervenciones" data-panel="impuestos" title="Copia una dirección que abre esta pestaña con estos mismos valores.">🔗 Copiar enlace a este escenario</button>
         <div class="abcd-grid">
           <div class="abcd-group"><label>A (intercepto D)</label><input id="imp_A" type="number" step="any" placeholder="ej. 120"></div>
           <div class="abcd-group"><label>B (pendiente D)</label><input id="imp_B" type="number" step="any" placeholder="ej. 1"></div>
@@ -1511,6 +1528,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
         </div>
         <p class="hint">Cargan una calibración típica de cada caso (incluye el nombre del bien). Puedes ajustar cualquier valor después.</p>
         <button class="reset" id="ci_reset">↺ Restablecer valores por defecto</button>
+        <button type="button" class="ml-enlace" data-ruta="comercio" title="Copia una dirección que abre esta pestaña con estos mismos valores.">🔗 Copiar enlace a este escenario</button>
       </div>
 
       <div class="card">
@@ -1588,12 +1606,13 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 ═══════════════════════════════════════════════════════════════ -->
 <script src="shared/mercalab-areas.js"></script>
 <script src="shared/mercalab-model.js"></script>
+<script src="shared/mercalab-routes.js"></script>
 
 <script>
 /* Guardián: si shared/ no cargó, se avisa y se deja la página sin resultados.
    No hay cálculo de respaldo a propósito: duplicar las fórmulas rompería la
    regla 4 y una cifra equivocada es peor que ninguna cifra. */
-window.MERCALAB_SHARED_OK = !!(window.MercaLabModel && window.MercaLabAreas);
+window.MERCALAB_SHARED_OK = !!(window.MercaLabModel && window.MercaLabAreas && window.MercaLabRutas);
 if (!window.MERCALAB_SHARED_OK) {
   document.addEventListener('DOMContentLoaded', function () {
     var aviso = document.getElementById('sharedMissing');
@@ -4311,6 +4330,289 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
   });
   $('reset').addEventListener('click',()=> applyVals(DEFAULTS,'televisores') );
   applyVals(DEFAULTS,'televisores');
+
+  // Único enganche que este módulo expone, para los parámetros por URL (§4).
+  // Sigue sin compartir sus globales: solo publica leer, aplicar y restablecer.
+  window.MercaLabComercio = {
+    leer: readVals,
+    aplicar: (obj, label) => applyVals(obj, label),
+    restablecer: () => applyVals(DEFAULTS, 'televisores')
+  };
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PARÁMETROS POR URL (§4 del encargo)
+     Formato: #/excedentes?a=1080&b=40&c=-720&d=80
+     Va en el hash para que no viaje al servidor. La lectura, la validación y
+     la escritura están en shared/mercalab-routes.js; aquí solo se cablea con
+     los campos de cada pestaña.
+═══════════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+  'use strict';
+  if (!window.MERCALAB_SHARED_OK) {
+    // Sin shared/ los botones no funcionarían: se ocultan en vez de mentir.
+    document.querySelectorAll('.ml-enlace').forEach(function (b) { b.style.display = 'none'; });
+    return;
+  }
+
+  var R = window.MercaLabRutas;
+  var M = window.MercaLabModel;
+  var $ = function (id) { return document.getElementById(id); };
+  var avisoEl = $('rutaAviso');
+  var escribiendo = false;   // evita que nuestro propio cambio de hash se relea
+
+  function avisar(mensajes) {
+    if (!avisoEl) return;
+    if (!mensajes || !mensajes.length) { avisoEl.style.display = 'none'; avisoEl.textContent = ''; return; }
+    avisoEl.textContent = mensajes.join(' ');
+    avisoEl.style.display = 'block';
+  }
+
+  function poner(id, valor) {
+    var el = $(id);
+    if (el) el.value = String(valor);
+  }
+
+  function leerNum(id) {
+    var el = $(id);
+    return el ? parseFloat(el.value) : NaN;
+  }
+
+  // ── Notación del curso → campos nativos del Simulador y el Comparador ──
+  // a0 = a, a1 = −b, b0 = c, b1 = d, y el resto en cero (§5.1). Para el
+  // Comparador, el desplazamiento post-shock se carga en una exógena con
+  // coeficiente 1 (b4·N para la oferta, a5·Exp para la demanda), que es la
+  // forma más directa de mover solo el intercepto sin tocar las pendientes.
+  // Un enlace puede traer solo la demanda: la ruta 6 del Anexo A es
+  // #/simulador?a={a}&b={b}&P={P0}, porque la elasticidad se lee en la tarifa
+  // actual y no necesita la oferta. En ese caso la curva que no viene se deja
+  // como está, en vez de escribirle «undefined».
+  function cursoAPrefijo(prefijo, v) {
+    var ceros = {a2: 0, a3: 0, a4: 0, a5: 0, Y: 0, Ps: 0, Pc: 0, Exp: 0,
+                 b2: 0, b3: 0, b4: 0, Pi: 0, Tec: 0, N: 0};
+    Object.keys(ceros).forEach(function (k) { poner(prefijo + '_' + k, ceros[k]); });
+    if (typeof v.a === 'number') poner(prefijo + '_a0', v.a);
+    if (typeof v.b === 'number') poner(prefijo + '_a1', -v.b);
+    if (typeof v.c === 'number') poner(prefijo + '_b0', v.c);
+    if (typeof v.d === 'number') poner(prefijo + '_b1', v.d);
+  }
+
+  function aplicarSimulador(v, notacion) {
+    if (notacion === 'nativa') {
+      Object.keys(v).forEach(function (k) {
+        if (k !== 'P' && k !== 'resuelve') poner('sim_' + k, v[k]);
+      });
+    } else {
+      cursoAPrefijo('sim', v);
+    }
+    poner('simEvalP', typeof v.P === 'number' ? v.P : '');
+    window.updateSim();
+  }
+
+  function aplicarComparador(v, notacion) {
+    if (notacion === 'nativa') {
+      Object.keys(v).forEach(function (k) {
+        if (k !== 'resuelve') poner('cmp_' + k, v[k]);
+      });
+    } else {
+      cursoAPrefijo('cmp', v);
+      // Las exógenas post arrancan iguales a las base; luego se aplica el shock.
+      ['Y', 'Ps', 'Pc', 'Exp', 'Pi', 'Tec', 'N'].forEach(function (k) {
+        poner('cmp_' + k + '_post', 0);
+      });
+      if (typeof v.c1 === 'number') {       // desplazamiento de la oferta
+        poner('cmp_b4', 1);
+        poner('cmp_N', 0);
+        poner('cmp_N_post', v.c1 - v.c);
+      }
+      if (typeof v.a1post === 'number') {   // desplazamiento de la demanda
+        poner('cmp_a5', 1);
+        poner('cmp_Exp', 0);
+        poner('cmp_Exp_post', v.a1post - v.a);
+      }
+    }
+    window.updateCmp();
+  }
+
+  function aplicarExcedentes(v) {
+    poner('exc_A', v.a); poner('exc_B', v.b);
+    poner('exc_C', v.c); poner('exc_D', v.d);
+    window.updateExcedentes();
+  }
+
+  function aplicarIntervenciones(v) {
+    var panel = v.panel === 'impuestos' ? 'imp-panel' : 'preg-panel';
+    var boton = document.querySelector('.subtab[data-subtarget="' + panel + '"]');
+    if (boton) boton.click();
+
+    if (panel === 'preg-panel') {
+      poner('preg_A', v.a); poner('preg_B', v.b);
+      poner('preg_C', v.c); poner('preg_D', v.d);
+      if (typeof v.Preg === 'number') poner('preg_Preg', v.Preg);
+      var tipo = $('preg_type_' + (v.tipo === 'min' ? 'min' : 'max'));
+      if (tipo) tipo.checked = true;
+      if (v.conoce) {
+        var conoce = $('preg_knows_' + (v.conoce === 'no' ? 'no' : 'yes'));
+        if (conoce) conoce.checked = true;
+      }
+      window.updatePrecios();
+    } else {
+      poner('imp_A', v.a); poner('imp_B', v.b);
+      poner('imp_C', v.c); poner('imp_D', v.d);
+      var esSubsidio = typeof v.s === 'number';
+      var monto = esSubsidio ? v.s : v.t;
+      var radio = $('imp_type_' + (esSubsidio ? 'sub' : 'tax'));
+      if (radio) radio.checked = true;
+      if (typeof monto === 'number') poner('imp_amount', monto);
+      window.updateImpuesto();
+    }
+  }
+
+  function aplicarComercio(v) {
+    // La URL viene en la notación del curso; la pestaña trabaja en la inversa.
+    var inv = M.aInversa({a: v.a, b: v.b, c: v.c, d: v.d});
+    if (!inv.ok) { avisar([inv.motivo]); return; }
+    var obj = {A: inv.A, B: inv.B, C: inv.C, D: inv.D};
+    if (typeof v.Pw === 'number') obj.Pw = v.Pw;
+    if (typeof v.t === 'number') obj.t = v.t;
+    window.MercaLabComercio.aplicar(obj, null);
+  }
+
+  var APLICAR = {
+    simulador: aplicarSimulador,
+    comparador: aplicarComparador,
+    excedentes: aplicarExcedentes,
+    intervenciones: aplicarIntervenciones,
+    comercio: aplicarComercio
+  };
+
+  var RESTABLECER = {
+    simulador: function () { var b = $('sim_reset'); if (b) b.click(); },
+    comparador: function () { var b = $('cmp_reset'); if (b) b.click(); },
+    comercio: function () { window.MercaLabComercio.restablecer(); }
+  };
+
+  // ── Construcción del enlace desde el estado actual ──────────────
+  function valoresDe(ruta, boton) {
+    if (ruta === 'simulador' || ruta === 'comparador') {
+      // Se emiten los parámetros nativos: el Simulador tiene 18 y reducirlo a
+      // a, b, c, d perdería la descomposición en exógenas (un caso como «Alza
+      // del ingreso» dejaría de poder compartirse). Las URL del Anexo A, que
+      // vienen en la notación del curso, se siguen leyendo igual.
+      var p = window.readParams(ruta === 'simulador' ? 'sim' : 'cmp');
+      var v = {};
+      Object.keys(p).forEach(function (k) { if (isFinite(p[k])) v[k] = p[k]; });
+      if (ruta === 'simulador') {
+        var evalP = leerNum('simEvalP');
+        if (isFinite(evalP) && evalP >= 0) v.P = evalP;
+      }
+      return v;
+    }
+    if (ruta === 'excedentes') {
+      return {a: leerNum('exc_A'), b: leerNum('exc_B'), c: leerNum('exc_C'), d: leerNum('exc_D')};
+    }
+    if (ruta === 'intervenciones') {
+      var panel = boton && boton.dataset.panel === 'impuestos' ? 'impuestos' : 'precios';
+      if (panel === 'precios') {
+        var reg = {
+          panel: 'precios',
+          a: leerNum('preg_A'), b: leerNum('preg_B'),
+          c: leerNum('preg_C'), d: leerNum('preg_D'),
+          tipo: ($('preg_type_min') && $('preg_type_min').checked) ? 'min' : 'max',
+          conoce: ($('preg_knows_no') && $('preg_knows_no').checked) ? 'no' : 'si'
+        };
+        var preg = leerNum('preg_Preg');
+        if (isFinite(preg)) reg.Preg = preg;
+        return reg;
+      }
+      var fis = {
+        panel: 'impuestos',
+        a: leerNum('imp_A'), b: leerNum('imp_B'),
+        c: leerNum('imp_C'), d: leerNum('imp_D')
+      };
+      var monto = leerNum('imp_amount');
+      var esSub = $('imp_type_sub') && $('imp_type_sub').checked;
+      if (isFinite(monto) && monto > 0) fis[esSub ? 's' : 't'] = monto;
+      return fis;
+    }
+    if (ruta === 'comercio') {
+      var ci = window.MercaLabComercio.leer();
+      var dir = M.aDirecta({A: ci.A, B: ci.B, C: ci.C, D: ci.D});
+      if (!dir.ok) return null;
+      var com = {a: dir.a, b: dir.b, c: dir.c, d: dir.d, Pw: ci.Pw};
+      if (isFinite(ci.t) && ci.t > 0) com.t = ci.t;
+      return com;
+    }
+    return null;
+  }
+
+  function copiar(texto, boton) {
+    var marcar = function (txt) {
+      var original = boton.textContent;
+      boton.dataset.copiado = '1';
+      boton.textContent = txt;
+      setTimeout(function () {
+        boton.textContent = original;
+        delete boton.dataset.copiado;
+      }, 2200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(
+        function () { marcar('✓ Enlace copiado'); },
+        function () { marcar('Cópialo de la barra de direcciones'); }
+      );
+    } else {
+      marcar('Cópialo de la barra de direcciones');
+    }
+  }
+
+  document.querySelectorAll('.ml-enlace').forEach(function (boton) {
+    boton.addEventListener('click', function () {
+      var ruta = boton.dataset.ruta;
+      var valores = valoresDe(ruta, boton);
+      if (!valores) { avisar(['No se puede armar un enlace con estos valores.']); return; }
+      var hash = R.escribir(ruta, valores);
+      if (!hash) { avisar(['No se puede armar un enlace con estos valores.']); return; }
+      avisar(null);
+      // La dirección también se deja en la barra, que es lo que la gente copia
+      // cuando el portapapeles no está disponible.
+      escribiendo = true;
+      try { window.location.hash = hash; } catch (e) { /* file:// restringido */ }
+      setTimeout(function () { escribiendo = false; }, 0);
+      copiar(window.location.href, boton);
+    });
+  });
+
+  // ── Lectura al cargar y al cambiar el hash ──────────────────────
+  function aplicarDesdeHash() {
+    if (escribiendo) return;
+    var r = R.leer(window.location.hash);
+    if (!r.ok || !r.ruta) return;
+
+    window.activateTab(r.ruta);
+
+    if (r.usarDefectos) {
+      avisar(r.avisos);
+      if (RESTABLECER[r.ruta]) RESTABLECER[r.ruta]();
+      return;
+    }
+    avisar(r.avisos);
+    if (Object.keys(r.valores).length && APLICAR[r.ruta]) {
+      APLICAR[r.ruta](r.valores, r.notacion);
+    }
+  }
+
+  window.addEventListener('hashchange', aplicarDesdeHash);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', aplicarDesdeHash);
+  } else {
+    aplicarDesdeHash();
+  }
+
+  // Para las pruebas.
+  window.MercaLabRutasUI = { aplicarDesdeHash: aplicarDesdeHash, valoresDe: valoresDe };
 })();
 </script>
 <section class="ml-cierre">
