@@ -368,3 +368,58 @@ describe('ciclos sin alternativa', () => {
     } finally { t.cerrar(); }
   });
 });
+
+describe('andamiaje: explicar, no solo calcular', () => {
+  test('lista de ciclos: «Cómo se trabaja cada ciclo» con los seis movimientos', async () => {
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: CON_CODIGO });
+    try {
+      assert.equal(t.$('detallesMetodo').querySelector('summary').textContent, 'Cómo se trabaja cada ciclo (y para qué)');
+      assert.equal(t.$('movimientos').children.length, 6);
+      assert.equal(t.$('detallesMetodo').open, false);
+    } finally { t.cerrar(); }
+  });
+
+  test('ciclo 4: antes de empezar, lectura, contexto de P0 y pauta de narración', async () => {
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: CON_CODIGO });
+    try {
+      ciclo(t, 4).click();
+      const antes = t.$('antesDeEmpezar');
+      assert.ok(antes.compareDocumentPosition(t.$('pasos')) & t.window.Node.DOCUMENT_POSITION_FOLLOWING);
+      assert.match(texto(t, 'competencia'), /^Al terminar este ciclo deberías poder /);
+      const mc = t.$('miniCaso');
+      assert.equal(mc.open, false);
+      assert.match(mc.querySelector('summary').textContent, /^Mini caso de la historia económica de Chile: Cuando China quiso cobre/);
+      assert.match(texto(t, 'miniCasoPorVerificar'), /^Relato por verificar/);
+      const dts = [...t.$('analisisMiniCaso').children].filter((x) => x.tagName === 'DT').map((x) => x.textContent);
+      assert.deepEqual(dts, ['Lo que se observa', 'El modelo que elegimos, y por qué', 'Leer los hechos con el modelo',
+        'Los efectos, eslabón por eslabón', 'La narración completa', 'Los límites del modelo']);
+      assert.match(texto(t, 'ahoraTu'), /^Ahora tú\. Tu caso tiene otros hechos/);
+      // Paso 1: la lectura viene después del texto de la situación y solo pregunta.
+      assert.ok(t.$('textoSituacion').compareDocumentPosition(t.$('lecturaSituacion')) & t.window.Node.DOCUMENT_POSITION_FOLLOWING);
+      for (const li of t.$('preguntasLectura').children) assert.match(li.textContent, /\?$/);
+      // Paso 3: el contexto va antes de la pregunta.
+      t.clic('btnLei');
+      t.escribir('f-seccion', 'martes');
+      t.escribir('f-sesion', 'K7P2');
+      t.clic('btnSesion');
+      const item = t.document.querySelector('[data-item=P0]');
+      assert.equal(item.firstElementChild.id, 'ctx-P0');
+      assert.doesNotMatch(texto(t, 'ctx-P0'), /\d/);
+      assert.equal(t.document.querySelector('[data-item=pedido1] .contexto'), null);
+      // Paso 5: las tres preguntas guía del encargo siguen, y se suma la pauta.
+      assert.equal(t.$('pautaNarracion').children.length, 5);
+      assert.match(texto(t, 'cuerpo-narracion_primera'), /¿Qué representa\?/);
+      assert.deepEqual(t.errores.map((e) => e.message), []);
+    } finally { t.cerrar(); }
+  });
+
+  test('una ruta en borrador no muestra andamiaje', async () => {
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4 });
+    try {
+      t.clic('btnDemo');
+      ciclo(t, 7).click();
+      assert.equal(t.$('antesDeEmpezar').children.length, 0);
+      assert.equal(t.$('competencia'), null);
+    } finally { t.cerrar(); }
+  });
+});

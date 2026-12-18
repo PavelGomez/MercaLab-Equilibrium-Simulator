@@ -59,6 +59,14 @@ legend { font-weight:700; padding:0 4px; }
 .item .unidad { color:var(--muted); }
 .sellado { background:#f6f8fb; border:1px dashed #9fb0c8; border-radius:10px; padding:8px 12px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .huella { font-family:"Courier New", monospace; font-size:.85rem; overflow-wrap:anywhere; }
+details.andamiaje { border:1px solid var(--line); border-radius:10px; padding:4px 14px; margin:10px 0; background:#fbfcfe; }
+details.andamiaje > summary { font-weight:700; cursor:pointer; padding:8px 0; color:var(--navy); }
+details.andamiaje[open] > summary { border-bottom:1px solid var(--line); margin-bottom:6px; }
+.analisis dt { font-weight:700; margin-top:10px; }
+.analisis dd { margin:2px 0 0 0; }
+.analisis dl.lectura { margin:4px 0 0 0; padding-left:12px; border-left:3px solid var(--line); }
+.lectura-situacion { border-top:1px solid var(--line); margin-top:10px; padding-top:4px; }
+.contexto { color:var(--ink); background:#f6f8fb; border-left:3px solid #9fb0c8; padding:6px 10px; border-radius:6px; margin:4px 0 6px; }
 .demo { background:#fff1f2; border:1px solid #fecdd3; padding:8px 12px; border-radius:10px; }
 footer { text-align:center; padding:16px; font-size:.85rem; color:#555; border-top:1px solid #e5e7eb; margin-top:32px; }
 footer a { color:#555; }
@@ -149,6 +157,7 @@ footer a { color:#555; }
   <section id="pantCiclos" aria-labelledby="tCiclos" hidden>
     <h1 id="tCiclos">Tus ciclos</h1>
     <p>Tu código: <span class="codigo" id="codigoActual"></span></p>
+    <div id="metodo"></div>
     <ul class="lista-ciclos" id="listaCiclos"></ul>
     <div class="tarjeta">
       <h2>En este equipo</h2>
@@ -173,6 +182,7 @@ footer a { color:#555; }
     <h1 id="tCiclo"></h1>
     <p class="nota" id="subCiclo"></p>
     <p id="avisoBorradorRuta" class="aviso" hidden>Esta ruta está en borrador: su contenido todavía no está publicado.</p>
+    <div id="antesDeEmpezar"></div>
     <div id="pasos"></div>
   </section>
 </main>
@@ -189,11 +199,13 @@ footer a { color:#555; }
 <script src="fraccion.js"></script>
 <script src="rutas-ciclos.js"></script>
 <script src="trayectoria.js"></script>
+<script src="andamiaje.js"></script>
 <script>
 (function () {
   'use strict';
   var T = window.MercaLabTrayectoria;
   var R = window.MercaLabRutasCiclos.INTRO_ROUTES;
+  var A = window.MercaLabAndamiaje;
   var Rutas = window.MercaLabRutas;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -297,8 +309,20 @@ footer a { color:#555; }
   });
 
   // ── Lista de ciclos ─────────────────────────────────────────────────
+  // Cómo se trabaja cada ciclo: andamiaje pedido por el profesor (intro/andamiaje.js).
+  function pintarMetodo() {
+    var m = A.METODO, caja = $('metodo');
+    caja.textContent = '';
+    caja.appendChild(el('details', { class: 'andamiaje', id: 'detallesMetodo' }, [el('summary', { text: m.titulo })]
+      .concat(m.parrafos.map(function (t) { return el('p', { text: t }); }))
+      .concat([el('ol', { id: 'movimientos' }, m.movimientos.map(function (x) {
+        return el('li', {}, [el('strong', { text: x.nombre + '. ' }), x.texto]);
+      })), el('p', { text: m.en_la_app }), el('p', { text: m.cierre })])));
+  }
+
   function irACiclos() {
     $('codigoActual').textContent = codigo;
+    pintarMetodo();
     var lista = $('listaCiclos');
     lista.textContent = '';
     Object.keys(R).forEach(function (k) {
@@ -345,14 +369,52 @@ footer a { color:#555; }
     $('tCiclo').textContent = 'Ciclo ' + c + ' · ' + r.titulo;
     $('subCiclo').textContent = 'Semana ' + r.semana + ' · martes ' + fechaLarga(r.fechas.martes) + ' y miércoles ' + fechaLarga(r.fechas.miercoles) + ' · tu código: ' + codigo;
     $('pasos').textContent = '';
+    $('antesDeEmpezar').textContent = '';
     pasosDOM = {};
     $('avisoBorradorRuta').hidden = r.estado !== 'borrador';
     mostrarPantalla('pantCiclo');
     if (r.estado === 'borrador') { b = null; return; }
     b = almacen.leer(T.claveBorrador(c, codigo)) || T.nuevoBorrador(codigo, c);
+    if (A.CICLOS[c]) pintarAntes(A.CICLOS[c]);
     construirPasos(r);
     actualizar();
     guardar();
+  }
+
+  // Antes de empezar: competencia del ciclo y mini caso resuelto.
+  function pintarAntes(a) {
+    var mc = a.mini_caso, an = mc.analisis;
+    var partes = A.PARTES.map(function (p) {
+      var dd;
+      if (p[0] === 'lectura') {
+        dd = el('dd', {}, [el('dl', { class: 'lectura' }, A.LECTURA.reduce(function (acc, l) {
+          return acc.concat([el('dt', { text: l[1] }), el('dd', { text: an.lectura[l[0]] })]);
+        }, []))]);
+      } else dd = el('dd', { text: an[p[0]] });
+      return [el('dt', { text: p[1] }), dd];
+    }).reduce(function (acc, x) { return acc.concat(x); }, []);
+    var detalles = el('details', { class: 'andamiaje', id: 'miniCaso' }, [
+      el('summary', { text: 'Mini caso de la historia económica de Chile: ' + mc.titulo }),
+      el('p', { class: 'nota', text: 'Época: ' + mc.epoca + '.' }),
+      mc.estado === 'por_verificar' ? el('p', { class: 'aviso', id: 'miniCasoPorVerificar', text: 'Relato por verificar: los hechos de este mini caso todavía no tienen fuente revisada por el profesor.' }) : null]
+      .concat(mc.relato.map(function (t) { return el('p', { text: t }); }))
+      .concat([el('h3', { text: 'Cómo se analiza, paso a paso' }), el('dl', { class: 'analisis', id: 'analisisMiniCaso' }, partes),
+        el('p', { id: 'ahoraTu' }, [el('strong', { text: A.AHORA_TU.split('. ')[0] + '. ' }), A.AHORA_TU.split('. ').slice(1).join('. ')])]));
+    $('antesDeEmpezar').appendChild(el('section', { class: 'tarjeta', 'aria-labelledby': 't-antes' }, [
+      el('h2', { id: 't-antes', text: 'Antes de empezar' }),
+      el('h3', { text: 'Qué vas a aprender a hacer' }),
+      el('p', { id: 'competencia', text: a.competencia }),
+      detalles]));
+  }
+
+  // Cómo leer esta situación (paso 1): solo preguntas, para no adelantar la predicción.
+  function lecturaSituacion(a) {
+    return el('div', { class: 'lectura-situacion', id: 'lecturaSituacion' }, [
+      el('h3', { text: 'Cómo leer esta situación' }),
+      el('p', {}, [el('strong', { text: 'Lo que se observa. ' }), a.lectura.observa]),
+      el('p', {}, [el('strong', { text: 'El modelo con que la ordenamos. ' }), a.lectura.modelo]),
+      el('p', { text: 'Antes de predecir, léela con el modelo:' }),
+      el('ul', { id: 'preguntasLectura' }, a.lectura.preguntas.map(function (t) { return el('li', { text: t }); }))]);
   }
 
   var NOMBRES = { situacion: 'Situación', prediccion: 'Predicción', formalizacion: 'Formalización', contraste: 'Contraste',
@@ -398,7 +460,9 @@ footer a { color:#555; }
       actualizar();
     });
     entrada.addEventListener('keydown', function (e) { if (e.key === 'Enter') boton.click(); });
+    var ctx = A.CICLOS[b.ciclo] && A.CICLOS[b.ciclo].contextos[q.id];
     return el('div', { class: 'item', 'data-item': q.id }, [
+      ctx ? el('p', { class: 'contexto', id: 'ctx-' + q.id, text: ctx }) : null,
       el('label', { for: id, text: T.rellenar(q.texto, v) }),
       el('div', { class: 'fila' }, [entrada, q.unidad ? el('span', { class: 'unidad', text: q.unidad }) : null, boton]),
       resultado]);
@@ -438,6 +502,7 @@ footer a { color:#555; }
     var c1 = seccionPaso('situacion', 0);
     if (r.situacion_titulo) c1.appendChild(el('h3', { id: 'tituloSituacion', text: r.situacion_titulo }));
     c1.appendChild(el('p', { id: 'textoSituacion', text: r.situacion }));
+    if (A.CICLOS[b.ciclo]) c1.appendChild(lecturaSituacion(A.CICLOS[b.ciclo]));
     var bLei = el('button', { type: 'button', id: 'btnLei', text: 'Leí la situación' });
     bLei.addEventListener('click', function () { T.leerSituacion(b); guardar(); actualizar(); });
     c1.appendChild(el('div', { class: 'acciones' }, [bLei]));
@@ -583,6 +648,10 @@ footer a { color:#555; }
     c5.textContent = '';
     c5.appendChild(el('p', { text: r.narracion.consigna }));
     c5.appendChild(el('ul', {}, r.narracion.preguntas_guia.map(function (g) { return el('li', { text: g }); })));
+    if (A.CICLOS[b.ciclo]) {
+      c5.appendChild(el('p', { text: 'Pauta para que tu narración quede completa:' }));
+      c5.appendChild(el('ol', { id: 'pautaNarracion' }, A.PAUTA_NARRACION.map(function (g) { return el('li', { text: g }); })));
+    }
     var edicion = el('div', { id: 'edicionNarracion' });
     edicion.appendChild(campoTexto('narracion_primera', 'texto', 'Tu narración', { area: true, filas: 8 }));
     edicion.appendChild(el('p', { class: 'nota', id: 'contadorPalabras', 'aria-live': 'polite' }));
