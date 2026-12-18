@@ -123,6 +123,8 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
 
   test('al abrir, solo la situación está disponible', () => {
     assert.equal(texto(t, 'tCiclo'), 'Ciclo 4 · Equilibrio y cambios en el equilibrio');
+    assert.equal(texto(t, 'tituloSituacion'), '¿Cuánto stock pedir?');
+    assert.match(texto(t, 'textoSituacion'), /^«Frutas del Valle» \(caso ficticio\) es una distribuidora/);
     const estados = T.PASOS.map((p) => texto(t, 'estado-' + p));
     assert.deepEqual(estados, ['En curso', 'Bloqueado', 'Bloqueado', 'Bloqueado', 'Bloqueado', 'Bloqueado', 'Bloqueado']);
     assert.equal(t.$('btnSesion').disabled, true);
@@ -193,6 +195,8 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
     assert.equal(a.getAttribute('href'), '../index.html#/comparador?a=396&b=4&c=60&d=10&c1=18&resuelve=1');
     assert.equal(a.getAttribute('target'), '_blank');
     assert.equal(a.getAttribute('rel'), 'noopener');
+    assert.equal(a.textContent, 'Abrir en el laboratorio con mis parámetros');
+    assert.match(texto(t, 'alternativaLab'), /^Mientras el modo «resuelve primero» no esté en MercaLab/);
     t.escribir('f-contraste-valores_leidos-P1', '27');
     t.escribir('f-diagnostico', 'Otro (explica).');
     assert.equal(texto(t, 'estado-contraste'), 'En curso');
@@ -293,6 +297,7 @@ describe('casos especiales', () => {
       t.clic('btnSesion');
       assert.equal(t.$('linkLab'), null);
       assert.match(texto(t, 'labNoPublicado'), /L2 · Asignación\) todavía no está publicado/);
+      assert.match(texto(t, 'alternativaLab'), /tabla de 15 interesados de la clase y escribe «contraste con tabla»/);
     } finally { t.cerrar(); }
   });
 
@@ -328,6 +333,25 @@ describe('casos especiales', () => {
       assert.equal(t.window.localStorage.getItem(T.CLAVE_CODIGO), null);
       assert.equal(t.window.localStorage.getItem('otra'), 'x');
       assert.equal(t.visible('pantRegistro'), true);
+    } finally { t.cerrar(); }
+  });
+});
+
+describe('ciclos sin alternativa', () => {
+  test('Ruta 1 (L1 publicado) y Ruta 3: enlace al laboratorio, sin alternativa', async () => {
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: CON_CODIGO });
+    try {
+      for (const c of [1, 3]) {
+        ciclo(t, c).click();
+        t.clic('btnLei');
+        t.escribir('f-seccion', 'martes');
+        t.escribir('f-sesion', 'K7P2');
+        t.clic('btnSesion');
+        assert.ok(t.$('linkLab'), `ciclo ${c}`);
+        assert.equal(t.$('alternativaLab'), null, `ciclo ${c}`);
+        t.clic('btnVolver');
+      }
+      assert.deepEqual(t.errores.map((e) => e.message), []);
     } finally { t.cerrar(); }
   });
 });

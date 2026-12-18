@@ -22,6 +22,28 @@ const PENDIENTES = {
   6: { claves: ['dP', 'panel'], etapa: 14 },
 };
 
+// Rutas que muestran la alternativa del Volumen II porque les falta una pieza
+// del laboratorio. Cuando la etapa la construya, la alternativa se quita.
+// También debe quedar vacía antes de cerrar la fase.
+const ALTERNATIVAS = { 2: 'L2 Asignación, etapa 12', 4: '«resuelve primero», etapa 13', 6: 'elasticidad por tramos, etapa 14' };
+
+// Fichas del Volumen II (semanas 1 a 6): unidad y rasgos foco.
+const FICHAS = {
+  1: [1, ['A1', 'C1']], 2: [1, ['B3', 'B4']], 3: [2, ['B1', 'A3']],
+  4: [2, ['A1', 'A2', 'N1']], 5: [2, ['A2', 'A3']], 6: [2, ['A2', 'C1', 'N1']],
+};
+
+// Rasgo de cada pregunta de la formalización: el de la letra del Volumen II
+// (el primero si la letra trae dos). null si el Volumen II no tiene la pregunta.
+const RASGOS = {
+  1: { Pmax: 'A1', CO_emp: 'A2', CO_pan: 'A2', dE: 'A2', umbral_mp: 'C1', decision: 'C1' },
+  2: { a: 'A1', exceso: 'A2', horas_fila: 'A2', prima_reventa: 'B2', V_precio: 'A2', V_sorteo: 'A2', perdida_sorteo: 'A2' },
+  3: { noticia_dolar: null, noticia_ingreso: null, noticia_tablets: null, c1: 'B1', P1: 'A2', Q1: 'A2' },
+  4: { c1: 'A1', P1: 'A2', Q1: 'A2', pedido0: 'C1', pedido1: 'C1' },
+  5: { EC0: 'A2', EP0: 'A2', P1: 'A2', Q1: 'A2', EC1: 'A2', EP1: 'A2', baja_costo: 'A2', traspaso: 'A2' },
+  6: { Q0: 'A2', IT0: 'A2', eps0: 'A2', tramo: 'A2', Q1: 'A2', IT1: 'A2', dIT: 'A2', arco: 'A2' },
+};
+
 describe('INTRO_ROUTES · estructura', () => {
   test('hay 13 rutas, con ids únicos y el ciclo de su clave', () => {
     assert.deepEqual(Object.keys(INTRO_ROUTES).map(Number), [...PUBLICADAS, ...BORRADORES]);
@@ -39,6 +61,8 @@ describe('INTRO_ROUTES · estructura', () => {
       const r = INTRO_ROUTES[k];
       assert.equal(r.estado, 'borrador', k);
       assert.equal(r.parametros, null);
+      assert.equal(r.unidad, null, k);
+      assert.equal(r.rasgos_foco, null, k);
       assert.throws(() => parametrosPersonales('IE27-7KQM-4RTD', k, 'K7P2'), RangeError);
     }
   });
@@ -63,11 +87,53 @@ describe('INTRO_ROUTES · estructura', () => {
     assert.equal(r.preguntas.find((q) => q.id === 'P1').rasgo, 'A2');
   });
 
-  test('lo que el encargo no fija queda en null, no inventado', () => {
-    for (const k of [1, 2, 3, 5, 6]) {
-      assert.equal(INTRO_ROUTES[k].unidad, null, k);
-      assert.equal(INTRO_ROUTES[k].rasgos_foco, null, k);
+  test('unidad y rasgos foco: los de la ficha de cada semana del Volumen II', () => {
+    for (const [k, [unidad, rasgos]] of Object.entries(FICHAS)) {
+      assert.equal(INTRO_ROUTES[k].unidad, unidad, k);
+      assert.deepEqual(INTRO_ROUTES[k].rasgos_foco, rasgos, k);
     }
+  });
+
+  test('las preguntas son las del Anexo A, con el rasgo de su letra en el Volumen II', () => {
+    for (const [k, rasgos] of Object.entries(RASGOS)) {
+      const r = INTRO_ROUTES[k];
+      assert.deepEqual(r.preguntas.map((q) => q.id), Object.keys(rasgos), k);
+      for (const q of r.preguntas) assert.equal(q.rasgo, rasgos[q.id], `${k}: ${q.id}`);
+      for (const q of r.transferencia.preguntas) assert.equal(q.rasgo, null, `${k}: ${q.id}`);
+    }
+    // El ejemplo de bitácora del encargo (§9): P1 y Q1 de la Ruta 4 con A2.
+    assert.equal(INTRO_ROUTES[4].preguntas.find((q) => q.id === 'Q1').rasgo, 'A2');
+  });
+
+  test('la predicción usa las variables y opciones que fija el Anexo A', () => {
+    const opciones = (k) => INTRO_ROUTES[k].prediccion.variables.map((v) => [v.id, v.opciones || v.tipo]);
+    assert.deepEqual(opciones(1), [['empanadas', ['sube', 'se mantiene', 'baja']], ['por10', 'numero']]);
+    assert.deepEqual(opciones(2), [['quien', ['los que más valoran', 'los primeros', 'los con suerte']], ['reventa', ['sí', 'no']]]);
+    assert.deepEqual(opciones(4).map((x) => x[0]), ['precio', 'cantidad']);
+    assert.deepEqual(opciones(6), [['tarifa', ['subir', 'bajar', 'depende']]]);
+  });
+
+  test('situación y predicción vienen del Volumen II', () => {
+    const r = INTRO_ROUTES;
+    assert.equal(r[1].situacion_titulo, 'Un horno, dos productos');
+    assert.match(r[1].situacion, /^Camila y su hermano tienen una pyme en Maipú, «Horno de Barrio» \(caso ficticio\)\./);
+    assert.match(r[4].situacion, /escenario hipotético\)\. La gerenta debe decidir cuánta uva pedir/);
+    assert.match(r[4].prediccion.enunciado, /^Después de la helada, ¿qué pasa con el precio y con la cantidad de uva que se transa\?/);
+    assert.match(r[6].prediccion.enunciado, /¿De qué depende la respuesta\? Tres líneas y tu confianza\.$/);
+    for (const k of PUBLICADAS) {
+      assert.ok(r[k].situacion_titulo, k);
+      assert.equal(r[k].fuente_textos, 'Volumen II, versión 1 (17-12-2026)', k);
+      assert.deepEqual(r[k].sin_fuente, ['narracion.preguntas_guia', 'reglas_presencia'], k);
+    }
+  });
+
+  test('la Ruta 6 no muestra dP: decidir si subir o bajar es parte de la pregunta', () => {
+    assert.deepEqual(INTRO_ROUTES[6].visibles.map((v) => v.clave), ['a', 'b', 'P0']);
+  });
+
+  test('la alternativa del Volumen II aparece solo donde falta una pieza del laboratorio', () => {
+    const con = PUBLICADAS.filter((k) => INTRO_ROUTES[k].alternativa);
+    assert.deepEqual(con, Object.keys(ALTERNATIVAS).map(Number));
   });
 });
 

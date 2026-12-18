@@ -436,7 +436,8 @@ footer a { color:#555; }
   function construirPasos(r) {
     // 1 · Situación
     var c1 = seccionPaso('situacion', 0);
-    c1.appendChild(el('p', { text: r.situacion }));
+    if (r.situacion_titulo) c1.appendChild(el('h3', { id: 'tituloSituacion', text: r.situacion_titulo }));
+    c1.appendChild(el('p', { id: 'textoSituacion', text: r.situacion }));
     var bLei = el('button', { type: 'button', id: 'btnLei', text: 'Leí la situación' });
     bLei.addEventListener('click', function () { T.leerSituacion(b); guardar(); actualizar(); });
     c1.appendChild(el('div', { class: 'acciones' }, [bLei]));
@@ -560,10 +561,11 @@ footer a { color:#555; }
         return;
       }
       var a = el('a', { class: 'boton', id: i ? 'linkLab2' : 'linkLab', href: '../index.html' + hash, target: '_blank', rel: 'noopener',
-        text: i ? 'Abrir el Comparador con mis parámetros' : 'Abrir el laboratorio con mis parámetros' });
+        text: i ? 'Abrir en el Comparador con mis parámetros' : 'Abrir en el laboratorio con mis parámetros' });
       a.addEventListener('click', function () { T.escribir(b, 'contraste', 'url_usada', a.getAttribute('href')); guardar(); actualizar(); });
       c4.appendChild(el('div', { class: 'acciones' }, [a]));
     });
+    if (r.alternativa) c4.appendChild(el('p', { class: 'nota', id: 'alternativaLab', text: r.alternativa }));
     c4.appendChild(el('h3', { text: 'Lo que muestra el laboratorio' }));
     r.contraste.forEach(function (id) {
       var q = r.preguntas.filter(function (x) { return x.id === id; })[0];

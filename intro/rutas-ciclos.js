@@ -4,7 +4,7 @@
  * Cada ruta declara sus listas de parámetros, el orden de los índices y
  * derivar(), que calcula las respuestas esperadas con aritmética exacta, y
  * además sus textos, preguntas, laboratorio y diagnósticos (más abajo,
- * «Contenido de las rutas»). Las rutas 7 a 13 van en borrador.
+ * «Contenido de las rutas», tomados del Volumen II y del Anexo A). Las rutas 7 a 13 van en borrador.
  *
  * derivar() replica ciclo1()…ciclo6() de tools/consolidador/ciclos_referencia.py
  * línea por línea, con los mismos nombres de claves. Las pruebas comparan cada
@@ -149,28 +149,37 @@
     6: { ciclo: 6, parametros: { listas: { Pm: [45, 50, 55, 60], b: [20, 30, 40, 50], delta: [-20, -10, 10, 20] }, orden: ['Pm', 'b', 'delta'] }, derivar: ciclo6 },
   };
 
-  // ── Contenido de las rutas (§8.11, Anexos A y A2) ─────────────────────
+  // ── Contenido de las rutas (§8.11, Anexos A y A2, Volumen II) ─────────
   //
-  // Copiado del Anexo A: títulos, fechas, laboratorio y URL, diagnósticos y
-  // las consignas de narración, transferencia y salida (textual).
+  // Fuente principal de los textos: la guía semanal (Volumen II, semanas 1 a
+  // 6, versión 1 del 17-12-2026). Copiados de ahí: el problema de negocio
+  // (situacion), el enunciado de la predicción, la unidad, los rasgos foco,
+  // el texto de cada pregunta y su rasgo, las unidades y la alternativa
+  // cuando falta una pieza del laboratorio (pasada a segunda persona).
   //
-  // Redactado en la fase 1 a partir del Anexo A, porque la guía semanal
-  // (Volumen II) no estaba en el repositorio: la situación (resumen del
-  // Anexo A), el texto de cada pregunta y su unidad, las variables de la
-  // predicción de las Rutas 3 y 5, y las reglas de presencia. Esas rutas
-  // llevan textos_provisorios: true hasta que el profesor los reemplace.
+  // Lo que el Anexo A fija manda: la lista de preguntas de cada ruta, las
+  // variables de la predicción de las Rutas 1, 2, 4 y 6 con sus opciones,
+  // los diagnósticos y las consignas de narración, transferencia y salida
+  // (que coinciden con el Volumen II).
   //
-  // contraste: qué valores de la formalización anota el estudiante al leer el
-  // laboratorio (paso 4). Redactado en la fase 1, como las preguntas.
+  // Rasgo de cada pregunta: el que el Volumen II pone a la letra de la que
+  // sale. Si la letra trae dos (Ruta 2 e: A2, B4; Ruta 4 b: A1, B1; Ruta 5 d:
+  // A2, B2), va el primero. Las preguntas que el Volumen II no tiene (la
+  // clasificación de noticias de la Ruta 3) y las de transferencia, sin rasgo.
   //
-  // Sin dato en el encargo, y por eso null: unidad (salvo la Ruta 4),
-  // rasgos_foco (salvo la Ruta 4) y el rasgo de cada pregunta (salvo P1 de la
-  // Ruta 4). No se inventan.
+  // Redactado en la fase 1, sin fuente (sin_fuente): las preguntas guía de
+  // la narración y las reglas de presencia. La lista «contraste» (los valores
+  // que se anotan al leer el laboratorio) sigue lo que el Volumen II dice que
+  // se lee en cada laboratorio, limitado a preguntas numéricas.
+  //
+  // El dato chileno de cada problema llega con los casos (etapa 15).
   //
   // En los textos, {clave} se reemplaza por el valor personal del estudiante.
 
   var DIRECCION = ['sube', 'baja', 'no cambia', 'no sé'];
   var GUIA = ['¿Qué representa?', '¿Por qué tiene ese signo o ese tamaño?', '¿Qué pasa si cambia?'];
+  var SIN_FUENTE = ['narracion.preguntas_guia', 'reglas_presencia'];
+  var CURVA = ['la demanda, a la derecha', 'la demanda, a la izquierda', 'la oferta, a la derecha', 'la oferta, a la izquierda'];
 
   // Fecha ISO menos n días, sin depender de la zona horaria.
   function menosDias(iso, n) {
@@ -179,13 +188,13 @@
     return d.toISOString().slice(0, 10);
   }
 
-  function num(id, texto, unidad, extra) {
-    var q = { id: id, tipo: 'numero', texto: texto, unidad: unidad, esperado: id, rasgo: null };
+  function num(id, texto, unidad, rasgo, extra) {
+    var q = { id: id, tipo: 'numero', texto: texto, unidad: unidad, esperado: id, rasgo: rasgo || null };
     for (var k in extra) q[k] = extra[k];
     return q;
   }
-  function opc(id, texto, opciones, extra) {
-    var q = { id: id, tipo: 'opcion', texto: texto, opciones: opciones, esperado: id, rasgo: null };
+  function opc(id, texto, opciones, rasgo, extra) {
+    var q = { id: id, tipo: 'opcion', texto: texto, opciones: opciones, esperado: id, rasgo: rasgo || null };
     for (var k in extra) q[k] = extra[k];
     return q;
   }
@@ -196,32 +205,34 @@
 
   var CONTENIDO = {
     1: {
-      contraste: ['Pmax', 'CO_emp', 'dE', 'umbral_mp'],
       id: 'c01-eleccion-horno', semana: 1, fechas: { martes: '2027-03-09', miercoles: '2027-03-10' },
+      unidad: 1, rasgos_foco: ['A1', 'C1'],
       titulo: 'Escasez, elección y costo de oportunidad',
       laboratorio: { tab: 'eleccion', nombre: 'L1 · Elección', resuelve_primero: false },
       url_laboratorio: function (v) {
         return '#/eleccion?H=' + n(v.H) + '&e=' + n(v.e) + '&p=' + n(v.p) + '&mE=' + n(v.me) + '&mP=' + n(v.mp) + '&pedido=' + n(v.X);
       },
-      situacion: '«Horno de Barrio» (pyme ficticia en Maipú): Camila y su hermano tienen un horno; en una hora hacen e empanadas o p panes. Un almacén les ofrece comprar X panes extra por semana. Cada empanada deja m_E y cada pan m_P de margen.',
+      situacion_titulo: 'Un horno, dos productos',
+      situacion: 'Camila y su hermano tienen una pyme en Maipú, «Horno de Barrio» (caso ficticio). Tienen un solo horno industrial, que pueden usar H horas a la semana. En una hora de horno salen e empanadas de pino o p panes amasados, pero no las dos cosas a la vez. Hoy venden todo lo que hornean. El almacén de la esquina les ofrece comprarles X panes amasados más por semana. Cada empanada les deja un margen de $m_E y cada pan, de $m_P (margen = precio de venta menos ingredientes). Camila no sabe si aceptar.',
       prediccion: {
-        enunciado: 'Si aceptan el pedido de panes del almacén, ¿qué pasa con las empanadas?',
+        enunciado: 'Si Camila acepta el pedido de pan, ¿qué pasa con la cantidad de empanadas que puede hornear: sube, se mantiene o baja? Más o menos, ¿cuántas empanadas por cada 10 panes extra? Explica tu razonamiento en tres líneas y marca tu confianza: baja, media o alta.',
         variables: [
-          { id: 'empanadas', etiqueta: 'Empanadas por semana', opciones: ['sube', 'se mantiene', 'baja', 'no sé'] },
-          { id: 'por10', etiqueta: '¿Cuántas empanadas por cada 10 panes?', tipo: 'numero', unidad: 'empanadas' },
+          { id: 'empanadas', etiqueta: 'Empanadas que puede hornear', opciones: ['sube', 'se mantiene', 'baja'] },
+          { id: 'por10', etiqueta: '¿Cuántas empanadas por cada 10 panes extra?', tipo: 'numero', unidad: 'empanadas' },
         ],
       },
-      visibles: [vis('H', 'Horas por semana (H)', 'horas'), vis('e', 'Empanadas por hora (e)', 'empanadas'),
+      visibles: [vis('H', 'Horas de horno por semana (H)', 'horas'), vis('e', 'Empanadas por hora (e)', 'empanadas'),
         vis('p', 'Panes por hora (p)', 'panes'), vis('X', 'Pedido del almacén (X)', 'panes por semana'),
         vis('me', 'Margen por empanada (m_E)', 'pesos'), vis('mp', 'Margen por pan (m_P)', 'pesos')],
       preguntas: [
-        num('Pmax', 'Si solo hacen panes, ¿cuántos panes hacen por semana? Es el intercepto de tu frontera.', 'panes por semana'),
-        num('CO_emp', '¿Cuántos panes cuesta una empanada? Es el número que multiplica a E en tu frontera, sin el signo.', 'panes por empanada'),
-        num('CO_pan', '¿Cuántas empanadas cuesta un pan?', 'empanadas por pan'),
-        num('dE', 'Si aceptan el pedido de {X} panes, ¿cuánto cambian las empanadas por semana? Usa signo negativo si bajan.', 'empanadas por semana'),
-        num('umbral_mp', '¿Desde qué margen por pan conviene aceptar el pedido?', 'pesos por pan'),
-        opc('decision', 'Con un margen por pan de ${mp}, ¿qué conviene?', ['aceptar', 'rechazar', 'indiferente']),
+        num('Pmax', 'a. Escribe tu frontera de posibilidades: cuántos panes (P) puede hacer la pyme si hace E empanadas. ¿Cuántos panes hace si no hace empanadas?', 'panes por semana', 'A1'),
+        num('CO_emp', 'b. ¿Cuál es el costo de oportunidad de una empanada, medido en panes?', 'panes por empanada', 'A2'),
+        num('CO_pan', 'b. ¿Y el de un pan, medido en empanadas?', 'empanadas por pan', 'A2'),
+        num('dE', 'c. Si aceptan el pedido de {X} panes, ¿cuántas empanadas dejan de hacer? Escríbelo como cambio, con signo negativo.', 'empanadas por semana', 'A2'),
+        num('umbral_mp', 'd. Compara el margen que se gana con el pan y el que se pierde en empanadas: ¿desde qué margen por pan conviene aceptar?', 'pesos por pan', 'C1'),
+        opc('decision', 'd. Con un margen por pan de ${mp}, ¿conviene aceptar?', ['aceptar', 'rechazar', 'indiferente'], 'C1'),
       ],
+      contraste: ['Pmax', 'CO_emp', 'dE', 'umbral_mp'],
       diagnosticos: ['Coincide.', 'Invertí la pendiente: usé e/p en vez de p/e.', 'Error aritmético.', 'Confundí horas con unidades.', 'Otro (explica).'],
       narracion: { minutos: 15, consigna: 'Explícale a Camila qué significa el número que multiplica a E en tu frontera: qué representa, por qué es negativo y qué pasaría con él si compraran una segunda bandeja que duplica las empanadas por hora. Usa tus números y no copies fórmulas sin explicarlas.', preguntas_guia: GUIA },
       transferencia: {
@@ -237,33 +248,36 @@
       reglas_presencia: { parametros: ['H', 'e', 'p', 'r', 'X', 'm_E', 'm_P'], unidades: ['empanada', 'pan', 'hora', 'peso'] },
     },
     2: {
-      contraste: ['exceso', 'horas_fila', 'V_precio', 'V_sorteo'],
       id: 'c02-asignacion-entradas', semana: 2, fechas: { martes: '2027-03-16', miercoles: '2027-03-17' },
+      unidad: 1, rasgos_foco: ['B3', 'B4'],
       titulo: 'Procesos asignativos, sistemas y agentes',
       laboratorio: { tab: 'asignacion', nombre: 'L2 · Asignación', resuelve_primero: false },
       url_laboratorio: function (v) {
         return '#/asignacion?K=' + n(v.K) + '&a=' + n(v.a) + '&b=' + n(v.b) + '&p0=' + n(v.p0) + '&w=' + n(W_HORA);
       },
-      situacion: '«Sonido Sur» (productora ficticia de Santiago) tiene K entradas. El precio que vacía el mercado es P* y el precio popular, p0. ¿Precio, fila virtual o sorteo?',
+      alternativa: 'Si el laboratorio L2 todavía no está publicado, haz el contraste con la tabla de 15 interesados de la clase y escribe «contraste con tabla» en tu explicación.',
+      situacion_titulo: '¿Precio, fila virtual o sorteo?',
+      situacion: '«Sonido Sur», una productora de Santiago (caso ficticio), organiza un concierto con K entradas. Al precio que vaciaría el mercado, P* miles de pesos, se venderían todas sin que nadie quede con ganas. La productora quiere un «precio popular» de p0 miles de pesos, más bajo, y duda entre venderlas por fila virtual (el primero que llega compra) o por sorteo entre los inscritos. Por cada mil pesos que baja el precio, b personas más quieren una entrada.',
       prediccion: {
-        enunciado: 'Con el precio popular, ¿quién termina con las entradas? ¿Aparece la reventa?',
+        enunciado: 'La productora vende a precio popular. ¿Qué crees que pasará? ¿Quiénes terminarán con las entradas: los que más las valoran, los que llegan primero o los que tienen suerte? ¿Aparecerá la reventa? Tres líneas y tu confianza.',
         variables: [
-          { id: 'quien', etiqueta: '¿Quién termina con las entradas?', opciones: ['los que más valoran', 'los primeros', 'los con suerte', 'no sé'] },
-          { id: 'reventa', etiqueta: '¿Aparece la reventa?', opciones: ['sí', 'no', 'no sé'] },
+          { id: 'quien', etiqueta: '¿Quiénes terminarán con las entradas?', opciones: ['los que más valoran', 'los primeros', 'los con suerte'] },
+          { id: 'reventa', etiqueta: '¿Aparecerá la reventa?', opciones: ['sí', 'no'] },
         ],
       },
       visibles: [vis('K', 'Entradas disponibles (K)', 'entradas'), vis('b', 'Pendiente de la demanda (b)', 'personas por cada mil pesos'),
         vis('Pstar', 'Precio que vacía el mercado (P*)', 'miles de pesos'), vis('p0', 'Precio popular (p0)', 'miles de pesos')],
-      fijos: [{ clave: 'w', etiqueta: 'Costo del tiempo (w)', valor: W_HORA, unidad: 'miles de pesos por hora' }],
+      fijos: [{ clave: 'w', etiqueta: 'Valor de una hora en la fila (w)', valor: W_HORA, unidad: 'miles de pesos por hora' }],
       preguntas: [
-        num('a', 'Intercepto de la demanda (a): cuántas personas querrían entrada a precio cero.', 'personas'),
-        num('exceso', 'Con el precio popular, ¿cuántas personas quedan sin entrada?', 'personas'),
-        num('horas_fila', '¿Cuántas horas dura la fila con el precio popular?', 'horas'),
-        num('prima_reventa', 'Prima de reventa por entrada.', 'miles de pesos'),
-        num('V_precio', 'Valoración total de quienes obtienen entrada si se vende a P*.', 'miles de pesos'),
-        num('V_sorteo', 'Valoración total de quienes obtienen entrada si se sortea al precio popular.', 'miles de pesos'),
-        num('perdida_sorteo', 'Pérdida del sorteo frente a la venta a P*.', 'miles de pesos'),
+        num('a', 'a. Escribe tu demanda de entradas, Qd = a − bP, y verifica que a precio P* se piden K entradas. ¿Cuánto vale a?', 'personas', 'A1'),
+        num('exceso', 'b. A precio popular, ¿cuántas personas quieren entrada y no la consiguen?', 'personas', 'A2'),
+        num('horas_fila', 'c. Si en la fila virtual cada persona valora su hora en w miles de pesos, ¿cuántas horas de fila se forman?', 'horas', 'A2'),
+        num('prima_reventa', 'd. Si se permite la reventa, ¿cuánto puede cobrar un revendedor por sobre el precio popular?', 'miles de pesos por entrada', 'B2'),
+        num('V_precio', 'e. ¿Cuánto valor total obtienen los asistentes si las entradas se venden a P*?', 'miles de pesos', 'A2'),
+        num('V_sorteo', 'e. ¿Y cuánto si se sortean a precio popular?', 'miles de pesos', 'A2'),
+        num('perdida_sorteo', 'e. Sin reventa, ¿cuánto valor menos entrega el sorteo que la venta a P*?', 'miles de pesos', 'A2'),
       ],
+      contraste: ['exceso', 'horas_fila', 'prima_reventa', 'V_precio', 'V_sorteo'],
       diagnosticos: ['Coincide.', 'Confundí el número de interesados con el exceso de demanda.', 'Calculé las horas con el precio popular en vez de la diferencia de precios.', 'Error aritmético.', 'Otro (explica).'],
       narracion: { consigna: 'Explica qué significa el número b de tu demanda, por qué con precio popular la fila dura cerca de t horas y qué pasaría con la fila si la productora subiera el precio popular. Después responde: ¿cuál mecanismo te parece más justo? Separa con claridad lo que muestra el cálculo de lo que es tu opinión.', preguntas_guia: GUIA },
       transferencia: {
@@ -275,40 +289,47 @@
       reglas_presencia: { parametros: ['K', 'a', 'b', 'P*', 'p0', 'w'], unidades: ['entrada', 'persona', 'hora', 'peso'] },
     },
     3: {
-      contraste: ['P1', 'Q1'],
       id: 'c03-demanda-oferta-dolar', semana: 3, fechas: { martes: '2027-03-23', miercoles: '2027-03-24' },
+      unidad: 2, rasgos_foco: ['B1', 'A3'],
       titulo: 'Demanda, oferta y el precio como señal',
       laboratorio: { tab: 'comparador', nombre: 'Simulador y Comparador', resuelve_primero: false },
       url_laboratorio: function (v) {
         return '#/comparador?a=' + n(v.a) + '&b=' + n(v.b) + '&c=' + n(v.c) + '&d=' + n(v.d) + '&c1=' + n(v.c1);
       },
-      situacion: '«Digitec Sur» (importadora ficticia de notebooks, Región Metropolitana) recibe tres noticias: alza del dólar, ingreso de los hogares y precio de las tablets. ¿Qué variable vigilar?',
+      situacion_titulo: '¿Qué variable vigilar?',
+      situacion: '«Digitec Sur» (caso ficticio) importa notebooks de gama media y los vende a tiendas de la Región Metropolitana. Su gerente lee tres noticias la misma semana: (1) el dólar subió; (2) el ingreso de los hogares creció; (3) bajó el precio de las tablets. Quiere saber cuál de las tres mueve la oferta, cuáles mueven la demanda y qué pasará con el precio y la cantidad de notebooks que se transan.',
       prediccion: {
-        enunciado: 'Si sube el dólar, ¿qué pasa con el precio y la cantidad de notebooks?',
-        variables: [{ id: 'precio', etiqueta: 'Precio', opciones: DIRECCION }, { id: 'cantidad', etiqueta: 'Cantidad', opciones: DIRECCION }],
+        enunciado: 'Para cada noticia, ¿qué curva se mueve (demanda u oferta) y hacia dónde? ¿Qué pasa con el precio y la cantidad de notebooks? Explica la noticia 1 en tres líneas y marca tu confianza.',
+        variables: [
+          { id: 'noticia1', etiqueta: 'Noticia 1, el dólar subió: ¿qué curva se mueve y hacia dónde?', opciones: CURVA },
+          { id: 'noticia2', etiqueta: 'Noticia 2, el ingreso de los hogares creció: ¿qué curva se mueve y hacia dónde?', opciones: CURVA },
+          { id: 'noticia3', etiqueta: 'Noticia 3, bajó el precio de las tablets: ¿qué curva se mueve y hacia dónde?', opciones: CURVA },
+          { id: 'precio', etiqueta: 'Con la noticia 1, el precio de los notebooks', opciones: DIRECCION },
+          { id: 'cantidad', etiqueta: 'Con la noticia 1, la cantidad de notebooks', opciones: DIRECCION },
+        ],
       },
-      visibles: [vis('a', 'Intercepto de la demanda (a)', 'notebooks'), vis('b', 'Pendiente de la demanda (b)', 'notebooks por cada mil pesos'),
-        vis('c', 'Intercepto de la oferta (c)', 'notebooks'), vis('d', 'Pendiente de la oferta (d)', 'notebooks por cada mil pesos'),
-        vis('m', 'Alza del precio por el dólar (m)', 'miles de pesos'), vis('n', 'Para la transferencia (n)', 'miles de pesos')],
+      visibles: [vis('a', 'Intercepto de la demanda (a)', 'notebooks por semana'), vis('b', 'Pendiente de la demanda (b)', 'notebooks por cada mil pesos'),
+        vis('c', 'Intercepto de la oferta (c)', 'notebooks por semana'), vis('d', 'Pendiente de la oferta (d)', 'notebooks por cada mil pesos'),
+        vis('m', 'Efecto del alza del dólar (m)', 'miles de pesos'), vis('n', 'Para la transferencia (n)', 'miles de pesos')],
       preguntas: [
-        opc('noticia_dolar', 'Alza del dólar: ¿qué curva mueve?', ['demanda', 'oferta', 'ninguna'], { esperado_fijo: 'oferta' }),
-        opc('noticia_ingreso', 'Sube el ingreso de los hogares: ¿qué curva mueve?', ['demanda', 'oferta', 'ninguna'], { esperado_fijo: 'demanda' }),
-        opc('noticia_tablets', 'Cambia el precio de las tablets: ¿qué curva mueve?', ['demanda', 'oferta', 'ninguna'], { esperado_fijo: 'demanda' }),
-        num('c1', 'Nuevo intercepto de la oferta después del alza del dólar (c1).', 'notebooks'),
-        num('P1', 'Nuevo precio de equilibrio.', 'miles de pesos por notebook'),
-        num('Q1', 'Nueva cantidad de equilibrio.', 'notebooks'),
+        opc('noticia_dolar', 'Noticia 1, el dólar subió: ¿qué curva mueve?', ['demanda', 'oferta', 'ninguna'], null, { esperado_fijo: 'oferta' }),
+        opc('noticia_ingreso', 'Noticia 2, el ingreso de los hogares creció: ¿qué curva mueve?', ['demanda', 'oferta', 'ninguna'], null, { esperado_fijo: 'demanda' }),
+        opc('noticia_tablets', 'Noticia 3, bajó el precio de las tablets: ¿qué curva mueve?', ['demanda', 'oferta', 'ninguna'], null, { esperado_fijo: 'demanda' }),
+        num('c1', 'b. El alza del dólar reduce el intercepto de la oferta en (b + d)·m. ¿Cuál es el nuevo intercepto, c1?', 'notebooks por semana', 'B1'),
+        num('P1', 'c. Calcula el nuevo precio.', 'miles de pesos por notebook', 'A2'),
+        num('Q1', 'c. Calcula la nueva cantidad.', 'notebooks por semana', 'A2'),
       ],
+      contraste: ['P1', 'Q1'],
       diagnosticos: ['Coincide.', 'Moví la demanda en vez de la oferta.', 'Ingresé b1 con signo negativo o a1 con signo positivo.', 'Error aritmético.', 'Otro (explica).'],
       narracion: { consigna: 'Explica qué representa c en la oferta de notebooks, por qué el alza del dólar lo reduce y por qué eso sube el precio pero baja la cantidad. Explica también por qué la misma noticia no mueve la demanda.', preguntas_guia: GUIA },
       transferencia: {
         texto: 'Ahora, en cambio, el ingreso de los hogares sube y el intercepto de la demanda aumenta en (b + d)·n unidades. El dólar no cambia. ¿Cuáles son el nuevo precio y la nueva cantidad?',
-        preguntas: [num('transf_P', 'Nuevo precio.', 'miles de pesos por notebook'), num('transf_Q', 'Nueva cantidad.', 'notebooks')],
+        preguntas: [num('transf_P', 'Nuevo precio.', 'miles de pesos por notebook'), num('transf_Q', 'Nueva cantidad.', 'notebooks por semana')],
       },
       salida: { consigna: 'En dos líneas: ¿qué variable le recomiendas vigilar al gerente y por qué? Di qué deja de mirar con esa recomendación y cuándo la cambiarías.' },
       reglas_presencia: { parametros: ['a', 'b', 'c', 'd', 'm'], unidades: ['notebook', 'peso', 'dólar'] },
     },
     4: {
-      contraste: ['P1', 'Q1'],
       id: 'c04-equilibrio-helada', semana: 4, fechas: { martes: '2027-03-30', miercoles: '2027-03-31' },
       unidad: 2, rasgos_foco: ['A1', 'A2', 'N1'],
       titulo: 'Equilibrio y cambios en el equilibrio',
@@ -316,21 +337,24 @@
       url_laboratorio: function (v) {
         return '#/comparador?a=' + n(v.a) + '&b=' + n(v.b) + '&c=' + n(v.c) + '&d=' + n(v.d) + '&c1=' + n(v.c1) + '&resuelve=1';
       },
-      situacion: '«Frutas del Valle» (distribuidora ficticia) compra cada semana el s % de lo que se transa en el mercado mayorista de uva. Una helada temprana daña la cosecha. ¿Cuánto pedir?',
+      alternativa: 'Mientras el modo «resuelve primero» no esté en MercaLab: antes de abrir el laboratorio, escribe tu P* y tu Q* en la explicación de este paso.',
+      situacion_titulo: '¿Cuánto stock pedir?',
+      situacion: '«Frutas del Valle» (caso ficticio) es una distribuidora que compra uva de mesa en el mercado mayorista de Santiago y la vende a verdulerías. Compra cada semana el s % de todo lo que se transa en el mercado. Una helada temprana dañó parte de los parrones de la zona central (escenario hipotético). La gerenta debe decidir cuánta uva pedir la próxima semana y a qué precio espera comprarla.',
       prediccion: {
-        enunciado: 'Después de la helada, ¿qué pasa con el precio y la cantidad de uva?',
+        enunciado: 'Después de la helada, ¿qué pasa con el precio y con la cantidad de uva que se transa? ¿Debería la distribuidora pedir más o menos kilos que antes? Tres líneas y tu confianza.',
         variables: [{ id: 'precio', etiqueta: 'Precio', opciones: DIRECCION }, { id: 'cantidad', etiqueta: 'Cantidad', opciones: DIRECCION }],
       },
       visibles: [vis('a', 'Intercepto de la demanda (a)', 'toneladas por semana'), vis('b', 'Pendiente de la demanda (b)', 'toneladas por cada cien pesos'),
         vis('c', 'Intercepto de la oferta (c)', 'toneladas por semana'), vis('d', 'Pendiente de la oferta (d)', 'toneladas por cada cien pesos'),
         vis('m', 'Efecto de la helada (m)', 'cientos de pesos por kilo'), vis('s', 'Participación de la distribuidora (s)', '%')],
       preguntas: [
-        num('c1', 'Nuevo intercepto de la oferta después de la helada (c1).', 'toneladas por semana'),
-        num('P1', 'Nuevo precio de equilibrio.', 'cientos de pesos por kilo', { rasgo: 'A2' }),
-        num('Q1', 'Nueva cantidad de equilibrio.', 'toneladas por semana'),
-        num('pedido0', 'Pedido de la distribuidora antes de la helada.', 'toneladas por semana'),
-        num('pedido1', 'Pedido de la distribuidora después de la helada.', 'toneladas por semana'),
+        num('c1', 'b. La helada reduce el intercepto de la oferta en (b + d)·m. Escribe la nueva oferta: ¿cuál es su intercepto, c1?', 'toneladas por semana', 'A1'),
+        num('P1', 'c. Calcula el nuevo precio de equilibrio.', 'cientos de pesos por kilo', 'A2'),
+        num('Q1', 'c. Calcula la nueva cantidad de equilibrio.', 'toneladas por semana', 'A2'),
+        num('pedido0', 'd. ¿Cuántas toneladas debería pedir la distribuidora antes de la helada?', 'toneladas por semana', 'C1'),
+        num('pedido1', 'd. ¿Y después de la helada?', 'toneladas por semana', 'C1'),
       ],
+      contraste: ['P1', 'Q1'],
       diagnosticos: ['Coincide.', 'Error al despejar P (sumé b y d con signo equivocado).', 'Calculé Q con la ecuación equivocada.', 'Moví la curva equivocada.', 'Otro (explica).'],
       narracion: { consigna: 'Explica por qué el precio de equilibrio es (a − c)/(b + d): qué representa el numerador, qué representa el denominador y por qué la helada, al bajar c en (b + d)·m, sube el precio exactamente en m y no en más.', preguntas_guia: GUIA },
       transferencia: {
@@ -341,8 +365,8 @@
       reglas_presencia: { parametros: ['a', 'b', 'c', 'd', 'm', 's'], unidades: ['tonelada', 'kilo', 'peso'] },
     },
     5: {
-      contraste: ['EC0', 'EP0', 'P1', 'Q1'],
       id: 'c05-excedentes-arroz', semana: 5, fechas: { martes: '2027-04-06', miercoles: '2027-04-07' },
+      unidad: 2, rasgos_foco: ['A2', 'A3'],
       titulo: 'Excedentes',
       laboratorio: { tab: 'excedentes', nombre: 'Excedentes y Comparador', resuelve_primero: false },
       url_laboratorio: function (v) {
@@ -351,24 +375,29 @@
       url_laboratorio_2: function (v) {
         return '#/comparador?a=' + n(v.a) + '&b=' + n(v.b) + '&c=' + n(v.c) + '&d=' + n(v.d) + '&c1=' + n(v.c1);
       },
-      situacion: 'Una cadena de supermercados ficticia de la Región de Valparaíso abre un centro de distribución y baja su costo de llevar arroz a las salas. ¿Cuánto bajar el precio y quién gana?',
+      situacion_titulo: '¿Quién se queda con la ganancia?',
+      situacion: 'Una cadena de supermercados de la Región de Valparaíso (caso ficticio) abre un nuevo centro de distribución y baja su costo de llevar arroz a las salas. El gerente comercial afirma: «Vamos a bajar el precio exactamente en lo que ahorramos». El gerente de finanzas responde: «Bajaremos menos, y aun así ganarán los clientes». ¿Quién tiene razón y cuánto gana cada parte?',
       prediccion: {
-        enunciado: 'Cuando baja el costo de llevar el arroz a las salas, ¿qué pasa con el precio y la cantidad?',
-        variables: [{ id: 'precio', etiqueta: 'Precio', opciones: DIRECCION }, { id: 'cantidad', etiqueta: 'Cantidad', opciones: DIRECCION }],
+        enunciado: 'Si los supermercados bajan su costo por kilo, ¿el precio del arroz baja en el mismo monto, en menos o en más? ¿Quién gana más con el cambio: los clientes o los supermercados? Tres líneas y tu confianza.',
+        variables: [
+          { id: 'precio', etiqueta: 'El precio del arroz baja', opciones: ['en el mismo monto', 'en menos', 'en más'] },
+          { id: 'gana', etiqueta: '¿Quién gana más con el cambio?', opciones: ['los clientes', 'los supermercados'] },
+        ],
       },
       visibles: [vis('a', 'Intercepto de la demanda (a)', 'toneladas por semana'), vis('b', 'Pendiente de la demanda (b)', 'toneladas por cada cien pesos'),
         vis('c', 'Intercepto de la oferta (c)', 'toneladas por semana'), vis('d', 'Pendiente de la oferta (d)', 'toneladas por cada cien pesos'),
         vis('m', 'Efecto de la baja de costos (m)', 'cientos de pesos por kilo')],
       preguntas: [
-        num('EC0', 'Excedente del consumidor antes del cambio.', 'cientos de miles de pesos por semana'),
-        num('EP0', 'Excedente del productor antes del cambio.', 'cientos de miles de pesos por semana'),
-        num('P1', 'Nuevo precio de equilibrio.', 'cientos de pesos por kilo'),
-        num('Q1', 'Nueva cantidad de equilibrio.', 'toneladas por semana'),
-        num('EC1', 'Excedente del consumidor después del cambio.', 'cientos de miles de pesos por semana'),
-        num('EP1', 'Excedente del productor después del cambio.', 'cientos de miles de pesos por semana'),
-        num('baja_costo', '¿En cuánto bajó el costo por kilo?', 'cientos de pesos por kilo'),
-        num('traspaso', '¿Qué fracción de la baja del costo llega al precio?', 'fracción'),
+        num('EC0', 'b. Calcula el excedente del consumidor (EC) antes del cambio. Cada unidad de área vale $100.000.', 'cientos de miles de pesos por semana', 'A2'),
+        num('EP0', 'b. Calcula el excedente del productor (EP) antes del cambio.', 'cientos de miles de pesos por semana', 'A2'),
+        num('P1', 'c. Calcula el nuevo precio de equilibrio.', 'cientos de pesos por kilo', 'A2'),
+        num('Q1', 'c. Calcula la nueva cantidad de equilibrio.', 'toneladas por semana', 'A2'),
+        num('EC1', 'c. Calcula el nuevo excedente del consumidor.', 'cientos de miles de pesos por semana', 'A2'),
+        num('EP1', 'c. Calcula el nuevo excedente del productor.', 'cientos de miles de pesos por semana', 'A2'),
+        num('baja_costo', 'd. ¿En cuánto bajó el costo por kilo?', 'cientos de pesos por kilo', 'A2'),
+        num('traspaso', 'd. ¿Qué fracción de la baja de costos llegó a los clientes?', 'fracción', 'A2'),
       ],
+      contraste: ['EC0', 'EP0', 'P1', 'Q1'],
       diagnosticos: ['Coincide.', 'Usé como base del triángulo del productor el precio cero en vez del precio mínimo de la oferta.', 'Calculé el área con Q* en vez de Q1 después del cambio.', 'Error aritmético.', 'Otro (explica).'],
       narracion: { consigna: 'Explica por qué el precio baja menos que el costo: qué representan b y d, por qué la fracción traspasada es d/(b + d) y por qué, aunque el precio baja, los supermercados también ganan.', preguntas_guia: GUIA },
       transferencia: {
@@ -379,36 +408,40 @@
       reglas_presencia: { parametros: ['a', 'b', 'c', 'd', 'm'], unidades: ['tonelada', 'kilo', 'peso'] },
     },
     6: {
-      contraste: ['Q0', 'eps0'],
       id: 'c06-elasticidad-tarifa', semana: 6, fechas: { martes: '2027-04-13', miercoles: '2027-04-14' },
+      unidad: 2, rasgos_foco: ['A2', 'C1', 'N1'],
       titulo: 'Elasticidades',
       laboratorio: { tab: 'simulador', nombre: 'Elasticidad por tramos', resuelve_primero: false },
       url_laboratorio: function (v) {
         return '#/simulador?a=' + n(v.a) + '&b=' + n(v.b) + '&P=' + n(v.P0) + '&dP=' + n(v.dP) + '&panel=tramos';
       },
-      situacion: 'Una aerolínea de bajo costo ficticia en la ruta Santiago–Calama: ¿subir o bajar la tarifa en $10.000?',
+      alternativa: 'Mientras la extensión «elasticidad por tramos» no esté en MercaLab, el enlace abre el Simulador con tu demanda y tu tarifa en «Precio de evaluación (P)». El Simulador muestra la elasticidad Epd en ese precio.',
+      situacion_titulo: '¿Subir o bajar la tarifa?',
+      situacion: 'Una aerolínea de bajo costo (caso ficticio) opera la ruta Santiago–Calama. Su gerente quiere aumentar el ingreso semanal de la ruta y duda entre subir o bajar la tarifa en $10.000 por tramo. Sabe cuántos pasajes vende hoy y, por estudios anteriores, cuántos pasajes pierde por cada mil pesos de alza.',
       prediccion: {
-        enunciado: '¿Conviene subir o bajar la tarifa?',
+        enunciado: 'Para aumentar su ingreso en la ruta, ¿le conviene a la aerolínea subir o bajar la tarifa? ¿De qué depende la respuesta? Tres líneas y tu confianza.',
         variables: [{ id: 'tarifa', etiqueta: 'Tarifa', opciones: ['subir', 'bajar', 'depende'] }],
       },
-      visibles: [vis('a', 'Intercepto de la demanda (a)', 'pasajeros'), vis('b', 'Pendiente de la demanda (b)', 'pasajeros por cada mil pesos'),
-        vis('P0', 'Tarifa actual (P0)', 'miles de pesos'), vis('dP', 'Cambio de tarifa que se evalúa (ΔP)', 'miles de pesos')],
+      // dP no se muestra: decidir si subir o bajar es parte de la pregunta c.
+      visibles: [vis('a', 'Intercepto de la demanda (a)', 'pasajes por semana'), vis('b', 'Pasajes que pierde por cada mil pesos de alza (b)', 'pasajes por cada mil pesos'),
+        vis('P0', 'Tarifa actual (P0)', 'miles de pesos por tramo')],
       preguntas: [
-        num('Q0', 'Pasajeros a la tarifa actual.', 'pasajeros'),
-        num('IT0', 'Ingreso total a la tarifa actual.', 'miles de pesos'),
-        num('eps0', 'Elasticidad precio en la tarifa actual.', 'sin unidad'),
-        opc('tramo', '¿En qué tramo está la tarifa actual?', ['elástico', 'inelástico']),
-        num('Q1', 'Pasajeros con la nueva tarifa.', 'pasajeros'),
-        num('IT1', 'Ingreso total con la nueva tarifa.', 'miles de pesos'),
-        num('dIT', 'Cambio del ingreso total.', 'miles de pesos'),
-        num('arco', 'Elasticidad arco entre las dos tarifas.', 'sin unidad'),
+        num('Q0', 'a. ¿Cuántos pasajes vende hoy?', 'pasajes por semana', 'A2'),
+        num('IT0', 'a. ¿Cuál es su ingreso total?', 'miles de pesos por semana', 'A2'),
+        num('eps0', 'b. Calcula la elasticidad precio en la tarifa actual.', 'sin unidad', 'A2'),
+        opc('tramo', 'b. ¿Está en el tramo elástico o en el inelástico?', ['elástico', 'inelástico'], 'A2'),
+        num('Q1', 'c. Si |ε| > 1, evalúa bajar la tarifa en 10; si |ε| < 1, evalúa subirla en 10. ¿Cuántos pasajes vende con la nueva tarifa?', 'pasajes por semana', 'A2'),
+        num('IT1', 'c. Calcula el nuevo ingreso total.', 'miles de pesos por semana', 'A2'),
+        num('dIT', 'c. ¿Cuánto cambia el ingreso total?', 'miles de pesos por semana', 'A2'),
+        num('arco', 'c. Calcula la elasticidad arco entre las dos tarifas.', 'sin unidad', 'A2'),
       ],
+      contraste: ['eps0', 'IT0', 'IT1'],
       diagnosticos: ['Coincide.', 'Usé la pendiente (−b) como si fuera la elasticidad.', 'Calculé la elasticidad con P y Q del equilibrio en vez de la tarifa actual.', 'Error en el ingreso total.', 'Otro (explica).'],
       narracion: { consigna: 'Explica qué mide la elasticidad precio en tu tarifa actual, por qué tu |ε| es mayor o menor que 1 y qué significa eso para el ingreso de la aerolínea. Explica también por qué una misma recta de demanda tiene un tramo elástico y otro inelástico.', preguntas_guia: GUIA },
       transferencia: {
         texto: 'Entra un competidor a la ruta. Al precio actual tu aerolínea sigue vendiendo Q0 pasajes, pero ahora pierde el doble de pasajeros por cada mil pesos de alza (b se duplica). ¿Cuál es la nueva elasticidad en la tarifa actual? ¿Sigue conviniendo el cambio de tarifa que calculaste?',
-        preguntas: [num('eps_t', 'Nueva elasticidad en la tarifa actual.', 'sin unidad'), num('a_t', 'Nuevo intercepto de la demanda.', 'pasajeros'),
-          num('Pm_t', 'Tarifa que maximiza el ingreso.', 'miles de pesos'), num('IT1_t', 'Ingreso total con la nueva tarifa.', 'miles de pesos')],
+        preguntas: [num('eps_t', 'Nueva elasticidad en la tarifa actual.', 'sin unidad'), num('a_t', 'Nuevo intercepto de la demanda.', 'pasajes por semana'),
+          num('Pm_t', 'Tarifa que maximiza el ingreso.', 'miles de pesos por tramo'), num('IT1_t', 'Ingreso total con la nueva tarifa.', 'miles de pesos por semana')],
       },
       salida: { consigna: 'En dos líneas: ¿qué tarifa recomiendas y por qué? Di qué sacrifica la aerolínea y qué haría cambiar tu recomendación.' },
       reglas_presencia: { parametros: ['a', 'b', 'ε', 'P0', 'Q0'], unidades: ['pasajero', 'pasaje', 'peso'] },
@@ -429,10 +462,10 @@
   Object.keys(CONTENIDO).forEach(function (k) {
     var r = INTRO_ROUTES[k], c = CONTENIDO[k];
     for (var campo in c) r[campo] = c[campo];
-    if (!('unidad' in r)) r.unidad = null;
-    if (!('rasgos_foco' in r)) r.rasgos_foco = null;
+    if (!('alternativa' in r)) r.alternativa = null;
     r.disponible_desde = menosDias(r.fechas.martes, 7);
-    r.textos_provisorios = true;
+    r.fuente_textos = 'Volumen II, versión 1 (17-12-2026)';
+    r.sin_fuente = SIN_FUENTE.slice();
     r.estado = 'publicada';
   });
   BORRADORES.forEach(function (b) {
@@ -441,7 +474,7 @@
       unidad: null, titulo: b[5], rasgos_foco: null, contraste: [], laboratorio: { tab: null, nombre: b[6], resuelve_primero: false },
       situacion: b[7], prediccion: null, parametros: null, derivar: null, visibles: [], preguntas: [], url_laboratorio: null,
       diagnosticos: [], narracion: null, transferencia: null, salida: null, reglas_presencia: null,
-      textos_provisorios: true, estado: 'borrador',
+      alternativa: null, situacion_titulo: null, fuente_textos: null, sin_fuente: null, estado: 'borrador',
     };
   });
 
