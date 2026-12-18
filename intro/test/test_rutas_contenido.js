@@ -89,6 +89,10 @@ describe('INTRO_ROUTES · rutas publicadas', () => {
       for (const q of [...r.preguntas, ...r.transferencia.preguntas]) {
         assert.ok(q.texto && (q.tipo === 'opcion' || q.unidad), `${q.id} sin texto o unidad`);
       }
+      for (const id of r.contraste) {
+        const q = r.preguntas.find((x) => x.id === id);
+        assert.ok(q && q.tipo === 'numero', `contraste ${id} no es una pregunta numérica de la formalización`);
+      }
     });
 
     test(`ruta ${k}: cada respuesta esperada existe en los ${casos.length} vectores del Anexo B`, () => {

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trayectoria · MercaLab · Introducción a la Economía 2027-1</title>
+<style>
+:root {
+  --bg:#f4f7fb; --card:#ffffff; --line:#d7deea; --ink:#1f2a37; --muted:#5d6b7c; --navy:#183153;
+  --ok:#0f766e; --mal:#b42318; --aviso:#8a5300; --suave:#eaf2ff; --radius:14px;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+.banda { background:#0f1b2e; color:#fff; font-size:13px; font-weight:700; letter-spacing:.08em; padding:8px 16px; text-transform:uppercase; }
+main { max-width:860px; margin:0 auto; padding:16px; }
+h1 { font-size:1.5rem; margin:.2em 0 .4em; color:var(--navy); }
+h2 { font-size:1.15rem; margin:0; color:var(--navy); }
+h3 { font-size:1rem; margin:1em 0 .3em; color:var(--navy); }
+p { margin:.4em 0; }
+.tarjeta { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin:14px 0; }
+.nota { color:var(--muted); font-size:.95rem; }
+button, .boton { font:inherit; font-weight:700; border-radius:10px; border:1px solid var(--navy); background:var(--navy); color:#fff;
+  padding:10px 16px; cursor:pointer; min-height:44px; text-decoration:none; display:inline-block; }
+button.sec, .boton.sec { background:var(--suave); color:var(--navy); border-color:#bcd0ee; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid #f59e0b; outline-offset:2px; }
+.acciones { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 4px; }
+label { font-weight:700; display:block; margin:10px 0 4px; }
+input[type=text], select, textarea { font:inherit; width:100%; max-width:100%; padding:10px; border:1px solid #9fb0c8; border-radius:10px; background:#fff; color:var(--ink); }
+textarea { min-height:7em; resize:vertical; }
+fieldset { border:1px solid var(--line); border-radius:10px; margin:10px 0; padding:8px 12px 12px; min-width:0; }
+legend { font-weight:700; padding:0 4px; }
+.opcion { display:inline-flex; align-items:center; gap:6px; margin:4px 14px 4px 0; font-weight:400; }
+.opcion input { width:20px; height:20px; }
+.codigo { font-family:"Courier New", monospace; font-size:1.6rem; font-weight:700; letter-spacing:.06em; color:var(--navy); overflow-wrap:anywhere; }
+.aviso { border-left:4px solid var(--aviso); background:#fff7e6; padding:8px 12px; border-radius:6px; margin:8px 0; }
+.aviso:empty { display:none; }
+.bien { color:var(--ok); font-weight:700; }
+.mal { color:var(--mal); font-weight:700; }
+.consentimiento { border:1px solid var(--line); border-radius:10px; padding:4px 14px; background:#fbfcfe; }
+.consentimiento h3 { margin-top:.8em; }
+.lista-ciclos { list-style:none; padding:0; margin:0; }
+.lista-ciclos li { margin:8px 0; }
+.lista-ciclos button { width:100%; text-align:left; background:#fff; color:var(--ink); border-color:var(--line); font-weight:400; }
+.lista-ciclos button strong { color:var(--navy); }
+.lista-ciclos .estado { display:block; color:var(--muted); font-size:.9rem; }
+.paso { border-left:6px solid var(--line); }
+.paso.abierto { border-left-color:#355cde; }
+.paso.hecho { border-left-color:var(--ok); }
+.paso .cabeza { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:baseline; }
+.paso .insignia { font-size:.85rem; color:var(--muted); }
+.paso.cerrado .cuerpo { display:none; }
+.tabla { border-collapse:collapse; width:100%; margin:8px 0; }
+.tabla th, .tabla td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+.tabla th { background:#f0f4fa; }
+.item { border-top:1px solid var(--line); padding:8px 0; }
+.item .fila { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.item .fila input, .item .fila select { flex:1 1 160px; width:auto; }
+.item .unidad { color:var(--muted); }
+.sellado { background:#f6f8fb; border:1px dashed #9fb0c8; border-radius:10px; padding:8px 12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.huella { font-family:"Courier New", monospace; font-size:.85rem; overflow-wrap:anywhere; }
+.demo { background:#fff1f2; border:1px solid #fecdd3; padding:8px 12px; border-radius:10px; }
+footer { text-align:center; padding:16px; font-size:.85rem; color:#555; border-top:1px solid #e5e7eb; margin-top:32px; }
+footer a { color:#555; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="banda">MercaLab · Trayectoria · Introducción a la Economía 2027-1</div>
+<main>
+  <p id="avisoAlmacen" class="aviso" role="status" hidden>Este navegador no permite guardar borradores (por ejemplo, en una ventana privada). Lo que escribas se pierde si cierras o recargas la página.</p>
+  <p id="bandaDemo" class="demo" hidden>Modo demostración: nada de lo que hagas se guarda. Para trabajar de verdad, recarga la página.</p>
+
+  <!-- ── Registro (§8.2) ── -->
+  <section id="pantRegistro" aria-labelledby="tRegistro">
+    <h1 id="tRegistro">Tu código</h1>
+    <p>Tu código reemplaza tu nombre en todas tus bitácoras. MercaLab lo genera al azar; tú no lo eliges.</p>
+
+    <div class="tarjeta">
+      <h2>Es mi primera vez</h2>
+      <div class="acciones"><button type="button" id="btnGenerar">Generar mi código</button></div>
+      <div id="avisoSegundo" class="aviso" hidden>
+        <p>Ya tienes un código. Si generas otro, avísale al profesor antes de entregar tu próxima bitácora.</p>
+        <div class="acciones"><button type="button" id="btnGenerarOtro" class="sec">Generar otro de todas formas</button></div>
+      </div>
+
+      <div id="registroNuevo" hidden>
+        <p>Tu código es:</p>
+        <p class="codigo" id="codigoNuevo"></p>
+        <p>Antes de descargar tu registro, lee cómo se usan tus datos.</p>
+        <div class="consentimiento" id="consentimiento">
+          <h3>Tus datos en Introducción a la Economía 2027-1</h3>
+          <p>Este semestre trabajas cada semana con MercaLab y cada semana guardas una bitácora. Este texto te explica qué datos quedan registrados, para qué se usan, quién los ve y qué decides tú.</p>
+          <h3>1. Qué datos se registran</h3>
+          <ul>
+            <li>Tu código, que MercaLab genera al azar. MercaLab no te pide tu nombre, tu RUT ni tu correo.</li>
+            <li>Lo que escribes en cada ciclo: tu predicción, tus cálculos, tus narraciones y tu recomendación.</li>
+            <li>La hora de inicio y de cierre de cada paso.</li>
+            <li>Tu registro de uso de IA, si la usaste en la revisión.</li>
+          </ul>
+          <p>MercaLab no envía datos a ningún servidor. Todo queda en tu navegador hasta que tú exportas la bitácora y la subes a Efinis.</p>
+          <h3>2. Para qué se usan</h3>
+          <ul>
+            <li><strong>Para calificar la trayectoria documentada</strong> (6 % de la nota del curso). Es parte de la evaluación, igual que una prueba.</li>
+            <li><strong>Para darte retroalimentación</strong> sobre cómo avanzas.</li>
+            <li><strong>Para mejorar el curso y la carrera.</strong> Al final del semestre se prepara un informe con resultados de grupo, sin nombres ni códigos, y nunca de grupos de menos de cinco estudiantes.</li>
+            <li><strong>Para investigación educativa, solo si tú lo autorizas.</strong> En ese caso se usarían datos anónimos, y solo después de que un comité de ética apruebe el estudio.</li>
+          </ul>
+          <h3>3. Quién ve tus datos</h3>
+          <p>El profesor y los ayudantes. Corrigen tus bitácoras por código, sin saber de quién son. Tu nombre se une con tu código solo cuando se ingresan las notas. Efinis registra quién subió cada archivo, como en cualquier entrega del curso.</p>
+          <p>Si se usa una herramienta de IA para analizar bitácoras, se usa solo con archivos sin nombre.</p>
+          <h3>4. Cuánto tiempo se guardan</h3>
+          <p>Tus bitácoras con código se guardan hasta que termina el plazo de recorrección del semestre. Después, los códigos se reemplazan por otros y se destruye la lista que une códigos y nombres. Desde ese momento, nadie puede saber de quién es cada bitácora.</p>
+          <h3>5. Tus derechos</h3>
+          <p>Puedes pedirle al profesor ver los datos asociados a tu código y corregir lo que esté mal. Una vez cerradas las notas, puedes pedir que se eliminen. Si autorizas el uso en investigación, puedes retirar esa autorización cuando quieras, sin dar explicaciones y sin ninguna consecuencia.</p>
+          <p>Este procedimiento sigue la Ley 19.628, vigente durante este semestre, y el estándar de la Ley 21.719, que entra en vigencia el 15 de octubre de 2027.</p>
+          <h3>6. Lo que decides tú</h3>
+          <fieldset>
+            <legend>¿Autorizas que tus datos, anonimizados, se usen en investigación educativa aprobada por un comité de ética?</legend>
+            <label class="opcion"><input type="radio" name="investigacion" value="si"> Sí, lo autorizo.</label>
+            <label class="opcion"><input type="radio" name="investigacion" value="no"> No, no lo autorizo.</label>
+          </fieldset>
+          <p>Tu respuesta no cambia tu nota ni el trato que recibes en el curso.</p>
+          <p><strong>Contacto:</strong> Pável Gómez Valera, pgomez@uft.cl</p>
+        </div>
+        <div class="acciones"><button type="button" id="btnDescargarRegistro" disabled>Descargar registro</button></div>
+        <p class="nota" id="notaRegistro">Responde la pregunta 6 para descargar tu registro.</p>
+        <div id="registroListo" hidden>
+          <p class="bien">Listo. Guarda el archivo MercaLab_registro_<span id="codigoListo"></span>.md: te sirve para recuperar tu código en otro equipo.</p>
+          <div class="acciones"><button type="button" id="btnIrCiclos">Ir a mis ciclos</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Ya tengo un código</h2>
+      <label for="codigoManual">Escribe tu código</label>
+      <input type="text" id="codigoManual" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="IE27-XXXX-XXXX">
+      <div class="acciones"><button type="button" id="btnUsarCodigo">Usar este código</button></div>
+      <label for="archivoCodigo">O carga tu archivo de registro o tu última bitácora (.md)</label>
+      <input type="file" id="archivoCodigo" accept=".md,text/markdown,text/plain">
+      <p id="avisoCodigo" class="aviso" role="alert"></p>
+    </div>
+
+    <div class="acciones"><button type="button" id="btnDemo" class="sec">Probar en modo demostración</button></div>
+  </section>
+
+  <!-- ── Ciclos ── -->
+  <section id="pantCiclos" aria-labelledby="tCiclos" hidden>
+    <h1 id="tCiclos">Tus ciclos</h1>
+    <p>Tu código: <span class="codigo" id="codigoActual"></span></p>
+    <ul class="lista-ciclos" id="listaCiclos"></ul>
+    <div class="tarjeta">
+      <h2>En este equipo</h2>
+      <div class="acciones">
+        <button type="button" id="btnCambiarCodigo" class="sec">Usar otro código</button>
+        <button type="button" id="btnBorrar" class="sec">Borrar mis borradores de este equipo</button>
+      </div>
+      <div id="confirmarBorrar" class="aviso" hidden>
+        <p>Se borran tu código y todo lo que escribiste en este navegador. Lo que ya exportaste no se toca. No se puede deshacer.</p>
+        <div class="acciones">
+          <button type="button" id="btnBorrarSi">Sí, borrar</button>
+          <button type="button" id="btnBorrarNo" class="sec">Cancelar</button>
+        </div>
+      </div>
+      <p id="avisoBorrar" role="status" class="nota"></p>
+    </div>
+  </section>
+
+  <!-- ── Un ciclo: los siete pasos (§8.5) ── -->
+  <section id="pantCiclo" aria-labelledby="tCiclo" hidden>
+    <div class="acciones"><button type="button" id="btnVolver" class="sec">← Mis ciclos</button></div>
+    <h1 id="tCiclo"></h1>
+    <p class="nota" id="subCiclo"></p>
+    <p id="avisoBorradorRuta" class="aviso" hidden>Esta ruta está en borrador: su contenido todavía no está publicado.</p>
+    <div id="pasos"></div>
+  </section>
+</main>
+<footer>
+  © 2026 Pável Gómez · Universidad Finis Terrae ·
+  <a href="../LICENSE_MercaLab.pdf" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a><br>
+  MercaLab Equilibrium Simulator® · marca registrada en Chile (INAPI, registro 1509494, clase 41) ·
+  <a href="../marca/">Ver registro</a>
+</footer>
+
+<script src="../shared/mercalab-formato.js"></script>
+<script src="../shared/mercalab-routes.js"></script>
+<script src="generador.js"></script>
+<script src="fraccion.js"></script>
+<script src="rutas-ciclos.js"></script>
+<script src="trayectoria.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = window.MercaLabTrayectoria;
+  var R = window.MercaLabRutasCiclos.INTRO_ROUTES;
+  var Rutas = window.MercaLabRutas;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var almacenReal = new T.Almacen(guardaLocal());
+  var almacen = almacenReal;
+  var demo = false;
+  var codigo = null;
+  var b = null;          // borrador del ciclo abierto
+  var nuevo = null;      // código recién generado, aún sin registro
+
+  function guardaLocal() { try { return window.localStorage; } catch (e) { return null; } }
+
+  // ── Utilidades de DOM ───────────────────────────────────────────────
+  function el(tag, attrs, hijos) {
+    var n = document.createElement(tag);
+    for (var k in (attrs || {})) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'class') n.className = attrs[k];
+      else if (attrs[k] === true) n.setAttribute(k, '');
+      else if (attrs[k] !== false && attrs[k] != null) n.setAttribute(k, attrs[k]);
+    }
+    (hijos || []).forEach(function (h) { if (h) n.appendChild(typeof h === 'string' ? document.createTextNode(h) : h); });
+    return n;
+  }
+  function mostrarPantalla(id) {
+    ['pantRegistro', 'pantCiclos', 'pantCiclo'].forEach(function (p) { $(p).hidden = p !== id; });
+    window.scrollTo(0, 0);
+  }
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function fechaLarga(iso) { var p = iso.split('-'); return Number(p[2]) + ' de ' + MESES[Number(p[1]) - 1]; }
+  function hora(iso) { return iso ? iso.slice(11, 16) : ''; }
+  function hoyISO() { return T.horaLocal().slice(0, 10); }
+
+  function descargar(nombre, texto) {
+    var blob = new Blob([texto], { type: 'text/markdown;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = el('a', { href: url, download: nombre });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // ── Registro ────────────────────────────────────────────────────────
+  function generar() {
+    nuevo = T.generarCodigo();
+    $('codigoNuevo').textContent = nuevo;
+    $('registroNuevo').hidden = false;
+    $('registroListo').hidden = true;
+    $('avisoSegundo').hidden = true;
+    document.querySelectorAll('input[name=investigacion]').forEach(function (r) { r.checked = false; });
+    $('btnDescargarRegistro').disabled = true;
+    $('notaRegistro').hidden = false;
+  }
+  $('btnGenerar').addEventListener('click', function () {
+    if (almacenReal.leer(T.CLAVE_CODIGO)) { $('avisoSegundo').hidden = false; return; }
+    generar();
+  });
+  $('btnGenerarOtro').addEventListener('click', generar);
+  document.querySelectorAll('input[name=investigacion]').forEach(function (r) {
+    r.addEventListener('change', function () { $('btnDescargarRegistro').disabled = false; $('notaRegistro').hidden = true; });
+  });
+  $('btnDescargarRegistro').addEventListener('click', function () {
+    var marcada = document.querySelector('input[name=investigacion]:checked');
+    if (!marcada || !nuevo) return;
+    descargar(T.nombreRegistro(nuevo), T.registroMd({ codigo: nuevo, generado_en: T.horaLocal(), investigacion: marcada.value }));
+    almacenReal.escribir(T.CLAVE_CODIGO, nuevo);
+    codigo = nuevo;
+    $('codigoListo').textContent = nuevo;
+    $('registroListo').hidden = false;
+  });
+  $('btnIrCiclos').addEventListener('click', irACiclos);
+
+  function usarCodigo(texto) {
+    var v = T.validarCodigo(texto);
+    if (!v.ok) { $('avisoCodigo').textContent = v.aviso; return; }
+    $('avisoCodigo').textContent = '';
+    almacenReal.escribir(T.CLAVE_CODIGO, v.codigo);
+    codigo = v.codigo;
+    irACiclos();
+  }
+  $('btnUsarCodigo').addEventListener('click', function () { usarCodigo($('codigoManual').value); });
+  $('codigoManual').addEventListener('keydown', function (e) { if (e.key === 'Enter') usarCodigo($('codigoManual').value); });
+  $('archivoCodigo').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    f.text().then(function (texto) {
+      var c = T.codigoDeArchivo(texto);
+      if (!c) { $('avisoCodigo').textContent = 'No encontré un código en ese archivo. Elige tu archivo de registro o una bitácora exportada por MercaLab.'; return; }
+      usarCodigo(c);
+    });
+  });
+
+  $('btnDemo').addEventListener('click', function () {
+    demo = true;
+    almacen = new T.Almacen(null);
+    codigo = T.CODIGO_DEMO;
+    $('bandaDemo').hidden = false;
+    $('avisoAlmacen').hidden = true;
+    irACiclos();
+  });
+
+  // ── Lista de ciclos ─────────────────────────────────────────────────
+  function irACiclos() {
+    $('codigoActual').textContent = codigo;
+    var lista = $('listaCiclos');
+    lista.textContent = '';
+    Object.keys(R).forEach(function (k) {
+      var r = R[k], c = Number(k);
+      var guardado = almacen.leer(T.claveBorrador(c, codigo));
+      var estado, abre = true;
+      if (r.estado === 'borrador') { estado = 'Contenido pendiente'; abre = demo; }
+      else if (!demo && hoyISO() < r.disponible_desde) { estado = 'Disponible desde el ' + fechaLarga(r.disponible_desde); abre = false; }
+      else if (guardado) {
+        var hechos = T.PASOS.filter(function (p) { return T.completo(guardado, p); }).length;
+        estado = hechos === 7 ? 'Siete pasos completos' : 'En curso: ' + hechos + ' de 7 pasos completos';
+      } else estado = 'Sin empezar';
+      var btn = el('button', { type: 'button', disabled: !abre, 'data-ciclo': c }, [
+        el('strong', { text: 'Ciclo ' + c + ' · ' + r.titulo }),
+        el('span', { class: 'estado', text: 'Semana ' + r.semana + ' · martes ' + fechaLarga(r.fechas.martes) + ' y miércoles ' + fechaLarga(r.fechas.miercoles) }),
+        el('span', { class: 'estado', text: estado }),
+      ]);
+      btn.addEventListener('click', function () { abrirCiclo(c); });
+      lista.appendChild(el('li', {}, [btn]));
+    });
+    mostrarPantalla('pantCiclos');
+  }
+  $('btnCambiarCodigo').addEventListener('click', function () { mostrarPantalla('pantRegistro'); });
+  $('btnBorrar').addEventListener('click', function () { $('confirmarBorrar').hidden = false; $('btnBorrarSi').focus(); });
+  $('btnBorrarNo').addEventListener('click', function () { $('confirmarBorrar').hidden = true; });
+  $('btnBorrarSi').addEventListener('click', function () {
+    almacen.borrarTodo();
+    $('confirmarBorrar').hidden = true;
+    codigo = null;
+    $('avisoBorrar').textContent = '';
+    $('codigoManual').value = '';
+    $('avisoCodigo').textContent = 'Se borraron tus borradores de este equipo.';
+    mostrarPantalla('pantRegistro');
+  });
+  $('btnVolver').addEventListener('click', function () { b = null; irACiclos(); });
+
+  // ── Un ciclo ────────────────────────────────────────────────────────
+  var pasosDOM = {};
+
+  function guardar() { if (b) almacen.escribir(T.claveBorrador(b.ciclo, b.codigo), b); }
+
+  function abrirCiclo(c) {
+    var r = R[c];
+    $('tCiclo').textContent = 'Ciclo ' + c + ' · ' + r.titulo;
+    $('subCiclo').textContent = 'Semana ' + r.semana + ' · martes ' + fechaLarga(r.fechas.martes) + ' y miércoles ' + fechaLarga(r.fechas.miercoles) + ' · tu código: ' + codigo;
+    $('pasos').textContent = '';
+    pasosDOM = {};
+    $('avisoBorradorRuta').hidden = r.estado !== 'borrador';
+    mostrarPantalla('pantCiclo');
+    if (r.estado === 'borrador') { b = null; return; }
+    b = almacen.leer(T.claveBorrador(c, codigo)) || T.nuevoBorrador(codigo, c);
+    construirPasos(r);
+    actualizar();
+    guardar();
+  }
+
+  var NOMBRES = { situacion: 'Situación', prediccion: 'Predicción', formalizacion: 'Formalización', contraste: 'Contraste',
+    narracion_primera: 'Primera narración', transferencia: 'Transferencia', salida: 'Salida' };
+
+  function seccionPaso(paso, i) {
+    var titulo = el('h2', { id: 't-' + paso, text: (i + 1) + ' · ' + NOMBRES[paso] });
+    var insignia = el('span', { class: 'insignia', id: 'estado-' + paso });
+    var cuerpo = el('div', { class: 'cuerpo', id: 'cuerpo-' + paso });
+    var bloqueo = el('p', { class: 'nota', id: 'bloqueo-' + paso, text: 'Se abre cuando completes el paso anterior.' });
+    var s = el('section', { class: 'tarjeta paso', id: 'paso-' + paso, 'aria-labelledby': 't-' + paso }, [
+      el('div', { class: 'cabeza' }, [titulo, insignia]), bloqueo, cuerpo]);
+    $('pasos').appendChild(s);
+    pasosDOM[paso] = { seccion: s, cuerpo: cuerpo };
+    return cuerpo;
+  }
+
+  function campoTexto(paso, campo, etiqueta, opciones) {
+    opciones = opciones || {};
+    var id = 'f-' + paso + '-' + campo.replace('.', '-');
+    var p = b.pasos[paso];
+    var valor = campo.indexOf('valores_leidos.') === 0 ? (p.valores_leidos[campo.slice(15)] || '') : (p[campo] || '');
+    var input = opciones.area ? el('textarea', { id: id, rows: opciones.filas || 4 }) : el('input', { type: 'text', id: id, inputmode: opciones.decimal ? 'decimal' : null });
+    input.value = valor;
+    input.addEventListener('input', function () { T.escribir(b, paso, campo, input.value); guardar(); actualizar(); });
+    return el('div', {}, [el('label', { for: id, text: etiqueta }), input]);
+  }
+
+  function itemPregunta(paso, q, v) {
+    var id = 'q-' + q.id;
+    var resultado = el('p', { id: 'r-' + q.id, 'aria-live': 'polite' });
+    var entrada;
+    if (q.tipo === 'opcion') {
+      entrada = el('select', { id: id }, [el('option', { value: '', text: 'Elige…' })].concat(q.opciones.map(function (o) { return el('option', { value: o, text: o }); })));
+    } else {
+      entrada = el('input', { type: 'text', id: id, inputmode: 'decimal', autocomplete: 'off' });
+    }
+    var boton = el('button', { type: 'button', class: 'sec', id: 'b-' + q.id, text: 'Revisar' });
+    boton.addEventListener('click', function () {
+      var res = T.intentar(b, paso, q.id, entrada.value);
+      if (!res.ok) { resultado.textContent = res.aviso; resultado.className = 'aviso'; return; }
+      guardar();
+      actualizar();
+    });
+    entrada.addEventListener('keydown', function (e) { if (e.key === 'Enter') boton.click(); });
+    return el('div', { class: 'item', 'data-item': q.id }, [
+      el('label', { for: id, text: T.rellenar(q.texto, v) }),
+      el('div', { class: 'fila' }, [entrada, q.unidad ? el('span', { class: 'unidad', text: q.unidad }) : null, boton]),
+      resultado]);
+  }
+
+  function pintarItem(paso, q) {
+    var it = b.pasos[paso].items[q.id];
+    var r = $('r-' + q.id), entrada = $('q-' + q.id), boton = $('b-' + q.id);
+    if (!r) return;
+    var n = it ? it.intentos.length : 0;
+    var cerrado = it && it.estado !== 'pendiente';
+    entrada.disabled = boton.disabled = !!cerrado || !T.habilitado(b, paso);
+    if (!it) { if (r.className !== 'aviso') { r.textContent = ''; r.className = ''; } return; }
+    if (it.estado === 'correcto') { r.textContent = '✓ Correcto' + (n > 1 ? ' (intento ' + n + ')' : ''); r.className = 'bien'; }
+    else if (it.estado === 'incorrecto') { r.textContent = '✗ Sin más intentos (' + T.MAX_INTENTOS + ' de ' + T.MAX_INTENTOS + ').'; r.className = 'mal'; }
+    else {
+      var quedan = T.MAX_INTENTOS - n;
+      r.textContent = '✗ Revisa tu cálculo. ' + (quedan === 1 ? 'Te queda 1 intento.' : 'Te quedan ' + quedan + ' intentos.');
+      r.className = 'mal';
+    }
+  }
+
+  function tablaParametros(r, v) {
+    var filas = r.visibles.map(function (x) {
+      return el('tr', {}, [el('th', { scope: 'row', text: x.etiqueta }), el('td', { text: T.mostrar(v[x.clave]) }), el('td', { text: x.unidad })]);
+    }).concat((r.fijos || []).map(function (x) {
+      return el('tr', {}, [el('th', { scope: 'row', text: x.etiqueta }), el('td', { text: T.mostrar(x.valor) }), el('td', { text: x.unidad })]);
+    }));
+    return el('table', { class: 'tabla', id: 'tablaParametros' }, [
+      el('caption', { class: 'nota', text: 'Tus parámetros personales' }),
+      el('thead', {}, [el('tr', {}, [el('th', { text: 'Parámetro' }), el('th', { text: 'Valor' }), el('th', { text: 'Unidad' })])]),
+      el('tbody', {}, filas)]);
+  }
+
+  function construirPasos(r) {
+    // 1 · Situación
+    var c1 = seccionPaso('situacion', 0);
+    c1.appendChild(el('p', { text: r.situacion }));
+    var bLei = el('button', { type: 'button', id: 'btnLei', text: 'Leí la situación' });
+    bLei.addEventListener('click', function () { T.leerSituacion(b); guardar(); actualizar(); });
+    c1.appendChild(el('div', { class: 'acciones' }, [bLei]));
+
+    // 2 · Predicción
+    var c2 = seccionPaso('prediccion', 1);
+    var selSec = el('select', { id: 'f-seccion' }, [el('option', { value: '', text: 'Elige…' }),
+      el('option', { value: 'martes', text: 'Martes' }), el('option', { value: 'miercoles', text: 'Miércoles' }),
+      el('option', { value: 'sin_seccion', text: 'Sin sección' })]);
+    var inSes = el('input', { type: 'text', id: 'f-sesion', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'K7P2' });
+    var chkFalta = el('input', { type: 'checkbox', id: 'f-falta' });
+    chkFalta.addEventListener('change', function () { inSes.disabled = chkFalta.checked; });
+    var avisoSes = el('p', { id: 'avisoSesion', class: 'aviso', role: 'alert' });
+    var bSes = el('button', { type: 'button', id: 'btnSesion', text: 'Registrar sesión' });
+    bSes.addEventListener('click', function () {
+      var res = T.fijarSesion(b, selSec.value, chkFalta.checked ? 'SIN-SESION' : inSes.value, { demostracion: demo });
+      avisoSes.textContent = res.ok ? '' : res.aviso;
+      if (res.ok) { guardar(); construirDesdeParametros(r); actualizar(); }
+    });
+    c2.appendChild(el('div', { id: 'bloqueSesion' }, [
+      el('label', { for: 'f-seccion', text: 'Tu sección' }), selSec,
+      el('label', { for: 'f-sesion', text: 'Código de sesión (lo proyecta el profesor)' }), inSes,
+      el('label', { class: 'opcion', for: 'f-falta' }, [chkFalta, 'No tengo código de sesión (falta justificada)']),
+      el('div', { class: 'acciones' }, [bSes]), avisoSes]));
+    c2.appendChild(el('p', { id: 'sesionFijada', class: 'nota', hidden: true }));
+
+    var form = el('div', { id: 'formPrediccion' });
+    form.appendChild(el('p', { text: r.prediccion.enunciado }));
+    r.prediccion.variables.forEach(function (v) {
+      if (v.tipo === 'numero') {
+        form.appendChild(el('label', { for: 'pv-' + v.id, text: v.etiqueta }));
+        form.appendChild(el('div', { class: 'item' }, [el('div', { class: 'fila' }, [el('input', { type: 'text', id: 'pv-' + v.id, inputmode: 'decimal' }), el('span', { class: 'unidad', text: v.unidad })])]));
+      } else {
+        form.appendChild(el('fieldset', {}, [el('legend', { text: v.etiqueta })].concat(v.opciones.map(function (o) {
+          return el('label', { class: 'opcion' }, [el('input', { type: 'radio', name: 'pv-' + v.id, value: o }), o]);
+        }))));
+      }
+    });
+    form.appendChild(el('label', { for: 'pv-texto', text: 'Tu predicción, en tres líneas' }));
+    form.appendChild(el('textarea', { id: 'pv-texto', rows: 3 }));
+    form.appendChild(el('fieldset', {}, [el('legend', { text: '¿Qué tan seguro estás?' })].concat(T.CONFIANZA.map(function (o) {
+      return el('label', { class: 'opcion' }, [el('input', { type: 'radio', name: 'pv-confianza', value: o }), o]);
+    }))));
+    var avisoPred = el('p', { id: 'avisoPrediccion', class: 'aviso', role: 'alert' });
+    var bSellar = el('button', { type: 'button', id: 'btnSellarPrediccion', text: 'Sellar predicción' });
+    var bSinSellar = el('button', { type: 'button', id: 'btnSinSellar', class: 'sec', text: 'Llegué tarde: seguir sin sellar' });
+    var confirmar = el('div', { id: 'confirmarSello', class: 'aviso', hidden: true }, [
+      el('p', { text: 'Después de sellar no podrás cambiar tu predicción. ¿Sellar ahora?' }),
+      el('div', { class: 'acciones' }, [el('button', { type: 'button', id: 'btnSellarSi', text: 'Sí, sellar' }), el('button', { type: 'button', id: 'btnSellarNo', class: 'sec', text: 'Todavía no' })])]);
+    var confirmarSin = el('div', { id: 'confirmarSinSellar', class: 'aviso', hidden: true }, [
+      el('p', { text: 'Tu bitácora quedará marcada «sin predicción sellada» y ya no podrás sellarla. ¿Seguir?' }),
+      el('div', { class: 'acciones' }, [el('button', { type: 'button', id: 'btnSinSellarSi', text: 'Sí, seguir' }), el('button', { type: 'button', id: 'btnSinSellarNo', class: 'sec', text: 'Cancelar' })])]);
+    form.appendChild(el('div', { class: 'acciones' }, [bSellar, bSinSellar]));
+    form.appendChild(confirmar);
+    form.appendChild(confirmarSin);
+    form.appendChild(avisoPred);
+    c2.appendChild(form);
+    c2.appendChild(el('div', { id: 'prediccionSellada', hidden: true }));
+
+    function datosPrediccion() {
+      var d = {};
+      r.prediccion.variables.forEach(function (v) {
+        if (v.tipo === 'numero') d[v.id] = $('pv-' + v.id).value;
+        else { var m = form.querySelector('input[name="pv-' + v.id + '"]:checked'); d[v.id] = m ? m.value : null; }
+      });
+      var conf = form.querySelector('input[name=pv-confianza]:checked');
+      return { direcciones: d, confianza: conf ? conf.value : null, texto: $('pv-texto').value };
+    }
+    bSellar.addEventListener('click', function () {
+      confirmarSin.hidden = true;
+      var prueba = JSON.parse(JSON.stringify(b));
+      var res = T.sellarPrediccion(prueba, datosPrediccion());
+      if (!res.ok) { avisoPred.textContent = res.aviso; return; }
+      avisoPred.textContent = '';
+      confirmar.hidden = false;
+      $('btnSellarSi').focus();
+    });
+    confirmar.querySelector('#btnSellarNo').addEventListener('click', function () { confirmar.hidden = true; });
+    confirmar.querySelector('#btnSellarSi').addEventListener('click', function () {
+      var res = T.sellarPrediccion(b, datosPrediccion());
+      confirmar.hidden = true;
+      avisoPred.textContent = res.ok ? '' : res.aviso;
+      guardar(); actualizar();
+    });
+    bSinSellar.addEventListener('click', function () {
+      confirmar.hidden = true;
+      if (!b.sesion) { avisoPred.textContent = 'Primero registra tu sesión.'; return; }
+      confirmarSin.hidden = false;
+    });
+    confirmarSin.querySelector('#btnSinSellarNo').addEventListener('click', function () { confirmarSin.hidden = true; });
+    confirmarSin.querySelector('#btnSinSellarSi').addEventListener('click', function () {
+      var res = T.seguirSinSellar(b);
+      confirmarSin.hidden = true;
+      avisoPred.textContent = res.ok ? '' : res.aviso;
+      guardar(); actualizar();
+    });
+
+    // Pasos 3 a 7: se arman cuando hay parámetros.
+    ['formalizacion', 'contraste', 'narracion_primera', 'transferencia', 'salida'].forEach(function (p, i) { seccionPaso(p, i + 2); });
+    if (b.parametros) construirDesdeParametros(r);
+  }
+
+  function construirDesdeParametros(r) {
+    var v = T.valores(b);
+
+    // 3 · Formalización
+    var c3 = pasosDOM.formalizacion.cuerpo;
+    c3.textContent = '';
+    c3.appendChild(tablaParametros(r, v));
+    c3.appendChild(el('p', { class: 'nota', text: '«Revisar» te dice si tu respuesta está bien o no, sin mostrar el valor correcto. Tienes ' + T.MAX_INTENTOS + ' intentos por pregunta. Puedes escribir 1.260, 11,52 o 2/3.' }));
+    r.preguntas.forEach(function (q) { c3.appendChild(itemPregunta('formalizacion', q, v)); });
+
+    // 4 · Contraste
+    var c4 = pasosDOM.contraste.cuerpo;
+    c4.textContent = '';
+    [r.url_laboratorio, r.url_laboratorio_2].filter(Boolean).forEach(function (f, i) {
+      var hash = f(v);
+      var leido = Rutas.leer(hash);
+      if (!leido.ok) {
+        c4.appendChild(el('p', { class: 'aviso', id: 'labNoPublicado', text: 'El laboratorio de este ciclo (' + r.laboratorio.nombre + ') todavía no está publicado en MercaLab.' }));
+        return;
+      }
+      var a = el('a', { class: 'boton', id: i ? 'linkLab2' : 'linkLab', href: '../index.html' + hash, target: '_blank', rel: 'noopener',
+        text: i ? 'Abrir el Comparador con mis parámetros' : 'Abrir el laboratorio con mis parámetros' });
+      a.addEventListener('click', function () { T.escribir(b, 'contraste', 'url_usada', a.getAttribute('href')); guardar(); actualizar(); });
+      c4.appendChild(el('div', { class: 'acciones' }, [a]));
+    });
+    c4.appendChild(el('h3', { text: 'Lo que muestra el laboratorio' }));
+    r.contraste.forEach(function (id) {
+      var q = r.preguntas.filter(function (x) { return x.id === id; })[0];
+      c4.appendChild(campoTexto('contraste', 'valores_leidos.' + id, T.rellenar(q.texto, v) + ' (' + q.unidad + ')', { decimal: true }));
+    });
+    var sel = el('select', { id: 'f-diagnostico' }, [el('option', { value: '', text: 'Elige…' })].concat(r.diagnosticos.map(function (d) { return el('option', { value: d, text: d }); })));
+    sel.value = b.pasos.contraste.diagnostico || '';
+    sel.addEventListener('change', function () { T.escribir(b, 'contraste', 'diagnostico', sel.value); guardar(); actualizar(); });
+    c4.appendChild(el('label', { for: 'f-diagnostico', text: '¿Coincide lo que calculaste con lo que muestra el laboratorio?' }));
+    c4.appendChild(sel);
+    c4.appendChild(campoTexto('contraste', 'explicacion', 'Explicación (obligatoria si eliges «Otro»)', { area: true, filas: 3 }));
+
+    // 5 · Primera narración
+    var c5 = pasosDOM.narracion_primera.cuerpo;
+    c5.textContent = '';
+    c5.appendChild(el('p', { text: r.narracion.consigna }));
+    c5.appendChild(el('ul', {}, r.narracion.preguntas_guia.map(function (g) { return el('li', { text: g }); })));
+    var edicion = el('div', { id: 'edicionNarracion' });
+    edicion.appendChild(campoTexto('narracion_primera', 'texto', 'Tu narración', { area: true, filas: 8 }));
+    edicion.appendChild(el('p', { class: 'nota', id: 'contadorPalabras', 'aria-live': 'polite' }));
+    var avisoN = el('p', { id: 'avisoNarracion', class: 'aviso', role: 'alert' });
+    var bN = el('button', { type: 'button', id: 'btnSellarNarracion', text: 'Sellar narración' });
+    var confN = el('div', { id: 'confirmarNarracion', class: 'aviso', hidden: true }, [
+      el('p', { text: 'Después de sellar no podrás cambiar esta narración. Podrás escribir una versión revisada más adelante. ¿Sellar ahora?' }),
+      el('div', { class: 'acciones' }, [el('button', { type: 'button', id: 'btnNarracionSi', text: 'Sí, sellar' }), el('button', { type: 'button', id: 'btnNarracionNo', class: 'sec', text: 'Todavía no' })])]);
+    bN.addEventListener('click', function () {
+      if (!T.textoCanonico(b.pasos.narracion_primera.texto)) { avisoN.textContent = 'Escribe tu narración antes de sellarla.'; return; }
+      avisoN.textContent = '';
+      confN.hidden = false;
+      confN.querySelector('#btnNarracionSi').focus();
+    });
+    confN.querySelector('#btnNarracionNo').addEventListener('click', function () { confN.hidden = true; });
+    confN.querySelector('#btnNarracionSi').addEventListener('click', function () {
+      var res = T.sellarNarracion(b);
+      confN.hidden = true;
+      avisoN.textContent = res.ok ? '' : res.aviso;
+      guardar(); actualizar();
+    });
+    edicion.appendChild(el('div', { class: 'acciones' }, [bN]));
+    edicion.appendChild(confN);
+    edicion.appendChild(avisoN);
+    c5.appendChild(edicion);
+    c5.appendChild(el('div', { id: 'narracionSellada', hidden: true }));
+
+    // 6 · Transferencia
+    var c6 = pasosDOM.transferencia.cuerpo;
+    c6.textContent = '';
+    c6.appendChild(el('p', { text: r.transferencia.texto }));
+    if (r.transferencia.autonoma) c6.appendChild(el('p', { class: 'nota', text: 'Esta semana puedes completar este paso después de la sesión.' }));
+    r.transferencia.preguntas.forEach(function (q) { c6.appendChild(itemPregunta('transferencia', q, v)); });
+    c6.appendChild(campoTexto('transferencia', 'explicacion', 'Explica en una línea', {}));
+
+    // 7 · Salida
+    var c7 = pasosDOM.salida.cuerpo;
+    c7.textContent = '';
+    c7.appendChild(el('p', { text: r.salida.consigna }));
+    c7.appendChild(campoTexto('salida', 'recomendacion', '¿Qué recomiendas?', {}));
+    c7.appendChild(campoTexto('salida', 'sacrificio', '¿Qué se sacrifica?', {}));
+    c7.appendChild(campoTexto('salida', 'condicion_de_cambio', '¿Qué te haría cambiar de recomendación?', {}));
+    c7.appendChild(campoTexto('salida', 'cambio_en_mi_forma', 'Qué cambió en tu forma de verlo (opcional)', { area: true, filas: 3 }));
+    c7.appendChild(el('h3', { text: 'Dato chileno que usaste' }));
+    c7.appendChild(campoTexto('salida', 'dato_valor', 'Valor', {}));
+    c7.appendChild(campoTexto('salida', 'dato_fuente', 'Fuente', {}));
+    c7.appendChild(campoTexto('salida', 'dato_fecha', 'Fecha', {}));
+  }
+
+  function sellado(titulo, texto, iso, h) {
+    return [el('p', { class: 'bien', text: titulo + ' a las ' + hora(iso) + '.' }),
+      el('div', { class: 'sellado', text: texto }),
+      el('p', { class: 'nota' }, ['Huella: ', el('span', { class: 'huella', text: h })]),
+      el('p', { class: 'nota', text: 'La huella permite detectar si este texto cambia después de sellarlo. No es una firma.' })];
+  }
+
+  // Estado visible de cada paso: abierto, cerrado o hecho; sellos; contador.
+  function actualizar() {
+    if (!b) return;
+    var r = R[b.ciclo];
+    T.PASOS.forEach(function (paso) {
+      var d = pasosDOM[paso];
+      var hab = T.habilitado(b, paso), hecho = T.completo(b, paso);
+      d.seccion.classList.toggle('cerrado', !hab);
+      d.seccion.classList.toggle('abierto', hab && !hecho);
+      d.seccion.classList.toggle('hecho', hecho);
+      $('bloqueo-' + paso).hidden = hab;
+      if (hab) T.abrir(b, paso);
+      $('estado-' + paso).textContent = !hab ? 'Bloqueado' : hecho ? 'Completo' : 'En curso';
+      d.cuerpo.querySelectorAll('input, select, textarea, button').forEach(function (x) {
+        if (!x.closest('.item')) x.disabled = !hab;
+      });
+    });
+
+    if ($('f-falta')) $('f-sesion').disabled = $('f-falta').checked;
+
+    // Paso 1
+    if (b.pasos.situacion.leida_en) { $('btnLei').disabled = true; $('btnLei').textContent = 'Leída'; }
+
+    // Paso 2
+    var p = b.pasos.prediccion;
+    if (b.sesion) {
+      $('bloqueSesion').hidden = true;
+      $('sesionFijada').hidden = false;
+      $('sesionFijada').textContent = 'Sesión: ' + (b.sesion.modo === 'demostracion' ? 'demostración' : b.sesion.codigo) +
+        (b.sesion.modo === 'falta_justificada' ? ' (falta justificada)' : '') +
+        ' · sección: ' + { martes: 'martes', miercoles: 'miércoles', sin_seccion: 'sin sección' }[b.seccion] + '.';
+    }
+    $('formPrediccion').hidden = !b.sesion || p.estado !== 'abierta';
+    var ps = $('prediccionSellada');
+    ps.hidden = p.estado === 'abierta';
+    if (p.estado !== 'abierta' && !ps.firstChild) {
+      if (p.estado === 'sellada') {
+        var lineas = r.prediccion.variables.map(function (v) { return v.etiqueta + ': ' + T.mostrar(p.direcciones[v.id]); });
+        lineas.push('Confianza: ' + p.confianza, '', p.texto);
+        sellado('Predicción sellada', lineas.join('\n'), p.sellada_en, p.huella_sha256).forEach(function (n) { ps.appendChild(n); });
+      } else {
+        ps.appendChild(el('p', { class: 'nota', text: 'Seguiste sin predicción sellada. Tu bitácora quedará marcada así.' }));
+      }
+    }
+
+    if (!b.parametros) return;
+
+    // Pasos 3 y 6
+    r.preguntas.forEach(function (q) { pintarItem('formalizacion', q); });
+    r.transferencia.preguntas.forEach(function (q) { pintarItem('transferencia', q); });
+
+    // Paso 5
+    var n = b.pasos.narracion_primera;
+    $('contadorPalabras').textContent = (n.palabras || 0) + ' palabras · orientativo: 80 a 200.';
+    $('edicionNarracion').hidden = !!n.sellada_en;
+    var ns = $('narracionSellada');
+    ns.hidden = !n.sellada_en;
+    if (n.sellada_en && !ns.firstChild) sellado('Narración sellada', n.texto, n.sellada_en, n.huella_sha256).forEach(function (x) { ns.appendChild(x); });
+  }
+
+  // ── Arranque ────────────────────────────────────────────────────────
+  if (!almacenReal.persistente) $('avisoAlmacen').hidden = false;
+  var guardado = almacenReal.leer(T.CLAVE_CODIGO);
+  if (guardado && T.validarCodigo(guardado).ok) { codigo = guardado; irACiclos(); }
+  else mostrarPantalla('pantRegistro');
+
+  window.MercaLabTrayectoriaUI = { abrirCiclo: abrirCiclo, borrador: function () { return b; }, irACiclos: irACiclos };
+})();
+</script>
+</body>
+</html>

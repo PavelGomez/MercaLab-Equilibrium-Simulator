@@ -160,6 +160,9 @@
   // predicción de las Rutas 3 y 5, y las reglas de presencia. Esas rutas
   // llevan textos_provisorios: true hasta que el profesor los reemplace.
   //
+  // contraste: qué valores de la formalización anota el estudiante al leer el
+  // laboratorio (paso 4). Redactado en la fase 1, como las preguntas.
+  //
   // Sin dato en el encargo, y por eso null: unidad (salvo la Ruta 4),
   // rasgos_foco (salvo la Ruta 4) y el rasgo de cada pregunta (salvo P1 de la
   // Ruta 4). No se inventan.
@@ -193,6 +196,7 @@
 
   var CONTENIDO = {
     1: {
+      contraste: ['Pmax', 'CO_emp', 'dE', 'umbral_mp'],
       id: 'c01-eleccion-horno', semana: 1, fechas: { martes: '2027-03-09', miercoles: '2027-03-10' },
       titulo: 'Escasez, elección y costo de oportunidad',
       laboratorio: { tab: 'eleccion', nombre: 'L1 · Elección', resuelve_primero: false },
@@ -233,6 +237,7 @@
       reglas_presencia: { parametros: ['H', 'e', 'p', 'r', 'X', 'm_E', 'm_P'], unidades: ['empanada', 'pan', 'hora', 'peso'] },
     },
     2: {
+      contraste: ['exceso', 'horas_fila', 'V_precio', 'V_sorteo'],
       id: 'c02-asignacion-entradas', semana: 2, fechas: { martes: '2027-03-16', miercoles: '2027-03-17' },
       titulo: 'Procesos asignativos, sistemas y agentes',
       laboratorio: { tab: 'asignacion', nombre: 'L2 · Asignación', resuelve_primero: false },
@@ -270,6 +275,7 @@
       reglas_presencia: { parametros: ['K', 'a', 'b', 'P*', 'p0', 'w'], unidades: ['entrada', 'persona', 'hora', 'peso'] },
     },
     3: {
+      contraste: ['P1', 'Q1'],
       id: 'c03-demanda-oferta-dolar', semana: 3, fechas: { martes: '2027-03-23', miercoles: '2027-03-24' },
       titulo: 'Demanda, oferta y el precio como señal',
       laboratorio: { tab: 'comparador', nombre: 'Simulador y Comparador', resuelve_primero: false },
@@ -302,6 +308,7 @@
       reglas_presencia: { parametros: ['a', 'b', 'c', 'd', 'm'], unidades: ['notebook', 'peso', 'dólar'] },
     },
     4: {
+      contraste: ['P1', 'Q1'],
       id: 'c04-equilibrio-helada', semana: 4, fechas: { martes: '2027-03-30', miercoles: '2027-03-31' },
       unidad: 2, rasgos_foco: ['A1', 'A2', 'N1'],
       titulo: 'Equilibrio y cambios en el equilibrio',
@@ -334,6 +341,7 @@
       reglas_presencia: { parametros: ['a', 'b', 'c', 'd', 'm', 's'], unidades: ['tonelada', 'kilo', 'peso'] },
     },
     5: {
+      contraste: ['EC0', 'EP0', 'P1', 'Q1'],
       id: 'c05-excedentes-arroz', semana: 5, fechas: { martes: '2027-04-06', miercoles: '2027-04-07' },
       titulo: 'Excedentes',
       laboratorio: { tab: 'excedentes', nombre: 'Excedentes y Comparador', resuelve_primero: false },
@@ -371,6 +379,7 @@
       reglas_presencia: { parametros: ['a', 'b', 'c', 'd', 'm'], unidades: ['tonelada', 'kilo', 'peso'] },
     },
     6: {
+      contraste: ['Q0', 'eps0'],
       id: 'c06-elasticidad-tarifa', semana: 6, fechas: { martes: '2027-04-13', miercoles: '2027-04-14' },
       titulo: 'Elasticidades',
       laboratorio: { tab: 'simulador', nombre: 'Elasticidad por tramos', resuelve_primero: false },
@@ -429,7 +438,7 @@
   BORRADORES.forEach(function (b) {
     INTRO_ROUTES[b[0]] = {
       id: b[1], ciclo: b[0], semana: b[2], fechas: { martes: b[3], miercoles: b[4] }, disponible_desde: menosDias(b[3], 7),
-      unidad: null, titulo: b[5], rasgos_foco: null, laboratorio: { tab: null, nombre: b[6], resuelve_primero: false },
+      unidad: null, titulo: b[5], rasgos_foco: null, contraste: [], laboratorio: { tab: null, nombre: b[6], resuelve_primero: false },
       situacion: b[7], prediccion: null, parametros: null, derivar: null, visibles: [], preguntas: [], url_laboratorio: null,
       diagnosticos: [], narracion: null, transferencia: null, salida: null, reglas_presencia: null,
       textos_provisorios: true, estado: 'borrador',

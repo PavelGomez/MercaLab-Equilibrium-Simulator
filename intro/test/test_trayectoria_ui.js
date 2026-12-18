@@ -1,0 +1,333 @@
+// intro/index.html en jsdom: registro, ciclos y los siete pasos (§8.2–§8.6, §8.9).
+
+const { test, describe, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+
+const { abrirTrayectoria } = require('../../test/helpers/trayectoria.js');
+const { cifrasMalEscritas } = require('../../test/helpers/cifras.js');
+const T = require('../trayectoria.js');
+const { INTRO_ROUTES } = require('../rutas-ciclos.js');
+
+const CODIGO = 'IE27-7KQM-4RTD';
+const sha = (s) => crypto.createHash('sha256').update(s, 'utf8').digest('hex');
+const texto = (t, id) => t.$(id).textContent.replace(/\s+/g, ' ').trim();
+const ciclo = (t, c) => t.document.querySelector(`#listaCiclos button[data-ciclo="${c}"]`);
+const CON_CODIGO = { [T.CLAVE_CODIGO]: JSON.stringify(CODIGO) };
+// Fechas fijas: la semana 4 (Ruta 4) y una semana antes de que se abra.
+const SEMANA_4 = '2027-03-30T10:15:00-03:00';
+const ANTES = '2027-03-22T23:59:00-03:00';
+
+describe('registro (§8.2)', () => {
+  let t;
+  before(async () => { t = await abrirTrayectoria({ silenciar: true }); });
+  after(() => t && t.cerrar());
+
+  test('sin código guardado abre el registro, sin errores ni red', () => {
+    assert.equal(t.visible('pantRegistro'), true);
+    assert.equal(t.visible('pantCiclos'), false);
+    assert.equal(t.visible('avisoAlmacen'), false);
+    assert.deepEqual(t.errores.map((e) => e.message), []);
+    assert.deepEqual(t.peticionesDeRed, []);
+  });
+
+  test('el consentimiento está completo y la pregunta no viene marcada', () => {
+    const c = texto(t, 'consentimiento');
+    for (const frase of ['Tus datos en Introducción a la Economía 2027-1', 'MercaLab no envía datos a ningún servidor',
+      '6 % de la nota del curso', 'nunca de grupos de menos de cinco estudiantes', 'Ley 19.628', 'Ley 21.719',
+      'Tu respuesta no cambia tu nota', 'Pável Gómez Valera, pgomez@uft.cl']) {
+      assert.ok(c.includes(frase), frase);
+    }
+    assert.equal(t.document.querySelectorAll('input[name=investigacion]:checked').length, 0);
+  });
+
+  test('generar: el registro no se descarga hasta responder la pregunta', () => {
+    t.clic('btnGenerar');
+    const codigo = texto(t, 'codigoNuevo');
+    assert.equal(T.validarCodigo(codigo).ok, true);
+    assert.equal(t.$('btnDescargarRegistro').disabled, true);
+    t.clic('btnDescargarRegistro');
+    assert.equal(t.descargas.length, 0);
+    t.marcar('input[name=investigacion][value=no]');
+    t.clic('btnDescargarRegistro');
+    assert.equal(t.descargas.length, 1);
+    assert.equal(t.descargas[0].nombre, `MercaLab_registro_${codigo}.md`);
+    assert.equal(t.window.localStorage.getItem(T.CLAVE_CODIGO), JSON.stringify(codigo));
+  });
+
+  test('el archivo descargado es el registro de §8.2', async () => {
+    const md = await t.leerDescarga(0);
+    const codigo = texto(t, 'codigoNuevo');
+    assert.match(md, new RegExp(`^---\\nschema: mercalab-intro-registro/1.0\\ncodigo: ${codigo}\\ngenerado_en: \\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d[+-]\\d\\d:\\d\\d\\nconsentimiento_version: 2027-1-v1\\ninvestigacion: no\\napp_version: 1.0.0\\n---\\n`));
+    assert.equal(T.codigoDeArchivo(md), codigo);
+  });
+
+  test('un segundo código pide aviso al profesor', () => {
+    t.clic('btnGenerar');
+    assert.equal(t.visible('avisoSegundo'), true);
+    assert.match(texto(t, 'avisoSegundo'), /Ya tienes un código\. Si generas otro, avísale al profesor/);
+  });
+
+  test('escribir el código: avisa letras que no existen y normaliza', () => {
+    t.escribir('codigoManual', 'ie27-7kqm-4rto');
+    t.clic('btnUsarCodigo');
+    assert.equal(texto(t, 'avisoCodigo'), T.AVISO_LETRAS);
+    t.escribir('codigoManual', 'ie27 7kqm 4rtd');
+    t.clic('btnUsarCodigo');
+    assert.equal(t.visible('pantCiclos'), true);
+    assert.equal(texto(t, 'codigoActual'), CODIGO);
+  });
+});
+
+describe('lista de ciclos', () => {
+  let t;
+  before(async () => { t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: CON_CODIGO }); });
+  after(() => t && t.cerrar());
+
+  test('con código guardado entra directo a sus ciclos', () => {
+    assert.equal(t.visible('pantCiclos'), true);
+    assert.equal(texto(t, 'codigoActual'), CODIGO);
+  });
+
+  test('en la semana 4: ciclos 1 a 5 abiertos, 6 con fecha, 7 a 13 en borrador', () => {
+    const botones = [...t.document.querySelectorAll('#listaCiclos button')];
+    assert.equal(botones.length, 13);
+    assert.deepEqual(botones.map((b) => b.disabled), [false, false, false, false, false, true, true, true, true, true, true, true, true]);
+    assert.match(botones[5].textContent, /Disponible desde el 6 de abril/);
+    for (const b of botones.slice(6)) assert.match(b.textContent, /Contenido pendiente/);
+    assert.match(botones[3].textContent, /Ciclo 4 · Equilibrio y cambios en el equilibrio.*martes 30 de marzo y miércoles 31 de marzo.*Sin empezar/);
+  });
+
+  test('el día antes de disponible_desde, el ciclo sigue cerrado', async () => {
+    const t2 = await abrirTrayectoria({ silenciar: true, ahora: ANTES, previo: CON_CODIGO });
+    try {
+      assert.equal(ciclo(t2, 4).disabled, true);
+      assert.match(ciclo(t2, 4).textContent, /Disponible desde el 23 de marzo/);
+      assert.equal(ciclo(t2, 3).disabled, false);
+    } finally { t2.cerrar(); }
+  });
+
+  test('ninguna cifra con punto decimal', () => {
+    assert.deepEqual(cifrasMalEscritas(t.document), []);
+  });
+});
+
+describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
+  let t, b;
+  before(async () => {
+    t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: CON_CODIGO });
+    ciclo(t, 4).click();
+    b = () => t.window.MercaLabTrayectoriaUI.borrador();
+  });
+  after(() => t && t.cerrar());
+
+  test('al abrir, solo la situación está disponible', () => {
+    assert.equal(texto(t, 'tCiclo'), 'Ciclo 4 · Equilibrio y cambios en el equilibrio');
+    const estados = T.PASOS.map((p) => texto(t, 'estado-' + p));
+    assert.deepEqual(estados, ['En curso', 'Bloqueado', 'Bloqueado', 'Bloqueado', 'Bloqueado', 'Bloqueado', 'Bloqueado']);
+    assert.equal(t.$('btnSesion').disabled, true);
+    const cerrados = T.PASOS.filter((p) => t.$('paso-' + p).classList.contains('cerrado'));
+    assert.deepEqual(cerrados, T.PASOS.slice(1), 'los pasos bloqueados esconden su contenido');
+  });
+
+  test('situación leída abre la predicción; la sesión se valida', () => {
+    t.clic('btnLei');
+    assert.equal(texto(t, 'estado-situacion'), 'Completo');
+    assert.equal(t.$('btnSesion').disabled, false);
+    t.escribir('f-seccion', 'martes');
+    t.escribir('f-sesion', 'k7po');
+    t.clic('btnSesion');
+    assert.equal(texto(t, 'avisoSesion'), T.AVISO_LETRAS);
+    t.escribir('f-sesion', 'k7p2');
+    t.clic('btnSesion');
+    assert.equal(texto(t, 'sesionFijada'), 'Sesión: K7P2 · sección: martes.');
+    assert.equal(b().parametros.texto_semilla, 'IE27-7KQM-4RTD|C04|K7P2');
+  });
+
+  test('sus parámetros personales son los del Anexo A', () => {
+    const filas = [...t.document.querySelectorAll('#tablaParametros tbody tr')].map((tr) => [...tr.cells].map((c) => c.textContent));
+    assert.deepEqual(filas.map((f) => f[1]), ['396', '4', '60', '10', '3', '4']);
+    assert.equal(filas[0][0], 'Intercepto de la demanda (a)');
+  });
+
+  test('predicción: incompleta avisa; sellar pide confirmación y deja una huella', () => {
+    t.clic('btnSellarPrediccion');
+    assert.match(texto(t, 'avisoPrediccion'), /Completa: Precio/);
+    t.marcar('input[name=pv-precio][value=sube]');
+    t.marcar('input[name=pv-cantidad][value=baja]');
+    t.marcar('input[name=pv-confianza][value=media]');
+    t.escribir('pv-texto', 'Sube el precio.\nBaja la cantidad.\nPor la helada.');
+    t.clic('btnSellarPrediccion');
+    assert.equal(t.visible('confirmarSello'), true);
+    assert.equal(b().pasos.prediccion.estado, 'abierta', 'todavía no');
+    t.clic('btnSellarSi');
+    const p = b().pasos.prediccion;
+    assert.equal(p.estado, 'sellada');
+    assert.equal(p.huella_sha256, sha(`mercalab-intro|${CODIGO}|C04|K7P2|prediccion|${p.sellada_en}|precio=sube;cantidad=baja|media|Sube el precio.\nBaja la cantidad.\nPor la helada.`));
+    assert.equal(t.visible('formPrediccion'), false);
+    assert.match(texto(t, 'prediccionSellada'), new RegExp(`Predicción sellada a las \\d\\d:\\d\\d\\..*Huella: ${p.huella_sha256}`));
+    assert.match(texto(t, 'prediccionSellada'), /No es una firma/);
+  });
+
+  test('formalización: ✓ y ✗ sin mostrar el valor correcto', () => {
+    assert.equal(texto(t, 'estado-formalizacion'), 'En curso');
+    t.escribir('q-P1', '26');
+    t.clic('b-P1');
+    assert.equal(texto(t, 'r-P1'), '✗ Revisa tu cálculo. Te quedan 2 intentos.');
+    assert.ok(!texto(t, 'paso-formalizacion').includes('27'), 'no muestra el valor correcto');
+    t.escribir('q-P1', 'veintisiete');
+    t.clic('b-P1');
+    assert.match(texto(t, 'r-P1'), /Escribe un número/);
+    t.escribir('q-P1', '27');
+    t.clic('b-P1');
+    assert.equal(texto(t, 'r-P1'), '✓ Correcto (intento 2)');
+    assert.equal(t.$('q-P1').disabled, true);
+    for (const [id, x] of [['c1', '18'], ['Q1', '288'], ['pedido0', '12']]) { t.escribir('q-' + id, x); t.clic('b-' + id); }
+    for (const x of ['1', '2', '3']) { t.escribir('q-pedido1', x); t.clic('b-pedido1'); }
+    assert.equal(texto(t, 'r-pedido1'), '✗ Sin más intentos (3 de 3).');
+    assert.equal(texto(t, 'estado-formalizacion'), 'Completo');
+  });
+
+  test('contraste: enlace al laboratorio con sus números y sin datos personales', () => {
+    const a = t.$('linkLab');
+    assert.equal(a.getAttribute('href'), '../index.html#/comparador?a=396&b=4&c=60&d=10&c1=18&resuelve=1');
+    assert.equal(a.getAttribute('target'), '_blank');
+    assert.equal(a.getAttribute('rel'), 'noopener');
+    t.escribir('f-contraste-valores_leidos-P1', '27');
+    t.escribir('f-diagnostico', 'Otro (explica).');
+    assert.equal(texto(t, 'estado-contraste'), 'En curso');
+    t.escribir('f-contraste-explicacion', 'Coincide salvo el redondeo.');
+    assert.equal(texto(t, 'estado-contraste'), 'Completo');
+  });
+
+  test('narración: contador, confirmación y sello', () => {
+    t.escribir('f-narracion_primera-texto', 'El precio sube en m porque la oferta baja en (b + d)·m.');
+    assert.equal(texto(t, 'contadorPalabras'), '13 palabras · orientativo: 80 a 200.');
+    t.clic('btnSellarNarracion');
+    t.clic('btnNarracionSi');
+    const n = b().pasos.narracion_primera;
+    assert.equal(n.huella_sha256, sha(`mercalab-intro|${CODIGO}|C04|K7P2|narracion_primera|${n.sellada_en}|${n.texto}`));
+    assert.equal(t.visible('edicionNarracion'), false);
+    assert.match(texto(t, 'narracionSellada'), /Narración sellada a las/);
+  });
+
+  test('transferencia y salida', () => {
+    t.escribir('q-transf_P', '26'); t.clic('b-transf_P');
+    t.escribir('q-transf_Q', '292'); t.clic('b-transf_Q');
+    assert.equal(texto(t, 'estado-salida'), 'Bloqueado', 'falta la explicación');
+    t.escribir('f-transferencia-explicacion', 'La oferta baja menos.');
+    assert.equal(texto(t, 'estado-salida'), 'En curso');
+    t.escribir('f-salida-recomendacion', 'Pedir 11,52 toneladas a 2.700 pesos el kilo.');
+    t.escribir('f-salida-sacrificio', 'Vender menos.');
+    t.escribir('f-salida-condicion_de_cambio', 'Si la helada es menor.');
+    assert.equal(texto(t, 'estado-salida'), 'Completo');
+    assert.ok(T.PASOS.every((p) => b().pasos[p].abierto_en), 'cada paso registra su hora de inicio');
+  });
+
+  test('el borrador queda en localStorage y se recupera al volver a abrir', async () => {
+    const clave = T.claveBorrador(4, CODIGO);
+    const guardado = t.window.localStorage.getItem(clave);
+    assert.ok(guardado);
+    const t2 = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: { ...CON_CODIGO, [clave]: guardado } });
+    try {
+      assert.match(ciclo(t2, 4).textContent, /Siete pasos completos/);
+      ciclo(t2, 4).click();
+      assert.equal(texto(t2, 'r-P1'), '✓ Correcto (intento 2)');
+      assert.equal(t2.visible('formPrediccion'), false);
+      assert.equal(t2.window.MercaLabTrayectoriaUI.borrador().pasos.narracion_primera.huella_sha256, b().pasos.narracion_primera.huella_sha256);
+    } finally { t2.cerrar(); }
+  });
+
+  test('cada campo tiene su etiqueta; sin errores, sin red, sin punto decimal', () => {
+    for (const e of t.document.querySelectorAll('input:not([type=radio]):not([type=checkbox]):not([type=file]), select, textarea')) {
+      const etiqueta = t.document.querySelector(`label[for="${e.id}"]`) || e.closest('label');
+      assert.ok(etiqueta, `#${e.id} sin etiqueta`);
+    }
+    for (const r of t.document.querySelectorAll('input[type=radio], input[type=checkbox]')) assert.ok(r.closest('label'), r.name);
+    assert.deepEqual(t.errores.map((e) => e.message), []);
+    assert.deepEqual(t.peticionesDeRed, []);
+    assert.deepEqual(cifrasMalEscritas(t.document), []);
+  });
+});
+
+describe('casos especiales', () => {
+  test('sin localStorage (modo privado): avisa y funciona en memoria', async () => {
+    const t = await abrirTrayectoria({ silenciar: true, almacen: 'bloqueado', ahora: SEMANA_4 });
+    try {
+      assert.equal(t.visible('avisoAlmacen'), true);
+      assert.match(texto(t, 'avisoAlmacen'), /no permite guardar borradores/);
+      t.escribir('codigoManual', CODIGO);
+      t.clic('btnUsarCodigo');
+      ciclo(t, 1).click();
+      t.clic('btnLei');
+      assert.equal(texto(t, 'estado-situacion'), 'Completo');
+      assert.deepEqual(t.errores.map((e) => e.message), []);
+    } finally { t.cerrar(); }
+  });
+
+  test('llegó tarde: sigue sin sellar, con confirmación', async () => {
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: CON_CODIGO });
+    try {
+      ciclo(t, 3).click();
+      t.clic('btnLei');
+      t.escribir('f-seccion', 'miercoles');
+      t.$('f-falta').checked = true;
+      t.$('f-falta').dispatchEvent(new t.window.Event('change'));
+      t.clic('btnSesion');
+      assert.equal(texto(t, 'sesionFijada'), 'Sesión: SIN-SESION (falta justificada) · sección: miércoles.');
+      t.clic('btnSinSellar');
+      t.clic('btnSinSellarSi');
+      assert.equal(t.window.MercaLabTrayectoriaUI.borrador().pasos.prediccion.estado, 'sin_sellar');
+      assert.match(texto(t, 'prediccionSellada'), /sin predicción sellada/);
+      assert.equal(texto(t, 'estado-formalizacion'), 'En curso');
+    } finally { t.cerrar(); }
+  });
+
+  test('Ruta 2: si el laboratorio no está publicado, lo dice en vez de enlazarlo', async () => {
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: CON_CODIGO });
+    try {
+      ciclo(t, 2).click();
+      t.clic('btnLei');
+      t.escribir('f-seccion', 'martes');
+      t.escribir('f-sesion', 'K7P2');
+      t.clic('btnSesion');
+      assert.equal(t.$('linkLab'), null);
+      assert.match(texto(t, 'labNoPublicado'), /L2 · Asignación\) todavía no está publicado/);
+    } finally { t.cerrar(); }
+  });
+
+  test('modo demostración: abre todo, no guarda nada, y las rutas en borrador lo dicen', async () => {
+    const t = await abrirTrayectoria({ silenciar: true });
+    try {
+      t.clic('btnDemo');
+      assert.equal(t.visible('bandaDemo'), true);
+      assert.equal(texto(t, 'codigoActual'), 'IE27-DEMO-0000');
+      assert.ok([...t.document.querySelectorAll('#listaCiclos button')].every((x) => !x.disabled));
+      t.document.querySelector('#listaCiclos button[data-ciclo="9"]').click();
+      assert.equal(t.visible('avisoBorradorRuta'), true);
+      assert.equal(t.$('pasos').children.length, 0);
+      t.document.querySelector('#btnVolver').click();
+      t.document.querySelector('#listaCiclos button[data-ciclo="1"]').click();
+      t.clic('btnLei');
+      t.escribir('f-seccion', 'sin_seccion');
+      t.clic('btnSesion');
+      assert.equal(texto(t, 'sesionFijada'), 'Sesión: demostración · sección: sin sección.');
+      assert.equal(t.window.localStorage.length, 0, 'nada guardado');
+    } finally { t.cerrar(); }
+  });
+
+  test('borrar los borradores pide confirmación y deja solo lo de otras páginas', async () => {
+    const clave = T.claveBorrador(4, CODIGO);
+    const t = await abrirTrayectoria({ silenciar: true, previo: { ...CON_CODIGO, [clave]: '{}', otra: 'x' } });
+    try {
+      t.clic('btnBorrar');
+      assert.equal(t.visible('confirmarBorrar'), true);
+      assert.ok(t.window.localStorage.getItem(clave));
+      t.clic('btnBorrarSi');
+      assert.equal(t.window.localStorage.getItem(clave), null);
+      assert.equal(t.window.localStorage.getItem(T.CLAVE_CODIGO), null);
+      assert.equal(t.window.localStorage.getItem('otra'), 'x');
+      assert.equal(t.visible('pantRegistro'), true);
+    } finally { t.cerrar(); }
+  });
+});
