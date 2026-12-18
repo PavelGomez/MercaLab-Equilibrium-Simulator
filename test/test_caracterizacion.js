@@ -207,10 +207,11 @@ describe('navegación: ids, alias y modo de enseñanza', () => {
   before(async () => { ml = await abrirMercaLab({ silenciar: true }); });
   after(() => ml && ml.cerrar());
 
-  const PESTANAS = ['inicio', 'simulador', 'comparador', 'casos', 'marco-teorico',
+  // Fase 1: se suma L1 Elección (§6.1). Los ids anteriores no cambian.
+  const PESTANAS = ['inicio', 'eleccion', 'simulador', 'comparador', 'casos', 'marco-teorico',
                     'cadenas', 'excedentes', 'intervenciones', 'comercio'];
 
-  test('las nueve pestañas siguen existiendo con sus ids', () => {
+  test('las pestañas existen con sus ids, también las anteriores', () => {
     const botones = [...ml.document.querySelectorAll('.tab')].map((b) => b.dataset.target);
     assert.deepEqual(botones, PESTANAS);
     for (const id of PESTANAS) {
@@ -246,7 +247,7 @@ describe('navegación: ids, alias y modo de enseñanza', () => {
     assert.equal(ml.document.getElementById('uso'), null, 'la sección uso debía eliminarse');
     assert.equal(/Instrucciones precisas de uso/.test(ml.document.body.textContent), false);
     assert.equal(ml.document.querySelectorAll('.section').length, PESTANAS.length,
-      'solo quedan las secciones de las nueve pestañas');
+      'solo quedan las secciones de las pestañas');
     ml.window.activateTab('uso');
     const activas = [...ml.document.querySelectorAll('.section.active')].map((s) => s.id);
     assert.deepEqual(activas, ['marco-teorico']);

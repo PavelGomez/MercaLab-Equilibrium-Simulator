@@ -314,14 +314,14 @@ describe('cableado con index.html', () => {
     }
   });
 
-  test('los seis botones «Copiar enlace» existen y copian una ruta válida', async () => {
+  test('los botones «Copiar enlace» existen y copian una ruta válida', async () => {
     const ml = await abrirMercaLab({ silenciar: true });
     try {
       const botones = [...ml.document.querySelectorAll('.ml-enlace')];
-      assert.equal(botones.length, 6, 'uno por pestaña con parámetros');
+      assert.equal(botones.length, 7, 'uno por pestaña con parámetros');
       assert.deepEqual(
         botones.map((b) => b.dataset.ruta),
-        ['simulador', 'comparador', 'excedentes', 'intervenciones', 'intervenciones', 'comercio'],
+        ['eleccion', 'simulador', 'comparador', 'excedentes', 'intervenciones', 'intervenciones', 'comercio'],
       );
 
       for (const boton of botones) {

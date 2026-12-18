@@ -39,6 +39,12 @@
   var MONTO = { min: 1e-9, max: 1e9 };           // impuesto o subsidio, > 0
   var COEF = { min: -1e6, max: 1e6 };            // coeficientes del Simulador
   var EXOGENA = { min: -1e9, max: 1e9 };
+  // L1 Elección (§6.1). Horas por semana: a lo más 168.
+  var HORAS = { min: 1e-6, max: 168 };
+  var POR_HORA = { min: 1e-6, max: 1e6 };       // unidades por hora, > 0
+  var MARGEN = { min: 0, max: 1e9 };
+  var PEDIDO = { min: 1e-6, max: 1e9 };         // > 0
+  var CANTIDAD = { min: 0, max: 1e9 };
 
   function num(rango) { return { tipo: 'numero', rango: rango }; }
   function opcion(valores) { return { tipo: 'opcion', valores: valores }; }
@@ -101,6 +107,23 @@
         panel: opcion(['precios', 'impuestos']),
         tipo: opcion(['max', 'min']),
         conoce: opcion(['si', 'no']),
+        resuelve: bandera()
+      }
+    },
+    // L1 Elección. Claves del Anexo A (Ruta 1): H, e, p, mE, mP, pedido.
+    // H2, e2, p2 y H3, e3, p3 son el segundo y el tercer recurso; desde es el
+    // punto de partida del pedido; X e Y, un punto a clasificar. «ejemplo»
+    // solo elige los nombres de los bienes entre los ejemplos precargados:
+    // nunca es texto libre.
+    eleccion: {
+      propios: {
+        H: num(HORAS), e: num(POR_HORA), p: num(POR_HORA),
+        H2: num(HORAS), e2: num(POR_HORA), p2: num(POR_HORA),
+        H3: num(HORAS), e3: num(POR_HORA), p3: num(POR_HORA),
+        mE: num(MARGEN), mP: num(MARGEN),
+        pedido: num(PEDIDO), desde: num(CANTIDAD),
+        X: num(CANTIDAD), Y: num(CANTIDAD),
+        ejemplo: opcion(['horno', 'costura', 'dos-hornos']),
         resuelve: bandera()
       }
     },
