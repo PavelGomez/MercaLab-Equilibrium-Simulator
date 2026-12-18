@@ -144,12 +144,28 @@ describe('shared/mercalab-routes.js · escritura', () => {
   });
 
   test('una ruta desconocida no produce enlace', () => {
+    // «uso» era una sección sin ruta y se eliminó en la fase 1 (§7.6.1).
     assert.equal(R.escribir('uso', { a: 1 }), '');
     assert.equal(R.escribir('casos', { a: 1 }), '');
   });
 });
 
 describe('cableado con index.html', () => {
+  test('un enlace antiguo a uso abre la página sin errores (§7.6.1)', async () => {
+    // La sección uso se eliminó en la fase 1. Un enlace viejo con #uso o #/uso
+    // abre Inicio, igual que antes de eliminarla: nunca abrió esa sección.
+    for (const hash of ['#uso', '#/uso']) {
+      const ml = await abrirMercaLab({ hash, silenciar: true });
+      try {
+        assert.equal(ml.errores.length, 0, `errores con ${hash}`);
+        const activas = [...ml.document.querySelectorAll('.section.active')].map((s) => s.id);
+        assert.deepEqual(activas, ['inicio'], hash);
+      } finally {
+        ml.cerrar();
+      }
+    }
+  });
+
   test('las URL del Anexo A cargan el laboratorio', async () => {
     // Ruta 5 · excedentes: Qd = 1.080 − 40P, Qo = −720 + 80P
     const ml = await abrirMercaLab({

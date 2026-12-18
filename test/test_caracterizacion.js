@@ -237,6 +237,21 @@ describe('navegación: ids, alias y modo de enseñanza', () => {
     }
   });
 
+  // §7.6.1 (fase 1): la <section id="uso"> se eliminó. Nadie podía abrirla
+  // (activateTab y goToAnchor ya redirigían uso a marco-teorico), dos de sus
+  // instrucciones eran falsas desde la fase 0 («ábralo con doble clic», «súbalo
+  // tal cual a un LMS»: index.html necesita shared/) y el profesor decidió no
+  // rescatar el resto. Se mantiene la redirección para los enlaces antiguos.
+  test('la sección uso ya no existe y su alias sigue funcionando', () => {
+    assert.equal(ml.document.getElementById('uso'), null, 'la sección uso debía eliminarse');
+    assert.equal(/Instrucciones precisas de uso/.test(ml.document.body.textContent), false);
+    assert.equal(ml.document.querySelectorAll('.section').length, PESTANAS.length,
+      'solo quedan las secciones de las nueve pestañas');
+    ml.window.activateTab('uso');
+    const activas = [...ml.document.querySelectorAll('.section.active')].map((s) => s.id);
+    assert.deepEqual(activas, ['marco-teorico']);
+  });
+
   test('goToAnchor redirige igual y no rompe', () => {
     ml.window.goToAnchor('uso', 'caso-0');
     const activas = [...ml.document.querySelectorAll('.section.active')].map((s) => s.id);

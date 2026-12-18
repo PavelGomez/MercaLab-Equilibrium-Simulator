@@ -240,24 +240,6 @@ input[type=number] {
 .checklist li {
   margin:8px 0;
 }
-.steps {
-  counter-reset: step;
-  display:grid; gap:12px;
-}
-.step {
-  display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:start;
-  padding:12px; border-radius:14px; background:#fafcff; border:1px solid var(--line);
-}
-.step-num {
-  width:30px; height:30px; border-radius:999px; background:var(--navy); color:#fff;
-  display:flex; align-items:center; justify-content:center; font-weight:700;
-}
-.quick-box {
-  background:var(--soft-blue); border:1px solid #cad8ee; border-radius:16px; padding:14px;
-}
-.quick-box h3 {
-  margin-bottom:8px;
-}
 code.inline {
   background:#f1f4f8; padding:2px 6px; border-radius:6px;
 }
@@ -799,77 +781,6 @@ hr.sep {
         </div>
       </div>
     </details>
-  </div>
-</section>
-
-<section id="uso" class="section">
-  <div class="grid">
-    <div class="card">
-      <h2>Instrucciones precisas de uso</h2>
-      <div class="steps">
-        <div class="step"><div class="step-num">1</div><div><strong>Abrir el archivo.</strong> Descargue el HTML y ábralo con doble clic o arrástrelo a Chrome, Edge, Safari o Firefox. No requiere internet una vez descargado.</div></div>
-        <div class="step"><div class="step-num">2</div><div><strong>Trabajar con campos editables.</strong> Modifique solo las casillas amarillas. Los resultados y gráficos se actualizan automáticamente al escribir.</div></div>
-        <div class="step"><div class="step-num">3</div><div><strong>Primero use “Simulador”.</strong> Sirve para entender cómo un conjunto de parámetros y variables determina una única demanda, una única oferta y un único equilibrio.</div></div>
-        <div class="step"><div class="step-num">4</div><div><strong>Luego use “Comparador”.</strong> Ingrese un escenario base y después los valores post-shock. La plataforma mostrará el antes, el después y los cambios en <strong>ΔP</strong> y <strong>ΔQ</strong>.</div></div>
-        <div class="step"><div class="step-num">5</div><div><strong>Explique el mecanismo.</strong> La respuesta esperada debe seguir la cadena <strong>evento → variable → curva → equilibrio</strong>. No basta con reportar números o decir “sube/baja”.</div></div>
-        <div class="step"><div class="step-num">6</div><div><strong>Registrar resultados.</strong> Para tareas o discusión en clase, anote las ecuaciones y los valores de <strong>P*</strong> y <strong>Q*</strong>, o tome una captura de pantalla del escenario trabajado.</div></div>
-        <div class="step"><div class="step-num">★</div><div>Si es tu primera vez, comienza por <strong>Casos guiados → Caso 0 (Ejemplo de referencia)</strong> para ver la plantilla de lectura aplicada paso a paso.</div></div>
-      </div>
-
-      <hr class="sep">
-
-      <div class="two-cols">
-        <div>
-          <div class="table-title">Qué se espera de un buen uso</div>
-          <ul class="checklist">
-            <li>Identificar la <strong>variable exógena</strong> que realmente cambió.</li>
-            <li>Distinguir <strong>desplazamiento</strong> de curva y <strong>movimiento a lo largo</strong> de la curva.</li>
-            <li>Expresar el resultado con lenguaje económico claro.</li>
-            <li>Comprobar si el resultado numérico coincide con la intuición económica.</li>
-          </ul>
-        </div>
-        <div>
-          <div class="table-title">Precauciones prácticas</div>
-          <ul class="checklist">
-            <li>Si el navegador no acepta coma decimal, use punto decimal.</li>
-            <li>Si el equilibrio no existe o no es único, aparecerá una advertencia.</li>
-            <li>En <code class="inline">Exp</code> solo se recomienda usar <strong>-1</strong>, <strong>0</strong> o <strong>1</strong>.</li>
-            <li>Esta versión no requiere Excel ni instalación adicional.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Guía breve por rol</h2>
-      <div class="quick-box">
-        <h3>Para estudiantes</h3>
-        <ol class="checklist">
-          <li>Lea el caso.</li>
-          <li>Identifique el shock.</li>
-          <li>Asocie el shock a una variable del modelo.</li>
-          <li>Use el comparador para verificar su predicción.</li>
-          <li>Redacte la explicación causal en 3 a 5 líneas.</li>
-        </ol>
-      </div>
-      <div class="quick-box" style="margin-top:14px;">
-        <h3>Para ayudantes o docencia</h3>
-        <ol class="checklist">
-          <li>Use <strong>Simulador</strong> para demostración inicial.</li>
-          <li>Pase luego a <strong>Comparador</strong> para ejercicios de shock.</li>
-          <li>Pida primero una predicción verbal, y solo después permita verificar con la plataforma.</li>
-          <li>Use <strong><a href="#casos" onclick="activateTab('casos')" style="color:inherit;">Casos guiados → Caso 0 (Ejemplo de referencia)</a></strong> como estándar mínimo de calidad explicativa.</li>
-        </ol>
-      </div>
-      <div class="quick-box" style="margin-top:14px;">
-        <h3>Uso institucional de baja fricción</h3>
-        <ul class="checklist">
-          <li>Puede subirse tal cual a un LMS o aula virtual.</li>
-          <li>Puede alojarse como archivo estático en un sitio institucional.</li>
-          <li>Funciona localmente desde una carpeta o pendrive.</li>
-        </ul>
-      </div>
-    </div>
   </div>
 </section>
 
