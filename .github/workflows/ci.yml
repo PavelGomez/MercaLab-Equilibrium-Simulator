@@ -30,7 +30,16 @@ jobs:
 
       - run: npm ci
 
+      # intro/test/test_generador.js compara con tools/consolidador/ciclos_referencia.py.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - run: npm test
+
+      # Anexo B: si se regeneran los vectores, el archivo debe quedar idéntico.
+      - name: Vectores del Anexo B
+        run: python3 tools/consolidador/generar_vectores.py --comprobar
 
   sin-red:
     name: Sin recursos externos

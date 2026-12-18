@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Implementación de referencia: parámetros personales y respuestas esperadas, Ciclos 1 a 6.
+
+Generador común (idéntico en MercaLab · Trayectoria y en el consolidador):
+    semilla = SHA-256( f"{codigo}|C{ciclo:02d}|{sesion}" )   (UTF-8; código y sesión normalizados con norm_codigo y norm_sesion)
+    u(i)    = entero de 32 bits formado por los hex [8i, 8i+8) de la semilla, i = 0..7
+    elegir(lista, i) = lista[ u(i) mod len(lista) ]
+Si el estudiante no tiene código de sesión (falta justificada), sesion = "SIN-SESION".
+"""
+import hashlib
+from fractions import Fraction as F
+
+import re
+
+def norm_codigo(s):
+    """Quita todo lo que no sea letra o dígito, pasa a mayúsculas y reinserta los guiones: IE27-XXXX-XXXX."""
+    x = re.sub(r'[^0-9A-Za-z]', '', str(s)).upper()
+    if re.fullmatch(r'IE27[0-9A-Z]{8}', x):
+        return f"{x[:4]}-{x[4:8]}-{x[8:]}"
+    return x   # inválido: el consolidador lo marca
+
+def norm_sesion(s):
+    """Quita espacios y pasa a mayúsculas; cualquier variante de «sin sesión» queda como SIN-SESION."""
+    x = re.sub(r'\s', '', str(s)).upper()
+    if x.replace('-', '').replace('Ó', 'O') == 'SINSESION':
+        return 'SIN-SESION'
+    return x
+
+def norm(s):   # compatibilidad con la versión anterior de este archivo
+    return norm_codigo(s)
+
+def semilla(codigo, ciclo, sesion):
+    txt = f"{norm_codigo(codigo)}|C{int(ciclo):02d}|{norm_sesion(sesion)}"
+    return hashlib.sha256(txt.encode('utf-8')).hexdigest()
+
+def u(h, i):
+    return int(h[8 * i:8 * i + 8], 16)
+
+def elegir(h, lista, i):
+    return lista[u(h, i) % len(lista)]
+
+# ------------------------------------------------------------------ Ciclo 1 · Elección (FPP lineal)
+C1 = dict(H=[36, 40, 42, 48], e=[20, 24, 30, 40], r=[2, F(5, 2), 3, 4], X=[60, 120, 180, 240],
+          me=[600, 700, 800, 900], mp=[150, 200, 250, 300])
+def ciclo1(h):
+    H, e, r, X, me, mp = (elegir(h, C1[k], i) for i, k in enumerate(['H', 'e', 'r', 'X', 'me', 'mp']))
+    p = e * r
+    umbral = F(me) / r
+    return dict(H=H, e=e, p=p, r=r, X=X, me=me, mp=mp,
+                Emax=e * H, Pmax=p * H, CO_emp=r, CO_pan=1 / F(r), dE=-F(X) / r,
+                umbral_mp=umbral, decision=('aceptar' if mp > umbral else 'rechazar' if mp < umbral else 'indiferente'),
+                transf_CO_pan=2 / F(r), transf_umbral_mp=2 * F(me) / r,
+                transf_decision=('aceptar' if mp > 2 * F(me) / r else 'rechazar' if mp < 2 * F(me) / r else 'indiferente'))
+
+# ------------------------------------------------------------------ Ciclo 2 · Asignación (entradas)
+C2 = dict(K=[8000, 10000, 12000, 15000], b=[100, 200, 250, 500], Ps=[40, 45, 50, 60], p0=[20, 25, 30])
+W_HORA = F(3)   # miles de $ por hora (ingreso mínimo ÷ horas de la jornada; actualizar con el IMM de 2027)
+def ciclo2(h):
+    K, b, Ps, p0 = (elegir(h, C2[k], i) for i, k in enumerate(['K', 'b', 'Ps', 'p0']))
+    a = K + b * Ps
+    Pmax = F(a, b)
+    return dict(K=K, b=b, Pstar=Ps, p0=p0, a=a, Pmax=Pmax, exceso=b * (Ps - p0), horas_fila=F(Ps - p0) / W_HORA,
+                prima_reventa=Ps - p0, V_precio=K * (Pmax + Ps) / 2, V_sorteo=K * (Pmax + p0) / 2,
+                perdida_sorteo=F(K * (Ps - p0), 2), transf_horas=F(Ps - p0 - 5) / W_HORA,
+                transf_exceso=b * (Ps - p0 - 5))
+
+# ------------------------------------------------------------------ Ciclo 3 · Demanda y oferta (dólar)
+C3 = dict(Ps=[380, 400, 420, 450], Qs=[1200, 1500, 1800, 2400], b=[2, 3, 4, 5], d=[1, 2, 3, 4], m=[10, 15, 20, 25], n=[10, 20])
+def ciclo3(h):
+    Ps, Qs, b, d, m, n = (elegir(h, C3[k], i) for i, k in enumerate(['Ps', 'Qs', 'b', 'd', 'm', 'n']))
+    a, c = Qs + b * Ps, Qs - d * Ps
+    dc = -(b + d) * m
+    return dict(Pstar=Ps, Qstar=Qs, a=a, b=b, c=c, d=d, m=m, dc=dc, c1=c + dc, P1=Ps + m, Q1=Qs - b * m,
+                n=n, da=(b + d) * n, transf_P=Ps + n, transf_Q=Qs + d * n)
+
+# ------------------------------------------------------------------ Ciclo 4 · Equilibrio y cambios (helada)
+C4 = dict(Ps=[20, 22, 24, 25], Qs=[300, 360, 400, 480], b=[4, 5, 6, 8], d=[6, 8, 10, 12], m=[2, 3, 4], s=[2, 3, 4, 5])
+def ciclo4(h):
+    Ps, Qs, b, d, m, s = (elegir(h, C4[k], i) for i, k in enumerate(['Ps', 'Qs', 'b', 'd', 'm', 's']))
+    a, c = Qs + b * Ps, Qs - d * Ps
+    dc = -(b + d) * m
+    Q1 = Qs - b * m
+    return dict(Pstar=Ps, Qstar=Qs, a=a, b=b, c=c, d=d, m=m, s=s, dc=dc, c1=c + dc, P1=Ps + m, Q1=Q1,
+                pedido0=F(s * Qs, 100), pedido1=F(s * Q1, 100),
+                transf_P=Ps + (m - 1), transf_Q=Qs - b * (m - 1))
+
+# ------------------------------------------------------------------ Ciclo 5 · Excedentes (costos logísticos)
+C5 = dict(Ps=[14, 15, 16, 18], Qs=[240, 480], gs=[6, 8, 10], gd=[12, 16, 20, 24], m=[1, 2])
+def excedentes(a, b, c, d):
+    P = F(a - c, b + d); Q = a - b * P
+    Pmax, Pmin = F(a, b), F(-c, d)
+    return P, Q, F(1, 2) * (Pmax - P) * Q, F(1, 2) * (P - Pmin) * Q, Pmax, Pmin
+def ciclo5(h):
+    Ps, Qs, gs, gd, m = (elegir(h, C5[k], i) for i, k in enumerate(['Ps', 'Qs', 'gs', 'gd', 'm']))
+    Pmin, Pmax = Ps - gs, Ps + gd
+    d, b = F(Qs, gs), F(Qs, gd)
+    a, c = b * Pmax, -d * Pmin
+    P0, Q0, EC0, EP0, _, _ = excedentes(a, b, c, d)
+    dc = (b + d) * m
+    P1, Q1, EC1, EP1, _, Pmin1 = excedentes(a, b, c + dc, d)
+    return dict(Pstar=P0, Qstar=Q0, a=a, b=b, c=c, d=d, Pmax=Pmax, Pmin=Pmin, m=m, dc=dc, c1=c + dc, Pmin1=Pmin1,
+                P1=P1, Q1=Q1, EC0=EC0, EP0=EP0, EC1=EC1, EP1=EP1, dEC=EC1 - EC0, dEP=EP1 - EP0,
+                baja_costo=dc / d, traspaso=F(d, b + d),
+                transf_traspaso=(d / 2) / (b + d / 2), transf_baja_precio=(dc / d) * ((d / 2) / (b + d / 2)))
+
+# ------------------------------------------------------------------ Ciclo 6 · Elasticidad por tramos (tarifa)
+C6 = dict(Pm=[45, 50, 55, 60], b=[20, 30, 40, 50], delta=[-20, -10, 10, 20])
+def ciclo6(h):
+    Pm, b, dl = (elegir(h, C6[k], i) for i, k in enumerate(['Pm', 'b', 'delta']))
+    a = 2 * b * Pm
+    P0 = Pm + dl; Q0 = a - b * P0
+    eps0 = F(-b * P0, Q0)
+    dP = -10 if dl > 0 else 10
+    P1 = P0 + dP; Q1 = a - b * P1
+    IT0, IT1 = P0 * Q0, P1 * Q1
+    arco = F(Q1 - Q0, (Q1 + Q0)) / F(P1 - P0, (P1 + P0))
+    # transferencia: entra un competidor; la sensibilidad al precio se duplica (b' = 2b) y,
+    # a la tarifa actual, la aerolínea sigue vendiendo Q0 pasajes (a' = Q0 + 2b·P0)
+    b2 = 2 * b; Q0t = Q0
+    eps_t = 2 * eps0
+    a_t = Q0 + b2 * P0
+    Pm_t = F(a_t, 2 * b2)
+    IT1_t = P1 * (a_t - b2 * P1)
+    return dict(Pm=Pm, a=a, b=b, delta=dl, P0=P0, Q0=Q0, eps0=eps0, tramo=('elástico' if abs(eps0) > 1 else 'inelástico'),
+                dP=dP, P1=P1, Q1=Q1, IT0=IT0, IT1=IT1, dIT=IT1 - IT0, arco=arco, Pmax_IT=Pm, b_t=b2, a_t=a_t, Pm_t=Pm_t, IT1_t=IT1_t, Q0_t=Q0t, eps_t=eps_t, tramo_t=('elástico' if abs(eps_t) > 1 else 'inelástico' if abs(eps_t) < 1 else 'unitario'))
+
+CICLOS = {1: ciclo1, 2: ciclo2, 3: ciclo3, 4: ciclo4, 5: ciclo5, 6: ciclo6}
+SETS = {1: C1, 2: C2, 3: C3, 4: C4, 5: C5, 6: C6}
+
+def params(codigo, ciclo, sesion):
+    return CICLOS[ciclo](semilla(codigo, ciclo, sesion))
+
+if __name__ == '__main__':
+    import itertools
+    # verificación exhaustiva de todas las combinaciones posibles de cada ciclo
+    for k, fn in CICLOS.items():
+        keys = list(SETS[k].keys())
+        combos = list(itertools.product(*[SETS[k][x] for x in keys]))
+        bad = []
+        for combo in combos:
+            class Fake: pass
+            # construir una semilla falsa que fuerce cada combinación
+            idx = [SETS[k][x].index(v) for x, v in zip(keys, combo)]
+            hexs = ''.join(f"{i:08x}" for i in idx) + '0' * (64 - 8 * len(idx))
+            r = fn(hexs)
+            if k in (3, 4):
+                if not (r['Q1'] > 0 and r['P1'] > 0 and r['a'] > 0): bad.append((combo, 'neg'))
+            if k == 5:
+                if not (r['Pmin1'] > 0): bad.append((combo, f"Pmin1={r['Pmin1']}"))
+            if k == 6:
+                if not (r['Q0'] > 0 and r['Q1'] > 0 and (r['Q0_t'] is None or r['Q0_t'] > 0)): bad.append((combo, 'Q<=0'))
+            if k == 2:
+                if not r['p0'] < r['Pstar']: bad.append((combo, 'p0'))
+        print(f"Ciclo {k}: {len(combos)} combinaciones; problemas: {len(bad)}", bad[:3])
+    print()
+    for k in CICLOS:
+        r = params('IE27-7KQM-4RTD', k, 'K7P2')
+        print(k, {kk: (str(v) if isinstance(v, F) else v) for kk, v in r.items()})
