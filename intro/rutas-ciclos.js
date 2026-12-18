@@ -78,8 +78,9 @@
     var dc = b.mas(d).por(m).neg();
     var Q1 = Qs.menos(b.por(m));
     var m1 = m.menos(1);
+    // P0 y Q0: el equilibrio inicial que se pregunta en la letra a del Volumen II.
     return {
-      Pstar: Ps, Qstar: Qs, a: a, b: b, c: c, d: d, m: m, s: s, dc: dc, c1: c.mas(dc), P1: Ps.mas(m), Q1: Q1,
+      Pstar: Ps, Qstar: Qs, P0: Ps, Q0: Qs, a: a, b: b, c: c, d: d, m: m, s: s, dc: dc, c1: c.mas(dc), P1: Ps.mas(m), Q1: Q1,
       pedido0: s.por(Qs).entre(100), pedido1: s.por(Q1).entre(100),
       transf_P: Ps.mas(m1), transf_Q: Qs.menos(b.por(m1)),
     };
@@ -163,7 +164,8 @@
   // (que coinciden con el Volumen II).
   //
   // Rasgo de cada pregunta: el que el Volumen II pone a la letra de la que
-  // sale. Si la letra trae dos (Ruta 2 e: A2, B4; Ruta 4 b: A1, B1; Ruta 5 d:
+  // sale. P0 y Q0 de la Ruta 4 (letra a: A1, A2) van con A2, por indicación
+  // del profesor (18-12-2026). Si la letra trae dos (Ruta 2 e: A2, B4; Ruta 4 b: A1, B1; Ruta 5 d:
   // A2, B2), va el primero. Las preguntas que el Volumen II no tiene (la
   // clasificación de noticias de la Ruta 3) y las de transferencia, sin rasgo.
   //
@@ -348,13 +350,15 @@
         vis('c', 'Intercepto de la oferta (c)', 'toneladas por semana'), vis('d', 'Pendiente de la oferta (d)', 'toneladas por cada cien pesos'),
         vis('m', 'Efecto de la helada (m)', 'cientos de pesos por kilo'), vis('s', 'Participación de la distribuidora (s)', '%')],
       preguntas: [
+        num('P0', 'a. Resuelve el sistema Qd = a − bP, Qo = c + dP. ¿Cuál es el precio de equilibrio, P*?', 'cientos de pesos por kilo', 'A2'),
+        num('Q0', 'a. ¿Y la cantidad de equilibrio, Q*?', 'toneladas por semana', 'A2'),
         num('c1', 'b. La helada reduce el intercepto de la oferta en (b + d)·m. Escribe la nueva oferta: ¿cuál es su intercepto, c1?', 'toneladas por semana', 'A1'),
         num('P1', 'c. Calcula el nuevo precio de equilibrio.', 'cientos de pesos por kilo', 'A2'),
         num('Q1', 'c. Calcula la nueva cantidad de equilibrio.', 'toneladas por semana', 'A2'),
         num('pedido0', 'd. ¿Cuántas toneladas debería pedir la distribuidora antes de la helada?', 'toneladas por semana', 'C1'),
         num('pedido1', 'd. ¿Y después de la helada?', 'toneladas por semana', 'C1'),
       ],
-      contraste: ['P1', 'Q1'],
+      contraste: ['P0', 'Q0', 'P1', 'Q1'],
       diagnosticos: ['Coincide.', 'Error al despejar P (sumé b y d con signo equivocado).', 'Calculé Q con la ecuación equivocada.', 'Moví la curva equivocada.', 'Otro (explica).'],
       narracion: { consigna: 'Explica por qué el precio de equilibrio es (a − c)/(b + d): qué representa el numerador, qué representa el denominador y por qué la helada, al bajar c en (b + d)·m, sube el precio exactamente en m y no en más.', preguntas_guia: GUIA },
       transferencia: {

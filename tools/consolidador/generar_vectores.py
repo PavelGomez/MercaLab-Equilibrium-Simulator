@@ -2,7 +2,9 @@
 """Genera intro/test/fixtures/vectores_referencia_C01-C06.json con ciclos_referencia.py.
 
 El Anexo B del encargo pide que, si se regenera, el archivo quede idéntico al
-que lo acompaña. Uso:
+que lo acompaña. Única diferencia, pedida por el profesor el 18-12-2026: los
+cuatro casos del Ciclo 4 traen además P0 y Q0 (el equilibrio inicial, igual a
+Pstar y Qstar), que la Ruta 4 pregunta. El resto es idéntico. Uso:
 
     python3 tools/consolidador/generar_vectores.py            # escribe el archivo
     python3 tools/consolidador/generar_vectores.py --comprobar  # solo compara

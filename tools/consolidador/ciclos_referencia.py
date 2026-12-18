@@ -80,7 +80,8 @@ def ciclo4(h):
     a, c = Qs + b * Ps, Qs - d * Ps
     dc = -(b + d) * m
     Q1 = Qs - b * m
-    return dict(Pstar=Ps, Qstar=Qs, a=a, b=b, c=c, d=d, m=m, s=s, dc=dc, c1=c + dc, P1=Ps + m, Q1=Q1,
+    # P0 y Q0: el equilibrio inicial que se pregunta en la letra a del Volumen II.
+    return dict(Pstar=Ps, Qstar=Qs, P0=Ps, Q0=Qs, a=a, b=b, c=c, d=d, m=m, s=s, dc=dc, c1=c + dc, P1=Ps + m, Q1=Q1,
                 pedido0=F(s * Qs, 100), pedido1=F(s * Q1, 100),
                 transf_P=Ps + (m - 1), transf_Q=Qs - b * (m - 1))
 

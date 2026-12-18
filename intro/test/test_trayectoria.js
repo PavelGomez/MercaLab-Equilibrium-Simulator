@@ -199,9 +199,11 @@ describe('los siete pasos (§8.5) · ejemplo resuelto de la Ruta 4', () => {
   test('formalización: ✓ con las respuestas del ejemplo resuelto', () => {
     assert.equal(T.habilitado(b, 'formalizacion'), true);
     assert.equal(T.intentar(b, 'formalizacion', 'P1', '26', HORA).item.estado, 'pendiente');
-    for (const [id, x] of [['c1', '18'], ['P1', '27'], ['Q1', '288'], ['pedido0', '12'], ['pedido1', '11,52']]) {
+    for (const [id, x] of [['P0', '24'], ['Q0', '300'], ['c1', '18'], ['P1', '27'], ['Q1', '288'], ['pedido0', '12']]) {
       assert.equal(T.intentar(b, 'formalizacion', id, x, HORA).item.estado, 'correcto', id);
     }
+    assert.equal(T.completo(b, 'formalizacion'), false, 'falta pedido1');
+    assert.equal(T.intentar(b, 'formalizacion', 'pedido1', '11,52', HORA).item.estado, 'correcto');
     assert.deepEqual(b.pasos.formalizacion.items.P1.intentos, [26, 27]);
     assert.equal(T.completo(b, 'formalizacion'), true);
     assert.equal(b.pasos.formalizacion.cerrado_en, HORA);

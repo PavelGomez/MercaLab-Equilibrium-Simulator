@@ -68,6 +68,16 @@ describe('semillas de control del Anexo B', () => {
 });
 
 describe('vectores del Anexo B (intro/test/fixtures)', () => {
+  test('P0 y Q0 del Ciclo 4 son el equilibrio inicial en los cuatro casos', () => {
+    const c4 = VECTORES.casos.filter((c) => c.ciclo === 4);
+    assert.equal(c4.length, 4);
+    for (const c of c4) {
+      assert.equal(c.resultado.P0, c.resultado.Pstar);
+      assert.equal(c.resultado.Q0, c.resultado.Qstar);
+    }
+    assert.deepEqual(c4.map((c) => [c.resultado.P0, c.resultado.Q0]), [[24, 300], [20, 480], [22, 480], [22, 480]]);
+  });
+
   test('el archivo trae los 24 casos', () => {
     assert.equal(VECTORES.schema, 'mercalab-intro-vectores/1.0');
     assert.equal(VECTORES.casos.length, 24);
@@ -93,6 +103,8 @@ describe('vectores del Anexo B (intro/test/fixtures)', () => {
 
   test('ejemplo resuelto de la Ruta 4 (criterio 8): P1 = 27, Q1 = 288, pedidos 12 y 11,52', () => {
     const r = R.parametrosPersonales('IE27-7KQM-4RTD', 4, 'K7P2');
+    assert.equal(String(r.P0), '24');
+    assert.equal(String(r.Q0), '300');
     assert.equal(String(r.P1), '27');
     assert.equal(String(r.Q1), '288');
     assert.equal(String(r.pedido0), '12');

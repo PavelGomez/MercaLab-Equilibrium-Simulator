@@ -35,11 +35,12 @@ const FICHAS = {
 
 // Rasgo de cada pregunta de la formalización: el de la letra del Volumen II
 // (el primero si la letra trae dos). null si el Volumen II no tiene la pregunta.
+// Ruta 4: P0 y Q0 (letra a) con A2, por indicación del profesor.
 const RASGOS = {
   1: { Pmax: 'A1', CO_emp: 'A2', CO_pan: 'A2', dE: 'A2', umbral_mp: 'C1', decision: 'C1' },
   2: { a: 'A1', exceso: 'A2', horas_fila: 'A2', prima_reventa: 'B2', V_precio: 'A2', V_sorteo: 'A2', perdida_sorteo: 'A2' },
   3: { noticia_dolar: null, noticia_ingreso: null, noticia_tablets: null, c1: 'B1', P1: 'A2', Q1: 'A2' },
-  4: { c1: 'A1', P1: 'A2', Q1: 'A2', pedido0: 'C1', pedido1: 'C1' },
+  4: { P0: 'A2', Q0: 'A2', c1: 'A1', P1: 'A2', Q1: 'A2', pedido0: 'C1', pedido1: 'C1' },
   5: { EC0: 'A2', EP0: 'A2', P1: 'A2', Q1: 'A2', EC1: 'A2', EP1: 'A2', baja_costo: 'A2', traspaso: 'A2' },
   6: { Q0: 'A2', IT0: 'A2', eps0: 'A2', tramo: 'A2', Q1: 'A2', IT1: 'A2', dIT: 'A2', arco: 'A2' },
 };
@@ -125,6 +126,17 @@ describe('INTRO_ROUTES · estructura', () => {
       assert.equal(r[k].fuente_textos, 'Volumen II, versión 1 (17-12-2026)', k);
       assert.deepEqual(r[k].sin_fuente, ['narracion.preguntas_guia', 'reglas_presencia'], k);
     }
+  });
+
+  test('Ruta 4: P* y Q* se preguntan, no se muestran; mismos diagnósticos', () => {
+    const r = INTRO_ROUTES[4];
+    assert.deepEqual(r.visibles.map((v) => v.clave), ['a', 'b', 'c', 'd', 'm', 's']);
+    assert.deepEqual(r.preguntas.slice(0, 2).map((q) => [q.id, q.esperado, q.rasgo, q.unidad]),
+      [['P0', 'P0', 'A2', 'cientos de pesos por kilo'], ['Q0', 'Q0', 'A2', 'toneladas por semana']]);
+    for (const q of r.preguntas) assert.doesNotMatch(q.texto, /\{(Pstar|Qstar|P0|Q0)\}/);
+    assert.deepEqual(r.diagnosticos, ['Coincide.', 'Error al despejar P (sumé b y d con signo equivocado).',
+      'Calculé Q con la ecuación equivocada.', 'Moví la curva equivocada.', 'Otro (explica).']);
+    assert.deepEqual(r.contraste, ['P0', 'Q0', 'P1', 'Q1']);
   });
 
   test('la Ruta 6 no muestra dP: decidir si subir o bajar es parte de la pregunta', () => {

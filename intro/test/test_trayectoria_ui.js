@@ -152,6 +152,18 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
     assert.equal(filas[0][0], 'Intercepto de la demanda (a)');
   });
 
+  test('la tabla muestra solo a, b, c, d, m y s: P* y Q* no aparecen en el paso', () => {
+    const etiquetas = [...t.document.querySelectorAll('#tablaParametros tbody th')].map((th) => th.textContent);
+    assert.deepEqual(etiquetas.map((e) => e.match(/\((\w+)\)$/)[1]), ['a', 'b', 'c', 'd', 'm', 's']);
+    // Ni en la tabla ni en el resto de la formalización está el equilibrio
+    // inicial (24 y 300) antes de responder.
+    const formalizacion = texto(t, 'cuerpo-formalizacion');
+    assert.doesNotMatch(formalizacion, /\b24\b|\b300\b/);
+    assert.match(formalizacion, /a\. Resuelve el sistema Qd = a − bP, Qo = c \+ dP\. ¿Cuál es el precio de equilibrio, P\*\?/);
+    const ids = [...t.document.querySelectorAll('#cuerpo-formalizacion .item')].map((x) => x.dataset.item);
+    assert.deepEqual(ids, ['P0', 'Q0', 'c1', 'P1', 'Q1', 'pedido0', 'pedido1']);
+  });
+
   test('predicción: incompleta avisa; sellar pide confirmación y deja una huella', () => {
     t.clic('btnSellarPrediccion');
     assert.match(texto(t, 'avisoPrediccion'), /Completa: Precio/);
@@ -184,7 +196,8 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
     t.clic('b-P1');
     assert.equal(texto(t, 'r-P1'), '✓ Correcto (intento 2)');
     assert.equal(t.$('q-P1').disabled, true);
-    for (const [id, x] of [['c1', '18'], ['Q1', '288'], ['pedido0', '12']]) { t.escribir('q-' + id, x); t.clic('b-' + id); }
+    for (const [id, x] of [['P0', '24'], ['Q0', '300'], ['c1', '18'], ['Q1', '288'], ['pedido0', '12']]) { t.escribir('q-' + id, x); t.clic('b-' + id); }
+    assert.equal(texto(t, 'r-P0'), '✓ Correcto');
     for (const x of ['1', '2', '3']) { t.escribir('q-pedido1', x); t.clic('b-pedido1'); }
     assert.equal(texto(t, 'r-pedido1'), '✗ Sin más intentos (3 de 3).');
     assert.equal(texto(t, 'estado-formalizacion'), 'Completo');
