@@ -20,6 +20,10 @@
  *     decisión y el mini caso muestra el razonamiento sin los números.
  *   - Los mini casos no traen cifras, solo años, y van con estado
  *     «por_verificar» y la lista de afirmaciones que el profesor verifica.
+ *     Cada afirmación dice qué la respalda (respaldo: confirma, parcial o
+ *     sin_fuente) y cita las fuentes del mini caso, consultadas en
+ *     FUENTES_CONSULTA. Las fuentes son datos para el profesor: la interfaz
+ *     no las muestra mientras el estado siga «por_verificar».
  *
  * UMD: window.MercaLabAndamiaje en el navegador y module.exports en Node.
  */
@@ -31,6 +35,7 @@
   'use strict';
 
   var FUENTE = 'Redactado por Claude a pedido del profesor (18-12-2026); por revisar';
+  var FUENTES_CONSULTA = '2026-12-18';
 
   var METODO = {
     titulo: 'Cómo se trabaja cada ciclo (y para qué)',
@@ -92,22 +97,29 @@
       },
       mini_caso: {
         titulo: 'Cuando California tuvo hambre: el trigo chileno y la fiebre del oro',
-        epoca: '1848 a 1855, aproximadamente',
+        epoca: '1848 a 1857, aproximadamente',
         estado: 'por_verificar',
         desplazamiento: null,
+        fuentes: {
+          mc_auge: { titulo: 'Auge cerealero', autor: 'Memoria Chilena, Biblioteca Nacional de Chile', url: 'https://www.memoriachilena.gob.cl/602/w3-article-97781.html' },
+          mc_export: { titulo: 'Exportación de trigo', autor: 'Memoria Chilena, Biblioteca Nacional de Chile', url: 'https://www.memoriachilena.gob.cl/602/w3-article-94448.html' },
+          wiki_ciclo: { titulo: 'Chilean wheat cycle', autor: 'Wikipedia (fuente secundaria)', url: 'https://en.wikipedia.org/wiki/Chilean_wheat_cycle' },
+        },
         verificar: [
-          'Se descubrió oro en California en 1848 y desde 1849 llegaron buscadores de todo el mundo.',
-          'Chile exportó trigo y harina a California en los años siguientes, con Valparaíso como puerto principal.',
-          'Los hacendados del valle central destinaron más tierra al trigo durante ese auge.',
-          'El auge se redujo en la década de 1850, cuando California y Australia aumentaron su propia producción.',
+          { afirmacion: 'El descubrimiento de oro en California, en 1848, abrió un mercado nuevo para el trigo y la harina de Chile.', respaldo: 'confirma', fuentes: ['mc_auge', 'mc_export'] },
+          { afirmacion: 'Llegaron miles de buscadores de oro a California y la comida escaseaba.', respaldo: 'sin_fuente', fuentes: [] },
+          { afirmacion: 'La apertura de ese mercado masificó la producción de trigo en Chile.', respaldo: 'confirma', fuentes: ['mc_export'] },
+          { afirmacion: 'Australia fue otro mercado breve para el trigo chileno en la década de 1850.', respaldo: 'confirma', fuentes: ['mc_auge'] },
+          { afirmacion: 'El mercado de California se cerró hacia mediados de la década de 1850, cuando California empezó a producir su propio trigo.', respaldo: 'parcial', fuentes: ['wiki_ciclo', 'mc_auge'], nota: 'Memoria Chilena fecha el ciclo de California entre 1848 y 1853; que California pasara a producir su propio trigo solo aparece en Wikipedia.' },
+          { afirmacion: 'Desde mediados de la década de 1860, las exportaciones de trigo se reorientaron hacia Inglaterra.', respaldo: 'confirma', fuentes: ['mc_export'] },
         ],
         relato: [
           'En 1848 se descubrió oro en California y, en pocos meses, llegaron miles de personas desde todo el mundo a buscar fortuna. Había un problema: casi nadie había ido a sembrar trigo. Los buscadores de oro necesitaban comer, y la comida escaseaba.',
-          'Chile estaba bien ubicado para responder: tenía trigo en el valle central, molinos y puertos como Valparaíso en plena ruta del Pacífico. Durante algunos años, el trigo y la harina chilenos se vendieron muy bien en San Francisco, y muchos hacendados destinaron más tierra al trigo.',
-          'La pregunta económica interesante no es solo «cuánto se ganó», sino «a qué se renunció». La tierra, los trabajadores y los bueyes que se usaban para el trigo dejaban de usarse en otra cosa, por ejemplo en la ganadería. Y el auge duró poco: cuando California y Australia empezaron a producir su propio trigo, el negocio se achicó.',
+          'Chile estaba bien ubicado para responder: tenía trigo en el valle central, molinos y puertos en plena ruta del Pacífico. Durante algunos años, el trigo y la harina chilenos se vendieron muy bien en California, y poco después también en Australia, donde había empezado otra fiebre del oro. La producción de trigo en Chile creció como nunca.',
+          'La pregunta económica interesante no es solo «cuánto se ganó», sino «a qué se renunció». La tierra, los trabajadores y los bueyes que se usaban para el trigo dejaban de usarse en otra cosa, por ejemplo en la ganadería. Y el auge duró poco: cuando California empezó a producir su propio trigo, ese mercado se cerró. Años después, el trigo chileno buscó otro destino: Inglaterra.',
         ],
         analisis: {
-          observa: 'Una demanda nueva y lejana por trigo; tierra agrícola limitada en el valle central; hacendados que destinan más tierra al trigo; un auge que termina cuando aparecen otros productores.',
+          observa: 'Una demanda nueva y lejana por trigo; tierra agrícola limitada en el valle central; más producción de trigo; un auge que termina cuando el comprador empieza a producir lo suyo.',
           modelo: 'La frontera de posibilidades de producción de la agricultura del valle central, con dos usos de la tierra: trigo y ganado. La elegimos porque el hecho central es que un recurso escaso se reasigna entre dos usos.',
           lectura: {
             cambio: 'Sube lo que se gana con el trigo, porque se vende mejor en California.',
@@ -116,7 +128,7 @@
             supuestos: 'La tierra total y la técnica no cambian (ceteris paribus), y la tierra sirve para los dos usos.',
           },
           efectos: 'Si se dedica más tierra al trigo, se produce más trigo y menos ganado. Conviene hacerlo mientras lo que se gana con el trigo extra supere lo que se deja de ganar con el ganado: ese «lo que se deja de ganar» es el costo de oportunidad. Cuando el precio del trigo vuelve a caer, la comparación se da vuelta y conviene devolver tierra al ganado.',
-          narracion: 'La fiebre del oro hizo que el trigo chileno valiera más en San Francisco. Como la tierra del valle central era limitada, sembrar más trigo significaba criar menos ganado: el costo de oportunidad del trigo se medía en el ganado que se dejaba de producir. Mientras el precio del trigo fue alto, ese sacrificio valió la pena. Cuando California y Australia empezaron a producir su propio trigo y el precio bajó, el mismo cálculo indicaba volver atrás. La lección no es «el trigo era buen negocio», sino que todo uso de un recurso escaso se compara con su mejor uso alternativo.',
+          narracion: 'La fiebre del oro hizo que el trigo chileno valiera más en San Francisco. Como la tierra del valle central era limitada, sembrar más trigo significaba criar menos ganado: el costo de oportunidad del trigo se medía en el ganado que se dejaba de producir. Mientras el precio del trigo fue alto, ese sacrificio valió la pena. Cuando California empezó a producir su propio trigo y ese mercado se cerró, había que hacer de nuevo el mismo cálculo, con otros precios y otros compradores. La lección no es «el trigo era buen negocio», sino que todo uso de un recurso escaso se compara con su mejor uso alternativo.',
           limites: 'La frontera recta supone que toda la tierra sirve igual para los dos usos. En la realidad, alguna tierra es mejor para trigo y otra para ganado, y por eso la frontera real es curva. El modelo tampoco considera el transporte, los riesgos del viaje ni que se podía incorporar tierra nueva al cultivo.',
         },
       },
@@ -147,28 +159,36 @@
         epoca: '1998 y 1999',
         estado: 'por_verificar',
         desplazamiento: null,
+        fuentes: {
+          dgs_2000: { titulo: 'La crisis eléctrica de 1998-1999: causas, consecuencias y lecciones', autor: 'Carlos Díaz, Alexander Galetovic y Raimundo Soto (junio de 2000)', url: 'https://fen.uahurtado.cl/wp-content/uploads/2010/07/inv126.pdf' },
+          cep_1999: { titulo: 'Anatomía de una crisis eléctrica', autor: 'Díaz, Galetovic y Soto, Centro de Estudios Públicos (1999)', url: 'https://static.cepchile.cl/uploads/cepchile/2022/09/pder_006_1999_05_n209.pdf' },
+          cepal_1999: { titulo: 'Informe sobre la crisis eléctrica en Chile (Rozas, 1999)', autor: 'CEPAL', url: 'https://repositorio.cepal.org/bitstreams/13a63415-7e62-4fe7-892f-0b0d0ad587c2/download' },
+        },
         verificar: [
-          'Una sequía severa redujo la generación hidroeléctrica de la zona central entre 1998 y 1999.',
-          'Hubo cortes de electricidad programados por sector y por horario en Santiago y otras ciudades.',
-          'Las tarifas a los hogares no subieron lo suficiente para igualar el consumo con la electricidad disponible.',
+          { afirmacion: 'La peor sequía del siglo redujo la electricidad disponible en el sistema central entre 1998 y 1999.', respaldo: 'confirma', fuentes: ['dgs_2000'] },
+          { afirmacion: 'Al mismo tiempo, la central térmica Nehuenco estuvo fuera de servicio por un período largo.', respaldo: 'confirma', fuentes: ['dgs_2000'] },
+          { afirmacion: 'Hubo racionamiento, con cortes de electricidad programados de algunas horas.', respaldo: 'confirma', fuentes: ['dgs_2000', 'cep_1999', 'cepal_1999'] },
+          { afirmacion: 'Los cortes se organizaron por sector y por horario, según un calendario.', respaldo: 'sin_fuente', fuentes: [], nota: 'Las fuentes leídas hablan de cortes y racionamiento, pero no describen cómo se asignaban por sector.' },
+          { afirmacion: 'Los precios no subieron lo suficiente: usuarios y empresas pagaban por la electricidad mucho menos que su costo de oportunidad en la escasez.', respaldo: 'confirma', fuentes: ['dgs_2000'] },
+          { afirmacion: 'Hay economistas que sostienen que los cortes se podrían haber evitado con un mejor manejo del agua embalsada y precios más flexibles.', respaldo: 'confirma', fuentes: ['dgs_2000'] },
         ],
         relato: [
-          'Entre 1998 y 1999, una sequía muy fuerte dejó con poca agua los embalses que movían las centrales hidroeléctricas de la zona central. Había menos electricidad disponible de la que hogares y empresas querían usar.',
-          'La respuesta no fue que la tarifa de la luz subiera hasta que el consumo bajara. Se programaron cortes: cada sector de Santiago y de otras ciudades quedaba sin luz algunas horas, según un calendario publicado. La electricidad se repartió por turnos.',
+          'Entre 1998 y 1999, la peor sequía del siglo dejó con poca agua los embalses que movían las centrales hidroeléctricas de la zona central. Para peor, una central térmica grande, Nehuenco, pasó meses fallando. Había menos electricidad disponible de la que hogares y empresas querían usar.',
+          'La respuesta no fue que la tarifa de la luz subiera hasta que el consumo bajara. Se decretó racionamiento y se programaron cortes: los barrios quedaban sin luz algunas horas, por turnos. La electricidad se repartió por horario, no por precio.',
           'Para mucha gente fue la primera vez que entendió, con la luz cortada, que algo escaso siempre se reparte de alguna forma. Si no lo hace el precio, lo hace otra regla.',
         ],
         analisis: {
-          observa: 'Menos electricidad disponible por la sequía; tarifas a los hogares que no se ajustaron para igualar consumo y disponibilidad; cortes programados por sector y por horario.',
+          observa: 'Menos electricidad disponible por la sequía y por la falla de una central; tarifas a los hogares que no se ajustaron para igualar consumo y disponibilidad; cortes programados por turnos.',
           modelo: 'Un mercado con oferta fija en el corto plazo (la electricidad que se puede generar con poca agua) y una demanda con pendiente negativa. Lo elegimos porque el hecho central es una escasez que no se resolvió por precio.',
           lectura: {
-            cambio: 'La sequía reduce la electricidad que se puede generar.',
+            cambio: 'La sequía, y la falla de una central, reducen la electricidad que se puede generar.',
             componente: 'La oferta disponible en el corto plazo.',
             direccion: 'Se contrae: hay menos para repartir.',
             supuestos: 'En el corto plazo no se pueden construir centrales nuevas, la tarifa no se ajusta y todo lo demás se mantiene (ceteris paribus).',
           },
-          efectos: 'Si la tarifa no sube, la cantidad que se quiere consumir supera la que hay: aparece un exceso de demanda. Algo tiene que decidir quién consume y quién no. Aquí lo decidió un calendario: cada sector recibe luz por turnos, sin importar cuánto la valore cada uno en esa hora.',
-          narracion: 'La sequía redujo la electricidad que se podía producir. Con tarifas que no subieron lo necesario, la cantidad que hogares y empresas querían usar superó la disponible. Ese exceso de demanda no desaparece: hay que repartirlo. El mecanismo fue un racionamiento por horarios, que reparte la escasez de manera pareja, pero no según quién valora más la electricidad en cada momento: a un taller en plena jornada puede costarle mucho más una hora sin luz que a una casa vacía. El cálculo muestra quién gana y quién pierde con cada regla; decidir cuál es más justa es otra discusión, y conviene no mezclarlas.',
-          limites: 'El modelo trata la electricidad como un solo bien, cuando su valor cambia con la hora del día y con quién la usa. Tampoco incluye los contratos entre generadoras y distribuidoras ni la discusión sobre quién debía responder por la falta de energía.',
+          efectos: 'Si la tarifa no sube, la cantidad que se quiere consumir supera la que hay: aparece un exceso de demanda. Algo tiene que decidir quién consume y quién no. Aquí lo decidieron los turnos de corte: cada barrio recibe luz por turnos, sin importar cuánto la valore cada uno en esa hora.',
+          narracion: 'La sequía, sumada a la falla de una central, redujo la electricidad que se podía producir. Con tarifas que no subieron lo necesario, la cantidad que hogares y empresas querían usar superó la disponible. Ese exceso de demanda no desaparece: hay que repartirlo. El mecanismo fue un racionamiento por horarios, que reparte la escasez de manera pareja, pero no según quién valora más la electricidad en cada momento: a un taller en plena jornada puede costarle mucho más una hora sin luz que a una casa vacía. El cálculo muestra quién gana y quién pierde con cada regla; decidir cuál es más justa es otra discusión, y conviene no mezclarlas.',
+          limites: 'El modelo trata la electricidad como un solo bien, cuando su valor cambia con la hora del día y con quién la usa. Tampoco incluye los contratos entre generadoras y distribuidoras ni el agua guardada en los embalses, que se puede usar hoy o dejar para mañana. Algunos economistas que estudiaron la crisis sostienen que los cortes se podrían haber evitado: con precios que subieran en la escasez, el consumo habría bajado antes y el agua habría alcanzado para más tiempo. Es una conclusión discutible y vale la pena discutirla.',
         },
       },
     },
@@ -198,19 +218,26 @@
         epoca: 'desde la década de 1980',
         estado: 'por_verificar',
         desplazamiento: 'la oferta, a la derecha',
+        fuentes: {
+          fch: { titulo: 'Salmon farming', autor: 'Fundación Chile', url: 'https://fch.cl/noticia/salmon-farming' },
+          salmonbiz: { titulo: 'A murky past', autor: 'Salmon Business', url: 'https://www.salmonbusiness.com/a-murky-past/' },
+          desconcierto_2019: { titulo: 'Salmones en Chile: historias de una industria polémica y millonaria', autor: 'El Desconcierto (5-4-2019)', url: 'https://eldesconcierto.cl/2019/04/05/salmones-en-chile-historias-de-una-industria-polemica-y-millonaria' },
+          mongabay_2025: { titulo: 'El salmón chinook, una especie invasora en Chile', autor: 'Mongabay Latam (julio de 2025)', url: 'https://es.mongabay.com/2025/07/salmon-chinook-chile-especie-invasora/' },
+        },
         verificar: [
-          'El salmón no es una especie nativa de Chile.',
-          'La salmonicultura en jaulas se desarrolló en el sur de Chile desde la década de 1980, con participación de Fundación Chile.',
-          'Chile llegó a ser uno de los mayores productores de salmón del mundo.',
-          'El salmón se volvió más accesible para los consumidores chilenos.',
+          { afirmacion: 'El salmón no es una especie nativa de Chile.', respaldo: 'parcial', fuentes: ['mongabay_2025'], nota: 'La fuente trata el salmón chinook como especie invasora; falta una fuente general sobre los salmónidos del hemisferio sur.' },
+          { afirmacion: 'Durante el siglo XX hubo intentos de introducir salmón en ríos del sur, en su mayoría sin éxito.', respaldo: 'sin_fuente', fuentes: [] },
+          { afirmacion: 'La salmonicultura en jaulas se desarrolló en el sur de Chile desde la década de 1980, con participación de Fundación Chile.', respaldo: 'confirma', fuentes: ['fch', 'salmonbiz'] },
+          { afirmacion: 'Chile llegó a ser el segundo productor de salmón del mundo, después de Noruega.', respaldo: 'confirma', fuentes: ['desconcierto_2019'] },
+          { afirmacion: 'El precio del salmón bajó y el salmón se volvió más accesible para los consumidores chilenos.', respaldo: 'sin_fuente', fuentes: [], nota: 'No se encontró una serie de precios reales del salmón para esos años. El relato ya no lo afirma: es lo que el modelo predice.' },
         ],
         relato: [
-          'El salmón no es nativo de Chile. Durante buena parte del siglo XX hubo intentos de introducirlo en ríos del sur, con resultados modestos.',
+          'El salmón no es nativo de Chile. Durante buena parte del siglo XX hubo intentos de introducirlo en ríos del sur, casi todos sin éxito.',
           'En la década de 1980, con apoyo de instituciones como Fundación Chile, empresas del sur aprendieron a criar salmón en jaulas en el mar, aprovechando las aguas frías y protegidas de los fiordos y canales. La técnica se difundió, se instalaron más centros de cultivo y la producción creció año tras año.',
-          'En pocas décadas, Chile pasó a ser uno de los mayores productores de salmón del mundo, y el salmón dejó de ser un pescado raro para aparecer en las góndolas y en los rolls de sushi de todo el país.',
+          'En pocas décadas, Chile pasó a ser el segundo productor de salmón del mundo, después de Noruega. ¿Qué tendría que haber pasado con el precio del salmón? Eso es lo que vamos a deducir con el modelo.',
         ],
         analisis: {
-          observa: 'Una técnica nueva para criar salmón; más centros de cultivo; mucha más producción; salmón más común y más accesible en el mercado.',
+          observa: 'Una técnica nueva para criar salmón; más centros de cultivo; mucha más producción.',
           modelo: 'Demanda y oferta de salmón. Lo elegimos porque hay que decidir qué cambió: ¿las ganas de comer salmón o la capacidad de producirlo?',
           lectura: {
             cambio: 'Una técnica que permite producir salmón a menor costo.',
@@ -218,9 +245,9 @@
             direccion: 'Se expande, a la derecha: a cada precio se ofrece más salmón.',
             supuestos: 'La demanda no cambia por esta razón (ceteris paribus).',
           },
-          efectos: 'Con más oferta y la misma demanda, al precio antiguo sobra salmón. Los vendedores compiten por los compradores y el precio baja. Con el precio más bajo, la gente compra más: se mueve a lo largo de la demanda. Nuevo equilibrio: precio más bajo y cantidad más alta.',
-          narracion: 'Aprender a criar salmón en jaulas no cambió las ganas de comer salmón: cambió cuánto costaba producirlo. Por eso se movió la oferta, hacia la derecha. Al precio de antes sobraba salmón, así que el precio bajó, y con el precio más bajo más personas lo compraron. Ojo con el error típico: decir «la demanda subió porque ahora se come más salmón». Se come más porque está más barato, y eso es un movimiento a lo largo de la demanda, no un desplazamiento de la curva.',
-          limites: 'En la realidad, la demanda también cambió en esos años (por ejemplo, con la moda del sushi), así que los datos mezclan los dos movimientos. Para separar cuánto se debe a la oferta y cuánto a la demanda no basta con mirar el precio y la cantidad: hacen falta más datos.',
+          efectos: 'Con más oferta y la misma demanda, al precio antiguo sobraría salmón. Los vendedores compiten por los compradores y el precio baja. Con el precio más bajo, la gente compra más: se mueve a lo largo de la demanda. Nuevo equilibrio según el modelo: precio más bajo y cantidad más alta.',
+          narracion: 'Aprender a criar salmón en jaulas no cambió las ganas de comer salmón: cambió cuánto costaba producirlo. Por eso se movió la oferta, hacia la derecha. Al precio de antes sobraría salmón, así que el modelo predice que el precio baja y que, con el precio más bajo, más personas lo compran. Ojo con el error típico: decir «la demanda subió porque ahora se come más salmón». Se come más porque está más barato, y eso es un movimiento a lo largo de la demanda, no un desplazamiento de la curva.',
+          limites: 'El modelo predice que el precio baja, pero eso hay que comprobarlo con datos: una serie del precio del salmón descontada la inflación. Además, la demanda también pudo cambiar en esos años (por ejemplo, si se puso de moda el sushi), y entonces los datos mezclan los dos movimientos. Para separar cuánto se debe a la oferta y cuánto a la demanda no basta con mirar el precio y la cantidad: hacen falta más datos.',
         },
       },
     },
@@ -250,17 +277,27 @@
         epoca: 'década de 2000',
         estado: 'por_verificar',
         desplazamiento: 'la demanda, a la derecha',
+        fuentes: {
+          cochilco_2008: { titulo: 'Informe mercado del cobre, primer trimestre 2008', autor: 'Cochilco', url: 'https://cochilco.cl/web/download/571/2008/8132/informe-mercado-del-cobre-primer-trimestre-2008.pdf' },
+          cochilco_2011: { titulo: 'Informe tendencias del mercado del cobre, balance 2011 y perspectivas 2012 y 2013', autor: 'Cochilco', url: 'https://cochilco.cl/web/download/572/2012/8148/informe-tendencias-del-mercado-del-cobre-balance-2011-y-perspectivas-2012-y-2013.pdf' },
+          mch_superciclo: { titulo: 'Expertos analizan el auge, caída y las lecciones que dejó el superciclo del cobre', autor: 'Minería Chilena', url: 'https://www.mch.cl/expertos-analizan-el-auge-caida-y-las-lecciones-que-dejo-el-superciclo-del-cobre-en-la-industria/' },
+          df_haindl: { titulo: 'Hacia adónde va el precio del cobre', autor: 'Erik Haindl, Diario Financiero (columna)', url: 'https://www.df.cl/opinion/columnistas/erik-haindl/hacia-adonde-va-el-precio-del-cobre' },
+          lt_usgs_2026: { titulo: 'Servicio Geológico de EE.UU.: Chile mantiene el liderazgo mundial como productor de cobre pese a baja en 2025', autor: 'La Tercera, Pulso (2026)', url: 'https://www.latercera.com/pulso/noticia/servicio-geologico-de-eeuu-chile-mantiene-el-liderazgo-mundial-como-productor-de-cobre-pese-a-baja-en-2025/' },
+          hacienda_fees: { titulo: 'Fondos soberanos: preguntas frecuentes', autor: 'Ministerio de Hacienda', url: 'https://www.hacienda.cl/areas-de-trabajo/finanzas-internacionales/fondos-soberanos/preguntas-frecuentes' },
+          ley_20128: { titulo: 'Ley 20.128, sobre responsabilidad fiscal (2006)', autor: 'Biblioteca del Congreso Nacional', url: 'https://www.bcn.cl/leychile/navegar?idNorma=253645' },
+        },
         verificar: [
-          'China fue el principal motor del aumento del consumo mundial de cobre en la década de 2000.',
-          'Chile es el mayor productor de cobre del mundo.',
-          'El precio del cobre subió con fuerza durante buena parte de esa década, cayó en la crisis de 2008 y se recuperó después.',
-          'Las mineras invirtieron en ampliar y abrir yacimientos durante ese período.',
-          'Parte de los ingresos fiscales del cobre se ahorró en fondos del Estado.',
+          { afirmacion: 'La demanda de China fue el principal motor del alza del cobre desde 2003, y la oferta de las minas no creció con la misma rapidez.', respaldo: 'confirma', fuentes: ['cochilco_2008', 'mch_superciclo'] },
+          { afirmacion: 'Chile es el mayor productor de cobre del mundo.', respaldo: 'confirma', fuentes: ['lt_usgs_2026'] },
+          { afirmacion: 'El precio del cobre subió con fuerza desde 2003 y en 2011 alcanzó el promedio anual más alto registrado hasta entonces.', respaldo: 'confirma', fuentes: ['df_haindl', 'cochilco_2011'] },
+          { afirmacion: 'El precio cayó en la crisis financiera de 2008 y se recuperó después.', respaldo: 'sin_fuente', fuentes: [], nota: 'Hay informes de Cochilco de 2008 y 2009 que lo deberían mostrar; no se leyeron.' },
+          { afirmacion: 'Las mineras invirtieron en ampliar y abrir yacimientos durante ese período.', respaldo: 'sin_fuente', fuentes: [] },
+          { afirmacion: 'En 2006 se creó el Fondo de Estabilización Económica y Social, que reunió el antiguo fondo de compensación de los ingresos del cobre; en él se ahorran ingresos fiscales.', respaldo: 'confirma', fuentes: ['ley_20128', 'hacienda_fees'] },
         ],
         relato: [
           'A comienzos de los años 2000, China crecía a una velocidad impresionante: construía ciudades enteras, redes eléctricas, fábricas y millones de departamentos. Todo eso necesita cobre: en cables, cañerías, motores y electrodomésticos.',
           'Chile es el mayor productor de cobre del mundo, y el norte vivió años de bonanza. El precio del cobre subió con fuerza durante buena parte de esa década, con una caída brusca en la crisis financiera de 2008 y una recuperación rápida después.',
-          'Se habló de un «superciclo». Las mineras invirtieron en ampliar y abrir yacimientos, y el Estado recibió más ingresos por el cobre; parte de ellos se ahorró en fondos del Estado.',
+          'Se habló de un «superciclo». Las mineras invirtieron en ampliar y abrir yacimientos, y el Estado recibió más ingresos por el cobre. Parte de ellos se ahorró en el Fondo de Estabilización Económica y Social, creado en 2006 para guardar en los años buenos y gastar en los malos.',
         ],
         analisis: {
           observa: 'Un país que crece muy rápido y usa cada vez más cobre; un precio del cobre al alza durante varios años; inversión minera en Chile.',
@@ -302,17 +339,27 @@
         epoca: '1962',
         estado: 'por_verificar',
         desplazamiento: 'la demanda, a la derecha',
+        fuentes: {
+          mc_mundial: { titulo: 'El Mundial de Fútbol de 1962', autor: 'Memoria Chilena, Biblioteca Nacional de Chile', url: 'https://www.memoriachilena.gob.cl/602/w3-article-3618.html' },
+          mc_seleccion: { titulo: 'Actuación de la selección chilena', autor: 'Memoria Chilena, Biblioteca Nacional de Chile', url: 'https://www.memoriachilena.gob.cl/602/w3-article-96268.html' },
+          mc_origenes_tv: { titulo: 'Los orígenes de la televisión chilena', autor: 'Memoria Chilena, Biblioteca Nacional de Chile', url: 'https://www.memoriachilena.gob.cl/602/w3-article-761.html' },
+          mc_tv: { titulo: 'Televisión', autor: 'Memoria Chilena, Biblioteca Nacional de Chile', url: 'https://www.memoriachilena.gob.cl/602/w3-article-96439.html' },
+          lt_2022: { titulo: 'Un quiebre social: a 60 años, el impacto del Mundial de fútbol en Chile', autor: 'La Tercera, Qué Pasa (2022)', url: 'https://www.latercera.com/que-pasa/noticia/un-quiebre-social-a-60-anos-el-impacto-del-mundial-de-futbol-en-chile/SODUZKUSXBBEVMACAWEFDIMUDM/' },
+          wiki_valdivia: { titulo: '1960 Valdivia earthquake', autor: 'Wikipedia (fuente secundaria)', url: 'https://en.wikipedia.org/wiki/1960_Valdivia_earthquake' },
+        },
         verificar: [
-          'Chile organizó la Copa Mundial de Fútbol de 1962.',
-          'El terremoto de Valdivia de 1960 es el de mayor magnitud registrado.',
-          'La televisión en Chile comenzó con canales universitarios a fines de la década de 1950.',
-          'El Mundial de 1962 aumentó el interés por comprar televisores en Chile.',
-          'Chile obtuvo el tercer lugar en ese Mundial.',
+          { afirmacion: 'Chile organizó la Copa Mundial de Fútbol de 1962.', respaldo: 'confirma', fuentes: ['mc_mundial'] },
+          { afirmacion: 'El terremoto de Valdivia de 1960 afectó seriamente los planes para el torneo.', respaldo: 'confirma', fuentes: ['mc_mundial'] },
+          { afirmacion: 'El terremoto de Valdivia de 1960 es el de mayor magnitud registrado.', respaldo: 'parcial', fuentes: ['wiki_valdivia'], nota: 'Solo fuente secundaria; conviene una del Servicio Sismológico o del USGS.' },
+          { afirmacion: 'La televisión en Chile comenzó con canales universitarios en 1959 y 1960.', respaldo: 'confirma', fuentes: ['mc_origenes_tv', 'mc_tv'] },
+          { afirmacion: 'El Mundial de 1962 generó una notable demanda de televisores por parte del público.', respaldo: 'confirma', fuentes: ['mc_tv', 'lt_2022'] },
+          { afirmacion: 'En esos meses también llegaron televisores importados y otros armados en Chile.', respaldo: 'parcial', fuentes: ['lt_2022'], nota: 'Lo dice un historiador citado en prensa.' },
+          { afirmacion: 'Chile obtuvo el tercer lugar en ese Mundial.', respaldo: 'confirma', fuentes: ['mc_seleccion'] },
         ],
         relato: [
-          'En 1962 Chile organizó la Copa Mundial de Fútbol, apenas dos años después del terremoto de Valdivia de 1960, el más fuerte registrado en la historia. Sacar adelante el torneo igual fue una cuestión de orgullo nacional.',
+          'En 1962 Chile organizó la Copa Mundial de Fútbol, apenas dos años después del terremoto de Valdivia de 1960, el más fuerte registrado en la historia. El terremoto afectó seriamente los planes del torneo, pero sacarlo adelante igual fue una cuestión de orgullo nacional.',
           'La televisión chilena estaba recién empezando: unos pocos canales universitarios transmitían algunas horas al día y muy pocos hogares tenían televisor. El Mundial cambió eso: mucha gente quiso ver los partidos y creció el interés por comprar un televisor.',
-          'Chile llegó al tercer lugar del torneo, su mejor resultado en un Mundial. Muchas familias vieron esos partidos en un televisor nuevo, o en el de algún vecino.',
+          'Chile llegó al tercer lugar del torneo. Muchas familias vieron esos partidos en un televisor nuevo, o en el de algún vecino.',
         ],
         analisis: {
           observa: 'Un evento que muchos quieren ver; una tecnología nueva y escasa en los hogares; más interés por comprar televisores en esos meses.',
@@ -325,7 +372,7 @@
           },
           efectos: 'Con más demanda y la misma oferta, suben el precio y la cantidad vendida. El excedente del productor crece por dos razones: se vende más y a mejor precio. En el modelo con rectas, si la demanda se corre en paralelo, el excedente del consumidor también crece, porque hay más compradores que valoran el televisor por sobre su precio. Pero ojo: quienes igual habrían comprado ahora pagan más.',
           narracion: 'El Mundial de 1962 hizo que más personas quisieran un televisor. Eso no cambió cuánto costaba fabricarlos o traerlos: cambió las ganas de comprar. Por eso se movió la demanda, hacia la derecha. Con la oferta en su lugar, el precio y la cantidad suben. Los vendedores ganan claramente: venden más y más caro, y su excedente crece. Los compradores en conjunto también ganan, porque muchos pudieron ver el Mundial en su casa, aunque los que igual habrían comprado pagaron más. Medir los excedentes permite decir cuánto gana cada grupo, en vez de quedarse en «a todos les fue bien».',
-          limites: 'El modelo trata el Mundial como un cambio permanente de la demanda, pero fue un evento de pocas semanas: después, el interés pudo bajar. Además, el excedente mide la disposición a pagar en pesos y no recoge cosas como ver el partido en la casa del vecino, que no pasa por el mercado.',
+          limites: 'El modelo trata el Mundial como un cambio permanente de la demanda, pero fue un evento de pocas semanas: después, el interés pudo bajar. Además supone que la oferta se quedó quieta, y en esos meses también llegaron televisores importados y otros armados en Chile: si la oferta también se movió, el efecto sobre el precio es menos claro. Además, el excedente mide la disposición a pagar en pesos y no recoge cosas como ver el partido en la casa del vecino, que no pasa por el mercado.',
         },
       },
     },
@@ -355,12 +402,18 @@
         epoca: 'década de 2010',
         estado: 'por_verificar',
         desplazamiento: null,
+        fuentes: {
+          lt_lowcost: { titulo: 'Latam pierde siete puntos de participación en dos años por arremetida low cost', autor: 'La Tercera, Pulso', url: 'https://www.latercera.com/pulso/latam-pierde-siete-puntos-participacion-dos-anos-arremetida-low-cost/' },
+          capa: { titulo: "Chile's LCCs JetSMART and Sky spread across Latin America", autor: 'CAPA, Centre for Aviation', url: 'https://centreforaviation.com/analysis/reports/chiles-lccs-jetsmart-sky-spread-across-latin-america-470441' },
+          df_guerra: { titulo: 'JAC: flujo de pasajeros aumentará por guerra de precios de aerolíneas', autor: 'Diario Financiero', url: 'https://www.df.cl/empresas/actualidad/jac-flujo-de-pasajeros-aumentara-por-guerra-de-precios-de-aerolineas' },
+          vlex_16: { titulo: 'Crecimiento del mercado aéreo local pasó de 0,9% al 16% por irrupción de las low cost', autor: 'vLex Chile (nota de prensa)', url: 'https://vlex.cl/vid/crecimiento-mercado-aereo-local-830580453' },
+        },
         verificar: [
-          'Aerolíneas de bajo costo comenzaron a operar vuelos nacionales en Chile a mediados de la década de 2010.',
-          'Las aerolíneas que ya operaban también ajustaron sus tarifas.',
-          'El número de pasajeros en vuelos nacionales creció con fuerza en esos años.',
-          'Muchas personas viajaron en avión por primera vez en ese período.',
-          'Las aerolíneas cobran tarifas distintas según la anticipación de la compra.',
+          { afirmacion: 'Aerolíneas de bajo costo comenzaron a operar vuelos nacionales en Chile a mediados de la década de 2010.', respaldo: 'confirma', fuentes: ['lt_lowcost', 'capa'] },
+          { afirmacion: 'Hubo una guerra de precios: las aerolíneas que ya operaban también ajustaron sus tarifas.', respaldo: 'confirma', fuentes: ['df_guerra', 'lt_lowcost'] },
+          { afirmacion: 'El número de pasajeros en vuelos nacionales creció con fuerza en esos años.', respaldo: 'confirma', fuentes: ['vlex_16', 'df_guerra'] },
+          { afirmacion: 'Muchas personas viajaron en avión por primera vez en ese período.', respaldo: 'sin_fuente', fuentes: [], nota: 'Se encontró solo una mención sin cifras; las estadísticas de la Junta de Aeronáutica Civil son la fuente a revisar.' },
+          { afirmacion: 'Las aerolíneas cobran tarifas distintas según la anticipación de la compra.', respaldo: 'sin_fuente', fuentes: [] },
         ],
         relato: [
           'Durante mucho tiempo, viajar en avión dentro de Chile fue algo que muchas familias hacían muy poco. Para ir al norte o al sur, lo habitual era el bus, aunque tomara muchas horas.',
@@ -384,6 +437,6 @@
     },
   };
 
-  return { FUENTE: FUENTE, METODO: METODO, PAUTA_NARRACION: PAUTA_NARRACION, AHORA_TU: AHORA_TU,
+  return { FUENTE: FUENTE, FUENTES_CONSULTA: FUENTES_CONSULTA, METODO: METODO, PAUTA_NARRACION: PAUTA_NARRACION, AHORA_TU: AHORA_TU,
     PARTES: PARTES, LECTURA: LECTURA, CICLOS: CICLOS };
 });

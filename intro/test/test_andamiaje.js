@@ -76,9 +76,10 @@ describe('andamiaje · reglas', () => {
     }
   });
 
-  test('los mini casos no traen cifras: solo años', () => {
+  test('los mini casos no traen cifras: solo años (en lo que ve el estudiante)', () => {
     for (const k of PUBLICADAS) {
-      for (const t of textos(A.CICLOS[k].mini_caso)) {
+      const mc = A.CICLOS[k].mini_caso;
+      for (const t of textos([mc.titulo, mc.epoca, mc.relato, mc.analisis])) {
         for (const x of t.match(/\d+/g) || []) assert.match(x, /^(18|19|20)\d\d$/, `${k}: «${x}» en ${t}`);
       }
     }
@@ -104,6 +105,32 @@ describe('andamiaje · reglas', () => {
     // Ruta 3: las opciones de la predicción usan las mismas palabras.
     for (const v of INTRO_ROUTES[3].prediccion.variables.filter((x) => x.id.startsWith('noticia'))) {
       assert.ok(v.opciones.includes(A.CICLOS[3].mini_caso.desplazamiento));
+    }
+  });
+
+  test('cada afirmación por verificar dice qué la respalda y cita fuentes del mini caso', () => {
+    assert.equal(A.FUENTES_CONSULTA, '2026-12-18');
+    for (const k of PUBLICADAS) {
+      const mc = A.CICLOS[k].mini_caso;
+      const claves = Object.keys(mc.fuentes);
+      assert.ok(claves.length >= 1, k);
+      for (const c of claves) {
+        const f = mc.fuentes[c];
+        assert.ok(f.titulo && f.autor, `${k}.${c}`);
+        assert.match(f.url, /^https:\/\//, `${k}.${c}`);
+      }
+      const usadas = new Set();
+      for (const v of mc.verificar) {
+        assert.ok(v.afirmacion, k);
+        assert.ok(['confirma', 'parcial', 'sin_fuente'].includes(v.respaldo), `${k}: ${v.afirmacion}`);
+        if (v.respaldo === 'sin_fuente') assert.equal(v.fuentes.length, 0, `${k}: ${v.afirmacion}`);
+        else assert.ok(v.fuentes.length >= 1, `${k}: ${v.afirmacion}`);
+        if (v.respaldo === 'parcial') assert.ok(v.nota, `${k}: un respaldo parcial explica qué falta`);
+        for (const c of v.fuentes) { assert.ok(claves.includes(c), `${k}: ${c} no está en las fuentes`); usadas.add(c); }
+      }
+      for (const c of claves) assert.ok(usadas.has(c), `${k}: la fuente ${c} no respalda ninguna afirmación`);
+      // Mientras haya algo sin fuente o parcial, el mini caso sigue por verificar.
+      if (mc.verificar.some((v) => v.respaldo !== 'confirma')) assert.equal(mc.estado, 'por_verificar');
     }
   });
 
