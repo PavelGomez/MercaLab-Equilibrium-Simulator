@@ -342,6 +342,262 @@
     return { ok: true, IT: P * Math.max(0, Q), Q: Q, P: P };
   }
 
+  // ── L1 · Elección: frontera de posibilidades de producción (§6.1) ──
+  function cerca(x, y) { return Math.abs(x - y) <= EPS * Math.max(1, Math.abs(x), Math.abs(y)); }
+
+  /**
+   * Frontera de posibilidades de producción de dos bienes, X e Y, con 1 a 3
+   * recursos. El recurso j tiene H horas y produce e unidades de X o p de Y
+   * por hora; su costo de oportunidad de una unidad de X es r = p/e unidades
+   * de Y. La frontera conjunta asigna X primero al recurso con menor r, así que
+   * es cóncava y el costo de oportunidad crece a lo largo de ella.
+   *
+   * Opcionales:
+   *   punto    {X, Y}       → clasificación: eficiente, ineficiente o inalcanzable.
+   *   pedido   {dY, desdeX} → producir dY unidades más de Y desde el punto de la
+   *                           frontera con X = desdeX (por omisión, solo X).
+   *   margenes {mX, mY}     → con pedido: conviene aceptar si dY·mY > |dX|·mX;
+   *                           umbral mY = mX·|dX|/dY (con un recurso, mX/r).
+   *
+   * @returns {{ok, recursos, tramos, vertices, Xmax, Ymax, punto?, pedido?}}
+   */
+  function fpp(entrada) {
+    if (!entrada || !Array.isArray(entrada.recursos)) return mal('Faltan los recursos.');
+    var rs = entrada.recursos;
+    if (rs.length < 1 || rs.length > 3) return mal('La frontera admite entre 1 y 3 recursos.');
+    var recursos = [];
+    for (var i = 0; i < rs.length; i++) {
+      var q = rs[i] || {}, n = rs.length > 1 ? ' del recurso ' + (i + 1) : '';
+      if (!esFinito(q.H) || q.H <= 0) return mal('Las horas' + n + ' deben ser un número mayor que cero.');
+      if (!esFinito(q.e) || q.e <= 0) return mal('Las unidades de X por hora' + n + ' deben ser un número mayor que cero.');
+      if (!esFinito(q.p) || q.p <= 0) return mal('Las unidades de Y por hora' + n + ' deben ser un número mayor que cero.');
+      recursos.push({ indice: i, nombre: q.nombre, H: q.H, e: q.e, p: q.p,
+        Xmax: q.e * q.H, Ymax: q.p * q.H, r: q.p / q.e, rY: q.e / q.p });
+    }
+    // X se produce primero donde cuesta menos Y (menor r). Empate: el orden dado.
+    var orden = recursos.slice().sort(function (u, v) { return u.r - v.r || u.indice - v.indice; });
+    var Xmax = 0, Ymax = 0;
+    recursos.forEach(function (q) { Xmax += q.Xmax; Ymax += q.Ymax; });
+    var vertices = [[0, Ymax]], tramos = [], x = 0, y = Ymax;
+    orden.forEach(function (q) {
+      tramos.push({ recurso: q.indice, desdeX: x, hastaX: x + q.Xmax, desdeY: y, hastaY: y - q.Ymax,
+        r: q.r, rY: q.rY });
+      x += q.Xmax; y -= q.Ymax;
+      vertices.push([x, Math.max(0, y)]);
+    });
+    vertices[vertices.length - 1][1] = 0;
+
+    // Y máxima alcanzable si se producen X unidades de X (null si X > Xmax).
+    function yFrontera(X) {
+      if (X < 0 || X > Xmax * (1 + EPS)) return null;
+      for (var k = 0; k < tramos.length; k++) {
+        var t = tramos[k];
+        if (X <= t.hastaX || k === tramos.length - 1) return Math.max(0, t.desdeY - t.r * (X - t.desdeX));
+      }
+      return 0;
+    }
+    // X máxima alcanzable si se producen Y unidades de Y.
+    function xFrontera(Y) {
+      if (Y < 0 || Y > Ymax * (1 + EPS)) return null;
+      for (var k = tramos.length - 1; k >= 0; k--) {
+        var t = tramos[k];
+        if (Y <= t.desdeY || k === 0) return Math.max(0, Math.min(t.hastaX, t.desdeX + (t.desdeY - Y) / t.r));
+      }
+      return 0;
+    }
+
+    var out = { ok: true, recursos: recursos, tramos: tramos, vertices: vertices, Xmax: Xmax, Ymax: Ymax,
+      yFrontera: yFrontera, xFrontera: xFrontera };
+
+    if (entrada.punto) {
+      var P = entrada.punto;
+      if (!esFinito(P.X) || !esFinito(P.Y) || P.X < 0 || P.Y < 0) {
+        return mal('El punto debe tener X e Y mayores o iguales que cero.');
+      }
+      var yf = yFrontera(P.X);
+      var clase = yf === null || (P.Y > yf && !cerca(P.Y, yf)) ? 'inalcanzable'
+        : cerca(P.Y, yf) ? 'eficiente' : 'ineficiente';
+      out.punto = { X: P.X, Y: P.Y, YenFrontera: yf, clase: clase };
+    }
+
+    if (entrada.pedido) {
+      var dY = entrada.pedido.dY;
+      var X0 = entrada.pedido.desdeX === undefined ? Xmax : entrada.pedido.desdeX;
+      if (!esFinito(dY) || dY <= 0) return mal('El pedido debe ser un número de unidades de Y mayor que cero.');
+      if (!esFinito(X0) || X0 < 0 || X0 > Xmax * (1 + EPS)) {
+        return mal('El punto de partida debe estar entre 0 y ' + Xmax + ' unidades de X.');
+      }
+      var Y0 = yFrontera(X0), Y1 = Y0 + dY;
+      var ped = { dY: dY, X0: X0, Y0: Y0, factible: Y1 <= Ymax * (1 + EPS) };
+      if (ped.factible) {
+        ped.X1 = xFrontera(Math.min(Y1, Ymax));
+        ped.Y1 = Y1;
+        ped.dX = ped.X1 - X0;
+        // Tramos que recorre el pedido, con su costo de oportunidad.
+        ped.tramos = tramos.filter(function (t) {
+          return t.hastaX > ped.X1 + EPS * Math.max(1, Xmax) && t.desdeX < X0 - EPS * Math.max(1, Xmax);
+        }).map(function (t) { return t.r; });
+        if (entrada.margenes) {
+          var mX = entrada.margenes.mX, mY = entrada.margenes.mY;
+          if (!esFinito(mX) || !esFinito(mY)) return mal('Los márgenes deben ser números válidos.');
+          ped.ganancia = dY * mY;
+          ped.sacrificio = Math.abs(ped.dX) * mX;
+          ped.umbralMY = mX * Math.abs(ped.dX) / dY;
+          ped.decision = cerca(ped.ganancia, ped.sacrificio) ? 'indiferente'
+            : ped.ganancia > ped.sacrificio ? 'aceptar' : 'rechazar';
+        }
+      } else {
+        ped.falta = Y1 - Ymax;
+      }
+      out.pedido = ped;
+    }
+    return out;
+  }
+
+  // ── L2 · Asignación: precio, fila, sorteo y autoridad (§6.2) ───────
+  /**
+   * K unidades; demanda Qd = a − b·P (disposición a pagar ordenada); precio
+   * fijo p0 por debajo del que vacía el mercado; costo del tiempo w por hora.
+   * theta ∈ [0, 1] (opcional): qué tan alineado está el criterio de la
+   * autoridad con la valoración. Es un supuesto explícito, no un dato: sin
+   * theta, el mecanismo de autoridad queda en null.
+   *
+   * Valores en las unidades de P por unidad (en la Ruta 2, miles de pesos).
+   */
+  function asignacion(e) {
+    if (!e || typeof e !== 'object' || Array.isArray(e)) return mal('Faltan los parámetros.');
+    var nombres = ['K', 'a', 'b', 'p0', 'w'];
+    for (var i = 0; i < nombres.length; i++) {
+      if (!esFinito(e[nombres[i]])) return mal('El parámetro ' + nombres[i] + ' no es un número válido.');
+    }
+    var K = e.K, a = e.a, b = e.b, p0 = e.p0, w = e.w;
+    if (K <= 0) return mal('El número de unidades K debe ser mayor que cero.');
+    if (b <= 0) return mal('La pendiente b de la demanda debe ser mayor que cero.');
+    if (w <= 0) return mal('El costo del tiempo w debe ser mayor que cero.');
+    if (a <= K) return mal('Con a ≤ K alcanza para todos los interesados aun a precio cero: no hay escasez que asignar.');
+    var Pstar = (a - K) / b, Pmax = a / b;
+    if (p0 < 0) return mal('El precio fijo p0 no puede ser negativo.');
+    if (p0 >= Pstar) {
+      return mal('El precio fijo p0 debe ser menor que el que vacía el mercado (' + Pstar + '): si no, no hay exceso de demanda.');
+    }
+    var theta = e.theta;
+    if (theta !== undefined && (!esFinito(theta) || theta < 0 || theta > 1)) {
+      return mal('θ debe estar entre 0 y 1.');
+    }
+    var brecha = Pstar - p0;
+    var Vprecio = K * (Pmax + Pstar) / 2;
+    var Vsorteo = K * (Pmax + p0) / 2;
+    return {
+      ok: true,
+      K: K, a: a, b: b, p0: p0, w: w,
+      Pstar: Pstar, Pmax: Pmax,
+      interesados: a - b * p0,
+      exceso: b * brecha,
+      horasFila: brecha / w,
+      primaReventa: brecha,
+      mecanismos: {
+        precio: { quien: 'mayor disposición a pagar', valor: Vprecio, ingresoVendedor: K * Pstar },
+        fila: { quien: 'mayor disposición a pagar, si el costo del tiempo es igual para todos',
+          valor: Vprecio, tiempoPerdido: K * brecha, ingresoVendedor: K * p0, horasPorPersona: brecha / w },
+        sorteo: { quien: 'al azar entre los interesados', valor: Vsorteo, perdida: Vprecio - Vsorteo,
+          ingresoVendedor: K * p0, primaReventa: brecha },
+        autoridad: theta === undefined ? null : { quien: 'según el criterio', theta: theta,
+          valor: theta * Vprecio + (1 - theta) * Vsorteo, ingresoVendedor: K * p0 }
+      }
+    };
+  }
+
+  // ── L3 · Flujo circular (§6.3) ─────────────────────────────────────
+  var CUENTAS_FLUJO = ['Y', 'C', 'I', 'G', 'X', 'M', 'T', 'S'];
+
+  function identidad(nombre, texto, izquierda, derecha) {
+    var dif = izquierda - derecha;
+    return { nombre: nombre, texto: texto, izquierda: izquierda, derecha: derecha,
+      diferencia: dif, cuadra: cerca(izquierda, derecha) };
+  }
+
+  /**
+   * Cuentas del flujo circular: ingreso Y, consumo C, inversión I, gasto de
+   * gobierno G, exportaciones X, importaciones M, impuestos netos T, ahorro S.
+   * Comprueba Y = C + I + G + X − M y S + T + M = I + G + X (juntas implican
+   * Y = C + S + T) y dice cuánto falta cuando no cuadran.
+   * S, T e I pueden ser negativos (desahorro, transferencias netas, desacumulación).
+   * Y es obligatorio; las demás cuentas que falten valen cero (por ejemplo, G y
+   * T en una economía sin gobierno).
+   */
+  function flujoCircular(e) {
+    if (!e || typeof e !== 'object' || Array.isArray(e)) return mal('Faltan las cuentas.');
+    if (e.Y === undefined) return mal('Falta el ingreso Y.');
+    var v = {};
+    for (var i = 0; i < CUENTAS_FLUJO.length; i++) {
+      var k = CUENTAS_FLUJO[i];
+      var x = e[k] === undefined ? 0 : e[k];
+      if (!esFinito(x)) return mal('La cuenta ' + k + ' no es un número válido.');
+      v[k] = x;
+    }
+    var noNegativas = ['Y', 'C', 'G', 'X', 'M'];
+    for (i = 0; i < noNegativas.length; i++) {
+      if (v[noNegativas[i]] < 0) return mal('La cuenta ' + noNegativas[i] + ' no puede ser negativa.');
+    }
+    var gasto = identidad('gasto', 'Y = C + I + G + X − M', v.Y, v.C + v.I + v.G + v.X - v.M);
+    var filtraciones = v.S + v.T + v.M, inyecciones = v.I + v.G + v.X;
+    var fi = identidad('filtraciones', 'S + T + M = I + G + X', filtraciones, inyecciones);
+    return {
+      ok: true,
+      cuentas: v,
+      filtraciones: filtraciones,
+      inyecciones: inyecciones,
+      identidades: [gasto, fi],
+      cuadra: gasto.cuadra && fi.cuadra,
+      // Para el diagrama: de dónde sale y adónde llega cada monto.
+      flujos: [
+        { cuenta: 'Y', de: 'empresas', a: 'hogares', monto: v.Y },
+        { cuenta: 'C', de: 'hogares', a: 'empresas', monto: v.C },
+        { cuenta: 'S', de: 'hogares', a: 'financiero', monto: v.S },
+        { cuenta: 'I', de: 'financiero', a: 'empresas', monto: v.I },
+        { cuenta: 'T', de: 'hogares', a: 'gobierno', monto: v.T },
+        { cuenta: 'G', de: 'gobierno', a: 'empresas', monto: v.G },
+        { cuenta: 'M', de: 'empresas', a: 'resto del mundo', monto: v.M },
+        { cuenta: 'X', de: 'resto del mundo', a: 'empresas', monto: v.X }
+      ]
+    };
+  }
+
+  /**
+   * Modo «sigue un sueldo» de L3: cómo se reparte un sueldo entre impuestos,
+   * ahorro, compras nacionales y compras importadas, y adónde llega cada parte.
+   * Si las partes no suman el sueldo, dice cuánto falta o sobra.
+   */
+  function recorridoSueldo(e) {
+    if (!e || typeof e !== 'object' || Array.isArray(e)) return mal('Faltan los datos del sueldo.');
+    var partes = [
+      { clave: 'impuestos', destino: 'gobierno', cuenta: 'T' },
+      { clave: 'ahorro', destino: 'financiero', cuenta: 'S' },
+      { clave: 'comprasNacionales', destino: 'empresas', cuenta: 'C' },
+      { clave: 'comprasImportadas', destino: 'resto del mundo', cuenta: 'M' }
+    ];
+    if (!esFinito(e.sueldo) || e.sueldo <= 0) return mal('El sueldo debe ser un número mayor que cero.');
+    var suma = 0;
+    for (var i = 0; i < partes.length; i++) {
+      var x = e[partes[i].clave] === undefined ? 0 : e[partes[i].clave];
+      if (!esFinito(x) || x < 0) return mal('Cada parte del sueldo debe ser un número mayor o igual que cero.');
+      partes[i].monto = x;
+      partes[i].fraccion = x / e.sueldo;
+      suma += x;
+    }
+    var dif = e.sueldo - suma;
+    return {
+      ok: true,
+      sueldo: e.sueldo,
+      partes: partes,
+      repartido: suma,
+      cuadra: cerca(suma, e.sueldo),
+      falta: dif > 0 && !cerca(suma, e.sueldo) ? dif : 0,
+      sobra: dif < 0 && !cerca(suma, e.sueldo) ? -dif : 0
+    };
+  }
+
+
   return {
     VERSION: VERSION,
     validarRectas: validarRectas,
@@ -361,6 +617,10 @@
     elasticidadArco: elasticidadArco,
     tramos: tramos,
     ingresoTotal: ingresoTotal,
-    clasificar: clasificar
+    clasificar: clasificar,
+    fpp: fpp,
+    asignacion: asignacion,
+    flujoCircular: flujoCircular,
+    recorridoSueldo: recorridoSueldo
   };
 }));
