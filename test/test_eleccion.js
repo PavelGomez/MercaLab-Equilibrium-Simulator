@@ -69,6 +69,31 @@ describe('L1 Elección · valores por defecto (Horno de Barrio)', () => {
     assert.match(ml.document.getElementById('elecChartTitulo').textContent, /1\.260 empanadas o 5\.040 panes/);
   });
 
+  test('el gráfico se dibuja al ancho de su columna, así 13 px se ven de 13 px', () => {
+    const svg = ml.document.getElementById('elecChart');
+    const original = ml.window.SVGElement.prototype.getBoundingClientRect;
+    try {
+      for (const [ancho, conCoordenadas] of [[610, true], [340, false]]) {
+        ml.window.SVGElement.prototype.getBoundingClientRect = () => ({ width: ancho, height: 0 });
+        ml.document.querySelector('[data-ejemplo="dos-hornos"]').click();
+        assert.equal(svg.getAttribute('viewBox').split(' ')[2], String(ancho));
+        const textos = [...svg.querySelectorAll('text')].map((t) => t.textContent);
+        // Las coordenadas del quiebre solo cuando caben; si no, están en la tabla.
+        assert.equal(textos.includes('(1.200; 4.800)'), conCoordenadas, `ancho ${ancho}`);
+        assert.ok(textos.includes('2 panes por empanada'));
+      }
+    } finally {
+      ml.window.SVGElement.prototype.getBoundingClientRect = original;
+      ml.document.getElementById('elec_reset').click();
+    }
+  });
+
+  test('el rótulo del pedido va en la franja de arriba, fuera de la zona de dibujo', () => {
+    const r = ml.document.getElementById('elecRotuloPedido');
+    assert.equal(r.textContent, '+240 panes; −60 empanadas');
+    assert.ok(Number(r.getAttribute('y')) < 34);
+  });
+
   test('ninguna cifra de la pestaña usa punto decimal', () => {
     // cifrasMalEscritas devuelve textos como «#elecYmax: «5.04» en …».
     const malas = cifrasMalEscritas(ml.document).filter((c) => c.startsWith('#elec'));

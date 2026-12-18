@@ -890,7 +890,7 @@ hr.sep {
 
     <div class="card">
       <h2>Gráfico de la frontera</h2>
-      <svg id="elecChart" viewBox="0 0 760 440" role="img" aria-labelledby="elecChartTitulo"><title id="elecChartTitulo">Frontera de posibilidades de producción</title></svg>
+      <svg id="elecChart" viewBox="0 0 760 456" role="img" aria-labelledby="elecChartTitulo"><title id="elecChartTitulo">Frontera de posibilidades de producción</title></svg>
       <div class="legend" style="margin-top:8px;">
         <span><i class="swatch" style="background:#244a7b"></i> Frontera</span>
         <span><i class="swatch" style="background:rgba(36,74,123,0.12);border:1px solid #9fb3cf"></i> Combinaciones alcanzables</span>
@@ -4482,6 +4482,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
 
   var ejemplo = 'horno';
   var cuantos = 1;
+  var anchoDibujado = 0;
 
   function bienes() { return EJEMPLOS[ejemplo].bienes; }
   function nombreRecurso(i) {
@@ -4707,7 +4708,18 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
   function dibujar(f, b) {
     var svg = $('elecChart');
     while (svg.lastChild && svg.lastChild.nodeName !== 'title') svg.removeChild(svg.lastChild);
-    var W = 760, H = 440, m = { l: 80, r: 28, t: 24, b: 60 };
+    // Se dibuja al ancho real de la columna, con el viewBox en píxeles de
+    // pantalla: así un rótulo de 12 px se ve de 12 px y no se achica al
+    // escalar. Oculto (ancho 0, como en jsdom), se usa 760.
+    var W = Math.round(svg.getBoundingClientRect().width) || 760;
+    var H = Math.round(Math.max(300, Math.min(460, W * 0.6)));
+    // Arriba queda una franja para el rótulo del pedido, fuera de la zona
+    // de dibujo: así no se cruza con la frontera ni con los ejes.
+    var m = { l: 80, r: 28, t: 34, b: 60 };
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    anchoDibujado = W;
+    // Un rótulo que empieza en x no debe salirse por la derecha.
+    var cabe = function (x, txt, tam) { return Math.max(m.l + 4, Math.min(x, W - 6 - txt.length * tam * 0.58)); };
     var xTope = f.Xmax, yTope = f.Ymax;
     if (f.punto) { xTope = Math.max(xTope, f.punto.X); yTope = Math.max(yTope, f.punto.Y); }
     var px = paso(xTope * 1.08), py = paso(yTope * 1.08);
@@ -4750,13 +4762,24 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       'paint-order': 'stroke', 'stroke-linejoin': 'round' });
     f.tramos.forEach(function (t) {
       var xm = (t.desdeX + t.hastaX) / 2, ym = (t.desdeY + Math.max(0, t.hastaY)) / 2;
-      rot.appendChild(el('text', { x: sx(xm) + 10, y: sy(ym) - 10, 'class': 'elec-rotulo-tramo' },
-        unidades(t.r, b.Y) + ' por ' + b.X.singular));
+      var rt = unidades(t.r, b.Y) + ' por ' + b.X.singular;
+      rot.appendChild(el('text', { x: cabe(sx(xm) + 10, rt, 13), y: sy(ym) - 10, 'class': 'elec-rotulo-tramo' }, rt));
     });
     f.vertices.slice(1, -1).forEach(function (v) {
       svg.appendChild(el('circle', { cx: sx(v[0]), cy: sy(v[1]), r: '5', fill: '#244a7b', 'class': 'elec-quiebre' }));
-      // Abajo a la izquierda del quiebre: queda dentro de la región, lejos de las dos rectas.
-      rot.appendChild(el('text', { x: sx(v[0]) - 10, y: sy(v[1]) + 22, 'text-anchor': 'end', 'font-weight': '400' }, par(v[0], v[1])));
+      // Las coordenadas del quiebre van abajo a la izquierda, dentro de la
+      // región. Si no caben antes del eje, se corren a la derecha y bajan lo
+      // necesario para quedar bajo la frontera. En un gráfico angosto
+      // (teléfono) no se escriben: se leen en la tabla de tramos.
+      if (W < 480) return;
+      var pq = par(v[0], v[1]);
+      var qx = Math.max(sx(v[0]) - 10, m.l + 6 + pq.length * 13 * 0.58);
+      var qy = sy(v[1]) + 22;
+      if (qx > sx(v[0])) {
+        var xDato = (qx - m.l) / (W - m.l - m.r) * xMax;
+        qy = Math.max(qy, sy(f.yFrontera(Math.min(xDato, f.Xmax))) + 20);
+      }
+      rot.appendChild(el('text', { x: qx, y: qy, 'text-anchor': 'end', 'font-weight': '400' }, pq));
     });
 
     if (f.pedido && f.pedido.factible) {
@@ -4772,10 +4795,9 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
         fill: 'none', stroke: '#b45309', 'stroke-width': '4', 'stroke-dasharray': '8 5', 'stroke-linejoin': 'round',
         'marker-end': 'url(#elecFlecha)', id: 'elecFlechaPedido' }));
       svg.appendChild(el('circle', { cx: sx(X0), cy: sy(f.pedido.Y0), r: '5', fill: '#b45309' }));
-      // Rótulo dentro de la región, bajo la llegada, y sin salirse del gráfico.
-      var lx = sx(X1), izquierda = lx < (m.l + W - m.r) / 2;
-      rot.appendChild(el('text', { x: izquierda ? lx + 14 : lx - 14, y: Math.min(sy(f.pedido.Y1) + 30, sy(0) - 10),
-        'text-anchor': izquierda ? 'start' : 'end', fill: '#b45309' },
+      // Rótulo en la franja de arriba, alineado a la derecha; el color y la
+      // leyenda dicen que es el pedido.
+      rot.appendChild(el('text', { x: W - 6, y: 16, 'text-anchor': 'end', fill: '#b45309', id: 'elecRotuloPedido' },
         '+' + unidades(f.pedido.dY, b.Y) + '; ' + conSigno(f.pedido.dX) + ' ' + b.X.plural));
     }
 
@@ -4783,7 +4805,8 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       var colores = { eficiente: '#15803d', ineficiente: '#6d28d9', inalcanzable: '#b91c1c' };
       var c = colores[f.punto.clase];
       svg.appendChild(el('circle', { cx: sx(f.punto.X), cy: sy(f.punto.Y), r: '6', fill: c, id: 'elecMarcaPunto' }));
-      rot.appendChild(el('text', { x: sx(f.punto.X) + 10, y: sy(f.punto.Y) - 10, fill: c }, 'Punto ' + f.punto.clase));
+      var tp = 'Punto ' + f.punto.clase;
+      rot.appendChild(el('text', { x: cabe(sx(f.punto.X) + 10, tp, 13), y: sy(f.punto.Y) - 10, fill: c }, tp));
     }
     svg.appendChild(rot);
 
@@ -4859,6 +4882,20 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     $('eleccion').addEventListener('input', function (ev) {
       if (ev.target && ev.target.tagName === 'INPUT') render();
     });
+    // Si cambia el ancho de la columna (ventana, giro del teléfono, o la
+    // pestaña que pasa de oculta a visible), se vuelve a dibujar.
+    var pendiente = false;
+    function siCambiaElAncho() {
+      if (pendiente) return;
+      pendiente = true;
+      (window.requestAnimationFrame || setTimeout)(function () {
+        pendiente = false;
+        var w = Math.round($('elecChart').getBoundingClientRect().width);
+        if (w && Math.abs(w - anchoDibujado) > 2) render();
+      });
+    }
+    if (window.ResizeObserver) new ResizeObserver(siCambiaElAncho).observe($('elecChart'));
+    else window.addEventListener('resize', siCambiaElAncho);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
