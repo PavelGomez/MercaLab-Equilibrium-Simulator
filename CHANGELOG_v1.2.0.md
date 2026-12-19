@@ -24,7 +24,7 @@ rutas 1 a 6 quedan publicadas; las 7 a 13, en borrador.
 | `intro/generador.js`, `intro/fraccion.js` | Semilla SHA-256, `u(i)`, `elegir()` y fracciones exactas. Reproducen los vectores del Anexo B. |
 | `intro/trayectoria.js` | Código de estudiante y de sesión, los siete pasos, sellos y huellas, retroalimentación por criterio (numérica y de presencia, sin «No explicaste»), revisión después de la sesión y registro de uso de IA. |
 | `intro/bitacora.js` | Bitácora `.md` con encabezado `mercalab-intro-bitacora/1.0`, importación, continuidad («cómo vas») y aviso de dato personal. |
-| `intro/exportar-pdf.js` | Bitácora `.pdf` desde el mismo `.md`, con jsPDF 4.2.1 y Noto Sans en `vendor/` (se cargan solo al exportar). También da el PDF de una bitácora del modo demostración; «Cargar mi bitácora anterior» sigue rechazándolas. |
+| `intro/exportar-pdf.js` | Bitácora `.pdf` desde el mismo `.md`, con jsPDF 4.2.1 y Noto Sans en `vendor/` (se cargan solo al exportar). También da el PDF de una bitácora del modo demostración; «Cargar mi bitácora anterior» sigue rechazándolas, y dice que es una bitácora de demostración. Bajo «Exportar bitácora», mientras está inactivo, una línea dice que se activa al sellar la predicción (o al seguir sin sellar). |
 | `intro/andamiaje.js`, `intro/casos.js` | Andamiaje para explicar el mecanismo y los mini casos históricos con fuente por afirmación. |
 | `intro/data/casos-chile-2027.json` | Datos chilenos de los Ciclos 1 a 6 con fuente y fecha; 7 a 13 con `estado: "por_verificar"`. |
 | `intro/MANIFEST.json` | Versión, identidad, esquemas, rutas y pruebas del módulo, como `macro1/MANIFEST.json`. Una prueba lo compara con `INTRO_ROUTES` y con las pruebas que existen. |
@@ -136,7 +136,7 @@ npm test
 python -m pytest tools/consolidador/tests -q
 ```
 
-Al cerrar la fase (19-12-2026, tras la revisión en Safari): `513 tests, 513 pass, 0 fail` y
+Al cerrar la fase (19-12-2026, tras la revisión en Safari): `514 tests, 514 pass, 0 fail` y
 `15 passed`.
 
 El desborde se midió en Chrome, en el panel del navegador de Claude, a 360,

@@ -103,6 +103,7 @@ describe('bitácora .pdf (§8.8)', () => {
 
   test('cargar una bitácora anterior sigue rechazando la de demostración', () => {
     assert.equal(B.importarMd(DEMO).ok, false);
+    assert.equal(B.importarMd(DEMO).aviso, 'Es una bitácora del modo demostración: no cuenta para tu avance. Carga las que exportaste con tu código.');
     assert.equal(B.importarMd(DEMO, { demostracion: true }).ok, true);
     const enSala = DEMO.replace('  modo: "demostracion"', '  modo: "en_sala"');
     assert.equal(B.importarMd(enSala, { demostracion: true }).ok, false, 'el código de demostración exige el modo demostración');

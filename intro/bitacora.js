@@ -31,6 +31,7 @@
   var CONFIANZA_P = { baja: 0.5, media: 0.75, alta: 0.95 };
   var AVISO_DATO_PERSONAL = 'Parece que escribiste un dato personal; tu bitácora solo debe llevar tu código.';
   var AVISO_MODIFICADO = 'Este archivo fue modificado después de exportarse.';
+  var AVISO_DEMOSTRACION = 'Es una bitácora del modo demostración: no cuenta para tu avance. Carga las que exportaste con tu código.';
 
   function dos(n) { return (n < 10 ? '0' : '') + n; }
   function nombreArchivo(b) { return 'MercaLab_Intro_C' + dos(b.ciclo) + '_' + b.codigo + '.md'; }
@@ -305,6 +306,7 @@
       return { ok: false, aviso: 'Este archivo no es una bitácora de MercaLab.' };
     }
     var demo = !!(opciones && opciones.demostracion && d.sesion && d.sesion.modo === 'demostracion');
+    if (!demo && d.codigo === T.CODIGO_DEMO) return { ok: false, demostracion: true, aviso: AVISO_DEMOSTRACION };
     if (!Rutas.INTRO_ROUTES[d.ciclo] || !T.validarCodigo(d.codigo, { demostracion: demo }).ok || !d.pasos) {
       return { ok: false, aviso: 'La bitácora no tiene ciclo, código o pasos válidos.' };
     }
@@ -410,7 +412,7 @@
   }
 
   return {
-    SCHEMA: SCHEMA, MODELO_VERSION: MODELO_VERSION, AVISO_DATO_PERSONAL: AVISO_DATO_PERSONAL, AVISO_MODIFICADO: AVISO_MODIFICADO,
+    SCHEMA: SCHEMA, MODELO_VERSION: MODELO_VERSION, AVISO_DATO_PERSONAL: AVISO_DATO_PERSONAL, AVISO_MODIFICADO: AVISO_MODIFICADO, AVISO_DEMOSTRACION: AVISO_DEMOSTRACION,
     CONFIANZA_P: CONFIANZA_P, ESPERADA: ESPERADA,
     nombreArchivo: nombreArchivo, exportarMd: exportarMd, importarMd: importarMd, leerYaml: leerYaml,
     tieneDatoPersonal: tieneDatoPersonal, resumen: resumen, totales: totales,

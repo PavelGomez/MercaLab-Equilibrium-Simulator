@@ -967,7 +967,9 @@ footer a { color:#555; }
       el('h2', { id: 't-exportar', text: 'Exportar bitácora' }),
       el('p', { text: 'Descarga dos archivos con todo lo que hiciste en este ciclo: un .md, que es el que se corrige, y un .pdf para leerlo o imprimirlo. Sube los dos a Efinis.' }),
       el('p', { class: 'nota', text: 'La huella del archivo permite detectar si se edita después de exportarlo. No es una firma.' }),
-      el('div', { class: 'acciones' }, [bt]), aviso, listo, estadoPdf]));
+      el('div', { class: 'acciones' }, [bt]),
+      el('p', { class: 'nota', id: 'bloqueoExportar', text: 'Se activa cuando sellas tu predicción (o eliges seguir sin sellar).' }),
+      aviso, listo, estadoPdf]));
   }
 
   // ── PDF de la bitácora (§8.8): jsPDF y la fuente se cargan al exportar ──
@@ -1198,6 +1200,7 @@ footer a { color:#555; }
 
     actualizarDespues();
     $('btnExportar').disabled = !T.completo(b, 'prediccion');
+    $('bloqueoExportar').hidden = !$('btnExportar').disabled;
   }
 
   // ── Arranque ────────────────────────────────────────────────────────

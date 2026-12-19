@@ -197,6 +197,9 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
   });
 
   test('predicción: incompleta avisa; sellar pide confirmación y deja una huella', () => {
+    assert.equal(t.$('btnExportar').disabled, true);
+    assert.equal(t.visible('bloqueoExportar'), true);
+    assert.equal(texto(t, 'bloqueoExportar'), 'Se activa cuando sellas tu predicción (o eliges seguir sin sellar).');
     t.clic('btnSellarPrediccion');
     assert.match(texto(t, 'avisoPrediccion'), /Completa: Precio/);
     t.marcar('input[name=pv-precio][value=sube]');
@@ -213,6 +216,8 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
     assert.equal(t.visible('formPrediccion'), false);
     assert.match(texto(t, 'prediccionSellada'), new RegExp(`Predicción sellada a las \\d\\d:\\d\\d\\..*Huella: ${p.huella_sha256}`));
     assert.match(texto(t, 'prediccionSellada'), /No es una firma/);
+    assert.equal(t.$('btnExportar').disabled, false);
+    assert.equal(t.visible('bloqueoExportar'), false, 'con el botón activo, la línea se oculta');
   });
 
   test('formalización: ✓ y ✗ sin mostrar el valor correcto', () => {
@@ -356,6 +361,19 @@ assert.equal(texto(t, 'exportadoPdf'), 'Descargaste MercaLab_Intro_C04_IE27-7KQM
     const fila = [...t.$('tablaAvance').querySelectorAll('tbody td')].map((x) => x.textContent);
     assert.deepEqual(fila.slice(0, 3), ['4', 'Acertada (confianza media)', '5 de 7']);
     assert.match(texto(t, 'explicacionesPrediccion'), /^Ciclo 4 ?La helada daña parrones/);
+    ciclo(t, 4).click();
+  });
+
+  test('cómo vas: una bitácora del modo demostración se rechaza diciendo por qué', async () => {
+    t.clic('btnVolver');
+    const demo = require('node:fs').readFileSync(require('node:path').join(__dirname, 'fixtures', 'C04_demostracion_sin_sellar.md'), 'utf8');
+    const input = t.$('archivoBitacoras');
+    Object.defineProperty(input, 'files', { configurable: true,
+      value: [new t.window.File([demo], 'MercaLab_Intro_C04_IE27-DEMO-0000.md', { type: 'text/markdown' })] });
+    input.dispatchEvent(new t.window.Event('change'));
+    for (let i = 0; i < 20 && !/DEMO/.test(texto(t, 'avisosCarga')); i++) await new Promise((r) => setTimeout(r, 10));
+    assert.equal(texto(t, 'avisosCarga'),
+      'MercaLab_Intro_C04_IE27-DEMO-0000.md: Es una bitácora del modo demostración: no cuenta para tu avance. Carga las que exportaste con tu código.');
     ciclo(t, 4).click();
   });
 
