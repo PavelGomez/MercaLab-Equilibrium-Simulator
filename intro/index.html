@@ -162,6 +162,21 @@ footer a { color:#555; }
     <p>Tu código: <span class="codigo" id="codigoActual"></span></p>
     <div id="metodo"></div>
     <ul class="lista-ciclos" id="listaCiclos"></ul>
+    <div class="tarjeta" id="comoVas">
+      <h2>Cómo vas</h2>
+      <p class="nota">Carga tus bitácoras exportadas (.md) para ver tu avance. Solo se usan los datos de los archivos que cargues.</p>
+      <label for="archivoBitacoras">Cargar mi bitácora anterior</label>
+      <input type="file" id="archivoBitacoras" accept=".md,text/markdown,text/plain" multiple>
+      <ul id="avisosCarga" class="retro" role="status"></ul>
+      <div id="preguntaCodigo" class="aviso" hidden>
+        <p id="textoPreguntaCodigo"></p>
+        <div class="acciones">
+          <button type="button" id="btnCodigoArchivo"></button>
+          <button type="button" id="btnCodigoMio" class="sec"></button>
+        </div>
+      </div>
+      <div id="avance"></div>
+    </div>
     <div class="tarjeta">
       <h2>En este equipo</h2>
       <div class="acciones">
@@ -202,6 +217,7 @@ footer a { color:#555; }
 <script src="fraccion.js"></script>
 <script src="rutas-ciclos.js"></script>
 <script src="trayectoria.js"></script>
+<script src="bitacora.js"></script>
 <script src="andamiaje.js"></script>
 <script>
 (function () {
@@ -209,6 +225,8 @@ footer a { color:#555; }
   var T = window.MercaLabTrayectoria;
   var R = window.MercaLabRutasCiclos.INTRO_ROUTES;
   var A = window.MercaLabAndamiaje;
+  var B = window.MercaLabBitacora;
+  var F = window.MercaLabFormato;
   var Rutas = window.MercaLabRutas;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -282,6 +300,16 @@ footer a { color:#555; }
   });
   $('btnIrCiclos').addEventListener('click', irACiclos);
 
+  // FileReader en vez de File.text(): funciona en más navegadores.
+  function leerArchivo(f) {
+    return new Promise(function (ok, mal) {
+      var r = new FileReader();
+      r.onload = function () { ok(String(r.result)); };
+      r.onerror = function () { mal(r.error); };
+      r.readAsText(f);
+    });
+  }
+
   function usarCodigo(texto) {
     var v = T.validarCodigo(texto);
     if (!v.ok) { $('avisoCodigo').textContent = v.aviso; return; }
@@ -295,7 +323,7 @@ footer a { color:#555; }
   $('archivoCodigo').addEventListener('change', function () {
     var f = this.files && this.files[0];
     if (!f) return;
-    f.text().then(function (texto) {
+    leerArchivo(f).then(function (texto) {
       var c = T.codigoDeArchivo(texto);
       if (!c) { $('avisoCodigo').textContent = 'No encontré un código en ese archivo. Elige tu archivo de registro o una bitácora exportada por MercaLab.'; return; }
       usarCodigo(c);
@@ -310,6 +338,75 @@ footer a { color:#555; }
     $('avisoAlmacen').hidden = true;
     irACiclos();
   });
+
+  // ── Cómo vas: bitácoras cargadas (§8.7, §8.9) ─────────────────────
+  function claveContinuidad() { return T.PREFIJO + 'continuidad:' + codigo; }
+  function cargadas() { return almacen.leer(claveContinuidad()) || []; }
+  function guardarCargada(rs) {
+    var xs = cargadas().filter(function (x) { return x.ciclo !== rs.ciclo; }).concat([rs]);
+    xs.sort(function (a, b) { return a.ciclo - b.ciclo; });
+    almacen.escribir(claveContinuidad(), xs);
+  }
+  var pendientes = [];
+  function avisoCarga(t) { $('avisosCarga').appendChild(el('li', { text: t })); }
+  function preguntarCodigo() {
+    if (!pendientes.length) { $('preguntaCodigo').hidden = true; return; }
+    var otro = pendientes[0].datos.codigo;
+    $('textoPreguntaCodigo').textContent = 'La bitácora del Ciclo ' + pendientes[0].datos.ciclo + ' es del código ' + otro + ', y en este equipo usas ' + codigo + '. ¿Cuál quieres usar?';
+    $('btnCodigoArchivo').textContent = 'Usar ' + otro;
+    $('btnCodigoMio').textContent = 'Seguir con ' + codigo;
+    $('preguntaCodigo').hidden = false;
+  }
+  $('btnCodigoArchivo').addEventListener('click', function () {
+    var otro = pendientes[0].datos.codigo, mios = pendientes.filter(function (x) { return x.datos.codigo === otro; });
+    pendientes = [];
+    usarCodigo(otro);
+    mios.forEach(function (x) { guardarCargada(B.resumen(x.datos, x.huella_ok)); });
+    preguntarCodigo(); pintarAvance();
+  });
+  $('btnCodigoMio').addEventListener('click', function () {
+    var otro = pendientes[0].datos.codigo;
+    pendientes = pendientes.filter(function (x) { return x.datos.codigo !== otro; });
+    preguntarCodigo();
+  });
+  $('archivoBitacoras').addEventListener('change', function () {
+    var fs = Array.prototype.slice.call(this.files || []);
+    $('avisosCarga').textContent = '';
+    Promise.all(fs.map(function (f) { return leerArchivo(f).then(function (t) { return { nombre: f.name, r: B.importarMd(t) }; }); })).then(function (xs) {
+      xs.forEach(function (x) {
+        if (!x.r.ok) { avisoCarga(x.nombre + ': ' + x.r.aviso); return; }
+        if (!x.r.huella_ok) avisoCarga(x.nombre + ': ' + B.AVISO_MODIFICADO + ' Lo uso solo para mostrar tu avance.');
+        if (x.r.datos.codigo !== codigo) { pendientes.push(x.r); return; }
+        guardarCargada(B.resumen(x.r.datos, x.r.huella_ok));
+        avisoCarga(x.nombre + ': cargada (Ciclo ' + x.r.datos.ciclo + ').');
+      });
+      preguntarCodigo(); pintarAvance();
+    });
+  });
+
+  function pintarAvance() {
+    var xs = cargadas(), caja = $('avance');
+    caja.textContent = '';
+    if (!xs.length) return;
+    var tt = B.totales(xs);
+    if (tt.comparables) {
+      caja.appendChild(el('p', { id: 'avancePredicciones', text: 'Predicciones con una dirección que comparar: ' + tt.comparables + '. Acertaste la dirección en ' +
+        tt.acertadas + '.' + (tt.brier === null ? '' : ' Calibración (puntaje de Brier, de 0 a 1; más bajo es mejor): ' + F.numero(tt.brier, 2) + '.') }));
+    }
+    var filas = xs.map(function (x) {
+      var ae = x.autoevaluacion ? T.NIVELES.filter(function (n) { return x.autoevaluacion[n]; }).map(function (n) { return n + ' ' + x.autoevaluacion[n]; }).join(', ') : '';
+      return el('tr', {}, [el('td', { text: String(x.ciclo) }),
+        el('td', { text: x.acierto === null ? 'Sin dirección que comparar' : (x.acierto ? 'Acertada' : 'No acertada') + ' (confianza ' + x.confianza + ')' }),
+        el('td', { text: x.primer_intento ? x.primer_intento.correctos + ' de ' + x.primer_intento.total : '' }),
+        el('td', { text: (x.palabras || 0) + (x.palabras_revisada !== null ? ' · revisada: ' + x.palabras_revisada : '') }),
+        el('td', { text: ae || 'Sin autoevaluación' }),
+        el('td', { text: x.huella_ok ? 'Sin cambios' : 'Modificado después de exportarse' })]);
+    });
+    caja.appendChild(el('div', { class: 'desborde' }, [el('table', { class: 'tabla', id: 'tablaAvance' }, [
+      el('thead', {}, [el('tr', {}, ['Ciclo', 'Predicción', 'Correctas al primer intento', 'Palabras de la narración', 'Autoevaluación', 'Archivo']
+        .map(function (h) { return el('th', { text: h }); }))]),
+      el('tbody', {}, filas)])]));
+  }
 
   // ── Lista de ciclos ─────────────────────────────────────────────────
   // Cómo se trabaja cada ciclo: andamiaje pedido por el profesor (intro/andamiaje.js).
@@ -326,6 +423,7 @@ footer a { color:#555; }
   function irACiclos() {
     $('codigoActual').textContent = codigo;
     pintarMetodo();
+    pintarAvance();
     var lista = $('listaCiclos');
     lista.textContent = '';
     Object.keys(R).forEach(function (k) {
@@ -707,6 +805,34 @@ footer a { color:#555; }
     c7.appendChild(el('ul', { id: 'retroSalida', class: 'retro', 'aria-live': 'polite' }));
 
     construirDespues();
+    construirExportar();
+  }
+
+  // ── Exportar bitácora (§8.8, §12) ─────────────────────────────────────
+  function construirExportar() {
+    if ($('exportar')) $('exportar').remove();
+    var bt = el('button', { type: 'button', id: 'btnExportar', text: 'Exportar bitácora' });
+    var aviso = el('div', { id: 'avisoDatoPersonal', class: 'aviso', hidden: true }, [
+      el('p', { text: B.AVISO_DATO_PERSONAL }),
+      el('div', { class: 'acciones' }, [el('button', { type: 'button', id: 'btnRevisarTextos', text: 'Revisar mis textos' }),
+        el('button', { type: 'button', id: 'btnExportarIgual', class: 'sec', text: 'Exportar igual' })])]);
+    var listo = el('p', { id: 'exportado', class: 'nota', role: 'status' });
+    function exportar() {
+      var md = B.exportarMd(b, { cargadas: cargadas() });
+      descargar(B.nombreArchivo(b), md);
+      listo.textContent = 'Descargaste ' + B.nombreArchivo(b) + '. Súbelo a Efinis. Puedes volver a exportar: la predicción y la primera narración salen siempre con su sello original.';
+    }
+    bt.addEventListener('click', function () {
+      if (B.tieneDatoPersonal(b)) { aviso.hidden = false; aviso.querySelector('#btnRevisarTextos').focus(); return; }
+      exportar();
+    });
+    aviso.querySelector('#btnRevisarTextos').addEventListener('click', function () { aviso.hidden = true; });
+    aviso.querySelector('#btnExportarIgual').addEventListener('click', function () { aviso.hidden = true; exportar(); });
+    $('pasos').appendChild(el('section', { class: 'tarjeta', id: 'exportar', 'aria-labelledby': 't-exportar' }, [
+      el('h2', { id: 't-exportar', text: 'Exportar bitácora' }),
+      el('p', { text: 'Descarga un archivo .md con todo lo que hiciste en este ciclo. Es el archivo que se corrige.' }),
+      el('p', { class: 'nota', text: 'La huella del archivo permite detectar si se edita después de exportarlo. No es una firma.' }),
+      el('div', { class: 'acciones' }, [bt]), aviso, listo]));
   }
 
   // ── Después de la sesión: revisión, registro de IA y autoevaluación ──
@@ -901,6 +1027,7 @@ footer a { color:#555; }
     if (n.sellada_en && !ns.firstChild) sellado('Narración sellada', n.texto, n.sellada_en, n.huella_sha256).forEach(function (x) { ns.appendChild(x); });
 
     actualizarDespues();
+    $('btnExportar').disabled = !T.completo(b, 'prediccion');
   }
 
   // ── Arranque ────────────────────────────────────────────────────────

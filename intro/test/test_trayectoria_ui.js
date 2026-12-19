@@ -271,6 +271,43 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
     assert.equal(t.document.querySelectorAll('#tablaN1 tbody tr').length, 4);
   });
 
+  test('exportar bitácora: archivo .md válido; advierte un dato personal antes de exportar', async () => {
+    const B = require('../bitacora.js');
+    const antes = t.descargas.length;
+    t.clic('btnExportar');
+    assert.equal(t.descargas.length, antes + 1);
+    assert.equal(t.descargas[antes].nombre, 'MercaLab_Intro_C04_IE27-7KQM-4RTD.md');
+    const md = await t.leerDescarga(antes);
+    const r = B.importarMd(md);
+    assert.equal(r.ok && r.huella_ok, true);
+    assert.equal(r.datos.pasos.narracion_primera.huella_sha256, b().pasos.narracion_primera.huella_sha256);
+    assert.match(texto(t, 'exportado'), /^Descargaste MercaLab_Intro_C04_IE27-7KQM-4RTD\.md\./);
+    t.escribir('f-salida-cambio_en_mi_forma', 'Mi correo es alguien@ejemplo.cl');
+    t.clic('btnExportar');
+    assert.equal(t.descargas.length, antes + 1, 'no exporta sin avisar');
+    assert.equal(t.visible('avisoDatoPersonal'), true);
+    assert.match(texto(t, 'avisoDatoPersonal'), /^Parece que escribiste un dato personal; tu bitácora solo debe llevar tu código\./);
+    t.clic('btnRevisarTextos');
+    t.escribir('f-salida-cambio_en_mi_forma', '');
+    t.clic('btnExportar');
+    assert.equal(t.descargas.length, antes + 2);
+    globalThis.__bitacora = md;
+  });
+
+  test('cómo vas: carga la bitácora exportada y muestra el avance', async () => {
+    t.clic('btnVolver');
+    const input = t.$('archivoBitacoras');
+    Object.defineProperty(input, 'files', { configurable: true,
+      value: [new t.window.File([globalThis.__bitacora], 'MercaLab_Intro_C04_IE27-7KQM-4RTD.md', { type: 'text/markdown' })] });
+    input.dispatchEvent(new t.window.Event('change'));
+    for (let i = 0; i < 20 && !t.$('tablaAvance'); i++) await new Promise((r) => setTimeout(r, 10));
+    assert.match(texto(t, 'avisosCarga'), /cargada \(Ciclo 4\)/);
+    assert.match(texto(t, 'avancePredicciones'), /Acertaste la dirección en 1\. Calibración \(puntaje de Brier, de 0 a 1; más bajo es mejor\): 0,06\./);
+    const fila = [...t.$('tablaAvance').querySelectorAll('tbody td')].map((x) => x.textContent);
+    assert.deepEqual(fila.slice(0, 3), ['4', 'Acertada (confianza media)', '5 de 7']);
+    ciclo(t, 4).click();
+  });
+
   test('el borrador queda en localStorage y se recupera al volver a abrir', async () => {
     const clave = T.claveBorrador(4, CODIGO);
     const guardado = t.window.localStorage.getItem(clave);
