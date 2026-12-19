@@ -55,7 +55,8 @@ describe('andamiaje · estructura', () => {
       assert.ok(mc.titulo && mc.epoca);
       assert.equal(mc.estado, 'por_verificar');
       assert.ok(mc.verificar.length >= 3);
-      assert.equal(mc.relato.length, 3);
+      assert.ok(mc.relato.length >= 2 && mc.relato.length <= 3, `${k}: relato`);
+      assert.ok(Array.isArray(mc.abiertas) && mc.docente.length >= 2, `${k}: abiertas y ficha docente`);
       for (const [clave] of A.PARTES) assert.ok(mc.analisis[clave], `${k}: falta ${clave}`);
       for (const [clave] of A.LECTURA) assert.ok(mc.analisis.lectura[clave], `${k}: falta lectura.${clave}`);
       assert.match(mc.analisis.lectura.supuestos, /ceteris paribus/);
@@ -108,30 +109,52 @@ describe('andamiaje · reglas', () => {
     }
   });
 
-  test('cada afirmación por verificar dice qué la respalda y cita fuentes del mini caso', () => {
+  test('cada afirmación por verificar dice qué la respalda y cita fuentes completas del mini caso', () => {
     assert.equal(A.FUENTES_CONSULTA, '2026-12-18');
     for (const k of PUBLICADAS) {
       const mc = A.CICLOS[k].mini_caso;
       const claves = Object.keys(mc.fuentes);
-      assert.ok(claves.length >= 1, k);
       for (const c of claves) {
         const f = mc.fuentes[c];
-        assert.ok(f.titulo && f.autor, `${k}.${c}`);
+        for (const campo of ['autor', 'fecha', 'titulo', 'url', 'apa', 'localizador']) assert.ok(f[campo], `${k}.${c}: falta ${campo}`);
         assert.match(f.url, /^https:\/\//, `${k}.${c}`);
+        assert.doesNotMatch(f.autor + f.apa, /Wikipedia/, `${k}.${c}: el dictamen pide sustituir Wikipedia`);
       }
       const usadas = new Set();
+      const citar = (c, donde) => { assert.ok(claves.includes(c), `${k}: ${c} (${donde}) no está en las fuentes`); usadas.add(c); };
       for (const v of mc.verificar) {
         assert.ok(v.afirmacion, k);
         assert.ok(['confirma', 'parcial', 'sin_fuente'].includes(v.respaldo), `${k}: ${v.afirmacion}`);
         if (v.respaldo === 'sin_fuente') assert.equal(v.fuentes.length, 0, `${k}: ${v.afirmacion}`);
         else assert.ok(v.fuentes.length >= 1, `${k}: ${v.afirmacion}`);
-        if (v.respaldo === 'parcial') assert.ok(v.nota, `${k}: un respaldo parcial explica qué falta`);
-        for (const c of v.fuentes) { assert.ok(claves.includes(c), `${k}: ${c} no está en las fuentes`); usadas.add(c); }
+        if (v.respaldo !== 'confirma') assert.ok(v.nota, `${k}: un respaldo parcial explica qué falta`);
+        for (const c of v.fuentes) citar(c, 'verificar');
       }
-      for (const c of claves) assert.ok(usadas.has(c), `${k}: la fuente ${c} no respalda ninguna afirmación`);
-      // Mientras haya algo sin fuente o parcial, el mini caso sigue por verificar.
-      if (mc.verificar.some((v) => v.respaldo !== 'confirma')) assert.equal(mc.estado, 'por_verificar');
+      for (const d of mc.docente) {
+        assert.ok(d.titulo && d.texto, k);
+        for (const c of d.fuentes) citar(c, 'docente');
+      }
+      for (const c of claves) assert.ok(usadas.has(c), `${k}: la fuente ${c} no respalda nada`);
+      assert.equal(mc.estado, 'por_verificar', `${k}: el estado lo cambia el profesor`);
     }
+  });
+
+  test('las frases que el dictamen descartó no sobreviven en lo que ve el estudiante', () => {
+    const descartadas = [/se cerró/, /calendario/, /primera vez que entendió/, /casi todos sin éxito/, /segundo productor/,
+      /más accesible para los consumidores/, /se subió a un avión por primera vez/, /reserva con anticipación/,
+      /grados Richter/, /nadie había ido a sembrar/, /su mejor resultado/];
+    for (const k of PUBLICADAS) {
+      const mc = A.CICLOS[k].mini_caso;
+      for (const t of textos([mc.titulo, mc.relato, mc.analisis])) {
+        for (const r of descartadas) assert.doesNotMatch(t, r, `${k}: ${t}`);
+      }
+    }
+  });
+
+  test('lo que sigue abierto queda registrado (salmón, debutantes aéreos, calendario)', () => {
+    assert.match(A.CICLOS[3].mini_caso.abiertas.join(' '), /accesible/);
+    assert.match(A.CICLOS[6].mini_caso.abiertas.join(' '), /primera vez/);
+    assert.match(A.CICLOS[2].mini_caso.abiertas.join(' '), /calendario uniforme/);
   });
 
   test('procedencia marcada', () => {

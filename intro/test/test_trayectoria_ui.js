@@ -388,7 +388,7 @@ describe('andamiaje: explicar, no solo calcular', () => {
       assert.match(texto(t, 'competencia'), /^Al terminar este ciclo deberías poder /);
       const mc = t.$('miniCaso');
       assert.equal(mc.open, false);
-      assert.match(mc.querySelector('summary').textContent, /^Mini caso de la historia económica de Chile: Cuando China quiso cobre/);
+      assert.match(mc.querySelector('summary').textContent, /^Mini caso de la historia económica de Chile: El cobre cambió de precio/);
       assert.match(texto(t, 'miniCasoPorVerificar'), /^Relato por verificar/);
       const dts = [...t.$('analisisMiniCaso').children].filter((x) => x.tagName === 'DT').map((x) => x.textContent);
       assert.deepEqual(dts, ['Lo que se observa', 'El modelo que elegimos, y por qué', 'Leer los hechos con el modelo',

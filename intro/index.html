@@ -396,7 +396,7 @@ footer a { color:#555; }
     var detalles = el('details', { class: 'andamiaje', id: 'miniCaso' }, [
       el('summary', { text: 'Mini caso de la historia económica de Chile: ' + mc.titulo }),
       el('p', { class: 'nota', text: 'Época: ' + mc.epoca + '.' }),
-      mc.estado === 'por_verificar' ? el('p', { class: 'aviso', id: 'miniCasoPorVerificar', text: 'Relato por verificar: los hechos de este mini caso todavía no tienen fuente revisada por el profesor.' }) : null]
+      mc.estado === 'por_verificar' ? el('p', { class: 'aviso', id: 'miniCasoPorVerificar', text: 'Relato por verificar: el profesor todavía no da por cerrada la revisión de estos hechos.' }) : null]
       .concat(mc.relato.map(function (t) { return el('p', { text: t }); }))
       .concat([el('h3', { text: 'Cómo se analiza, paso a paso' }), el('dl', { class: 'analisis', id: 'analisisMiniCaso' }, partes),
         el('p', { id: 'ahoraTu' }, [el('strong', { text: A.AHORA_TU.split('. ')[0] + '. ' }), A.AHORA_TU.split('. ').slice(1).join('. ')])]));
