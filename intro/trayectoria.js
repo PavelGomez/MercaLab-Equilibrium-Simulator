@@ -9,7 +9,10 @@
  *   - revisión de respuestas numéricas con tolerancia (§7.1) y hasta tres
  *     intentos (§8.5);
  *   - los siete pasos: cuándo se habilita y cuándo se completa cada uno (§8.5);
- *   - borrador en localStorage, que avisa si el navegador no lo permite (§8.9).
+ *   - borrador en localStorage, que avisa si el navegador no lo permite (§8.9);
+ *   - revisión después de la sesión y registro de uso de IA, con la alerta de
+ *     cambio alto (§8.5, Anexo C.2 y C.4);
+ *   - retroalimentación numérica, de presencia y autoevaluación (§8.7).
  *
  * intro/index.html solo dibuja y llama a estas funciones.
  *
@@ -430,6 +433,283 @@
     return { ok: true, aviso: null };
   }
 
+  // ── Revisión después de la sesión (§8.5, Anexo C.2 y C.4) ─────────────
+  //
+  // Se abre cuando la primera narración está sellada. La primera narración y
+  // la predicción no cambian. La app no conoce el plazo (lo fija el curso y
+  // lo controla el consolidador): no lo anuncia ni lo hace cumplir.
+
+  var UMBRAL_CAMBIO = 0.6;
+  var USO_IA_CAMPOS = ['herramienta', 'pedido', 'respuesta', 'aceptado', 'rechazado'];
+  var USO_IA_DECLARADO = ['no_use', 'si'];
+  var NIVELES = ['N1', 'B2', 'C1'];
+  var MENSAJE_ALERTA = 'Tu narración revisada cambió mucho respecto de la primera y no registraste uso de IA. Puede que te toque explicarla en la ayudantía.';
+
+  /** Minúsculas, sin tildes, solo letras y números: la lista de palabras. */
+  function palabrasNormalizadas(texto) {
+    return String(texto == null ? '' : texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean);
+  }
+  function bigramas(texto) {
+    var p = palabrasNormalizadas(texto), s = {};
+    for (var i = 0; i + 1 < p.length; i++) s[p[i] + ' ' + p[i + 1]] = true;
+    return s;
+  }
+
+  /**
+   * 1 − similitud de Jaccard entre los bigramas de palabras normalizadas de
+   * las dos narraciones, redondeada a dos decimales (lo que se guarda y lo
+   * que decide la alerta). Dos textos sin bigramas: 0.
+   */
+  function proporcionCambio(a, b) {
+    var A = bigramas(a), B = bigramas(b), inter = 0, union = 0, k;
+    for (k in A) { union++; if (B[k]) inter++; }
+    for (k in B) if (!A[k]) union++;
+    if (!union) return 0;
+    return Math.round((1 - inter / union) * 100) / 100;
+  }
+
+  /** «No usé IA», o «sí» con las cinco respuestas. */
+  function registroIACompleto(uso) {
+    if (!uso) return false;
+    if (uso.declarado === 'no_use') return true;
+    if (uso.declarado !== 'si') return false;
+    return USO_IA_CAMPOS.every(function (c) { return !!textoCanonico(uso[c]); });
+  }
+
+  // Cambio alto: más de 0,6 y el registro dice «No usé IA» o está incompleto.
+  function calcularAlerta(b) {
+    var r = b.revision;
+    if (!r) return;
+    var alto = r.proporcion_cambio > UMBRAL_CAMBIO;
+    var sinRegistro = !b.uso_ia || b.uso_ia.declarado === 'no_use' || !registroIACompleto(b.uso_ia);
+    r.alerta = alto && sinRegistro ? 'cambio_alto_sin_registro' : 'ninguna';
+  }
+
+  function revisionAbierta(b) { return !!b.pasos.narracion_primera.sellada_en; }
+
+  /** Escribe la narración revisada. Vacía: no hay revisión. */
+  function escribirRevision(b, texto, ahora) {
+    if (!revisionAbierta(b)) return false;
+    if (!textoCanonico(texto)) { delete b.revision; return true; }
+    b.revision = b.revision || {};
+    b.revision.narracion_revisada = texto;
+    b.revision.revisada_en = ahora || horaLocal();
+    b.revision.proporcion_cambio = proporcionCambio(b.pasos.narracion_primera.texto, texto);
+    calcularAlerta(b);
+    return true;
+  }
+
+  /** Un campo del registro de uso de IA: declarado (no_use | si) o una de las cinco respuestas. */
+  function escribirUsoIA(b, campo, valor) {
+    if (!revisionAbierta(b)) return false;
+    if (campo !== 'declarado' && USO_IA_CAMPOS.indexOf(campo) < 0) throw new RangeError('Campo desconocido: ' + campo);
+    if (campo === 'declarado' && USO_IA_DECLARADO.indexOf(valor) < 0) return false;
+    b.uso_ia = b.uso_ia || { declarado: '', herramienta: '', pedido: '', respuesta: '', aceptado: '', rechazado: '' };
+    b.uso_ia[campo] = valor;
+    calcularAlerta(b);
+    return true;
+  }
+
+  // ── Autoevaluación (§8.7, tipo 3; Anexo C.3) ──────────────────────────
+
+  /** Se abre con la salida completa: C1 mira la recomendación. Se guarda como autoevaluación, no como nota. */
+  function autoevaluacionAbierta(b) { return habilitado(b, 'salida') && completo(b, 'salida'); }
+
+  function escribirAutoevaluacion(b, campo, valor) {
+    if (!autoevaluacionAbierta(b)) return false;
+    b.autoevaluacion = b.autoevaluacion || {};
+    if (NIVELES.indexOf(campo) >= 0) {
+      var n = Number(valor);
+      if (!(n >= 1 && n <= 4 && n === Math.floor(n))) return false;
+      b.autoevaluacion[campo] = n;
+    } else if (campo === 'comentario') b.autoevaluacion.comentario = valor;
+    else throw new RangeError('Campo desconocido: ' + campo);
+    return true;
+  }
+
+  // ── Retroalimentación de presencia y numérica (§8.7, tipos 1 y 2) ─────
+  //
+  // Reglas deterministas (redactadas en la fase 1, sin fuente). Cada frase
+  // cita lo que encontró en la bitácora; si no lo encuentra, empieza con
+  // «No encontré». Nunca dice «No explicaste» ni asigna un nivel.
+  //
+  //   Parámetros: un símbolo de reglas_presencia.parametros cuenta si
+  //   aparece como palabra suelta (mayúsculas y minúsculas importan; m_E
+  //   vale también como mE, p0 como p₀). Las letras que también son
+  //   palabras del español (a, e, o, u, y) cuentan solo junto a un signo
+  //   (=, +, −, ·, *, /, paréntesis) o entre comillas. También cuenta el
+  //   nombre del parámetro tal como lo muestra la tabla («intercepto de la
+  //   demanda»), sin tildes ni mayúsculas.
+  //   Unidad: una palabra de reglas_presencia.unidades, en singular o plural.
+  //   Número: un número del texto que coincide, con la tolerancia de §7.1,
+  //   con uno de tus valores (parámetros o derivados).
+
+  var LETRAS_PALABRA = ['a', 'e', 'o', 'u', 'y', 'A', 'E', 'O', 'U', 'Y'];
+  var SUBINDICES = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
+
+  function sinTildes(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function escapar(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function plural(p) { return /[aeiouáéíóú]$/i.test(p) ? p + 's' : p + 'es'; }
+
+  function textoPresencia(texto) {
+    return String(texto == null ? '' : texto).normalize('NFC').replace(/[₀-₉]/g, function (c) { return SUBINDICES[c]; })
+      .replace(/\u2217/g, '*').replace(/\u2212/g, '-');
+  }
+
+  function variantes(simbolo) {
+    var v = [simbolo];
+    if (simbolo.indexOf('_') >= 0) v.push(simbolo.replace('_', ''));
+    return v;
+  }
+
+  function mencionaSimbolo(t, simbolo) {
+    var cuerpo = variantes(simbolo).map(escapar).join('|');
+    var borde = '[\\p{L}\\p{N}_]';
+    if (LETRAS_PALABRA.indexOf(simbolo) < 0) {
+      return new RegExp('(^|[^\\p{L}\\p{N}_])(' + cuerpo + ')(?!' + borde + ')', 'u').test(t);
+    }
+    var signo = '[=+\\-·*/×()]';
+    return new RegExp('(' + signo + '\\s*(' + cuerpo + ')(?!' + borde + '))|' +
+      '((^|[^\\p{L}\\p{N}_])(' + cuerpo + ')\\s*' + signo + ')|' +
+      '([«"“\'](' + cuerpo + ')[»"”\'])', 'u').test(t);
+  }
+
+  // Nombre de cada símbolo tal como lo muestra la tabla: «Intercepto de la demanda (a)».
+  function nombres(r) {
+    var n = {};
+    (r.visibles || []).concat(r.fijos || []).forEach(function (x) {
+      var m = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(x.etiqueta);
+      if (m) n[x.clave] = sinTildes(m[1]);
+    });
+    return n;
+  }
+
+  /** Símbolos de la ruta que aparecen en el texto, en el orden de la ruta. */
+  function parametrosMencionados(texto, r) {
+    if (!r.reglas_presencia) return [];
+    var t = textoPresencia(texto), plano = sinTildes(t), nom = nombres(r);
+    return r.reglas_presencia.parametros.filter(function (s) {
+      return mencionaSimbolo(t, s) || (nom[s] && plano.indexOf(nom[s]) >= 0);
+    });
+  }
+
+  /** La primera unidad de la ruta que aparece en el texto, como la escribió el estudiante, o null. */
+  function unidadMencionada(texto, r) {
+    if (!r.reglas_presencia) return null;
+    var t = textoPresencia(texto), plano = sinTildes(t);
+    var hallada = null, pos = Infinity;
+    r.reglas_presencia.unidades.forEach(function (u) {
+      var base = sinTildes(u);
+      var m = new RegExp('(^|[^\\p{L}])(' + escapar(base) + '(s|es)?)(?![\\p{L}])', 'u').exec(plano);
+      if (m && m.index < pos) { pos = m.index; hallada = t.substr(m.index + m[1].length, m[2].length); }
+    });
+    return hallada;
+  }
+
+  function valoresDelEjercicio(b) {
+    var v = valores(b) || {}, lista = [];
+    Object.keys(v).forEach(function (k) {
+      var x = v[k];
+      var n = x && typeof x === 'object' && x.valor ? x.valor() : typeof x === 'number' ? x : NaN;
+      if (Number.isFinite(n)) lista.push(n);
+    });
+    (ruta(b).fijos || []).forEach(function (f) { if (typeof f.valor === 'number') lista.push(f.valor); });
+    return lista;
+  }
+
+  /** Números del texto que coinciden con uno de tus valores, como los escribiste, sin repetir. */
+  function numerosDelEjercicio(texto, b) {
+    var mios = valoresDelEjercicio(b), vistos = {}, hallados = [];
+    (textoPresencia(texto).match(/-?\$?\d[\d.,]*(\/\d+)?/g) || []).forEach(function (s) {
+      var limpio = s.replace(/[.,]+$/, '');
+      var x = leerNumero(limpio);
+      if (!Number.isFinite(x) || vistos[limpio]) return;
+      if (mios.some(function (m) { return cerca(x, m); })) { vistos[limpio] = true; hallados.push(limpio); }
+    });
+    return hallados;
+  }
+
+  function lista(xs) {
+    if (xs.length < 2) return xs.join('');
+    return xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1];
+  }
+
+  /** Retroalimentación de presencia sobre una narración (primera o revisada). */
+  function retroNarracion(b, texto) {
+    var r = ruta(b), out = [];
+    var ps = parametrosMencionados(texto, r);
+    out.push(ps.length ? 'Tu narración menciona estos parámetros: ' + ps.join(', ') + '.'
+      : 'No encontré en tu narración los parámetros de este ciclo (' + r.reglas_presencia.parametros.join(', ') + ').');
+    var u = unidadMencionada(texto, r);
+    var ej = r.reglas_presencia.unidades.slice(0, 2).map(function (x) { return '«' + plural(x) + '»'; });
+    out.push(u ? 'Encontré una unidad de medida: «' + u + '».'
+      : 'No encontré una unidad de medida (por ejemplo, ' + ej.join(' o ') + ').');
+    var ns = numerosDelEjercicio(texto, b);
+    out.push(ns.length === 1 ? 'Encontré un número de tu ejercicio: ' + ns[0] + '.'
+      : ns.length ? 'Encontré números de tu ejercicio: ' + lista(ns) + '.'
+        : 'No encontré un número de tu ejercicio.');
+    return out;
+  }
+
+  var PARTES_SALIDA = [['recomendacion', 'qué recomiendas'], ['sacrificio', 'qué se sacrifica'],
+    ['condicion_de_cambio', 'qué te haría cambiar de recomendación']];
+
+  /** Retroalimentación de presencia sobre la salida (paso 7). */
+  function retroSalida(b) {
+    var s = b.pasos.salida, out = [];
+    PARTES_SALIDA.forEach(function (p) {
+      out.push(textoCanonico(s[p[0]]) ? 'Tu salida dice ' + p[1] + ': sí.' : 'No encontré en tu salida ' + p[1] + '.');
+    });
+    var falta = [['dato_valor', 'el valor'], ['dato_fuente', 'la fuente'], ['dato_fecha', 'la fecha']]
+      .filter(function (d) { return !textoCanonico(s[d[0]]); }).map(function (d) { return d[1]; });
+    out.push(falta.length ? 'No encontré ' + lista(falta) + ' del dato chileno que usaste.'
+      : 'Tu salida cita el dato chileno con valor, fuente y fecha.');
+    return out;
+  }
+
+  /** Paso 4: lo que calculaste (último intento del paso 3) frente a lo que leíste en el laboratorio. */
+  function retroContraste(b) {
+    var r = ruta(b), v = valores(b), c = b.pasos.contraste, out = [];
+    r.contraste.forEach(function (id) {
+      var leido = leerNumero(c.valores_leidos[id]);
+      var item = b.pasos.formalizacion.items[id];
+      if (!Number.isFinite(leido) || !item || !item.intentos.length) return;
+      var mio = item.intentos[item.intentos.length - 1];
+      var q = r.preguntas.filter(function (x) { return x.id === id; })[0];
+      out.push(rellenar(q.texto, v).replace(/[.?]$/, '') + ': calculaste ' + mostrar(mio) + ' y leíste ' +
+        mostrar(leido) + ' en el laboratorio. ' + (cerca(leido, mio) ? 'Coinciden.' : 'No coinciden.'));
+    });
+    return out;
+  }
+
+  /**
+   * Toda la retroalimentación que la app muestra en este momento, por paso.
+   * La exportación la guarda como retroalimentacion_mostrada. Contraste:
+   * cuando hay valores leídos; narración: cuando está sellada; salida:
+   * cuando escribiste algo; revisión: cuando hay narración revisada.
+   */
+  function retroalimentacion(b) {
+    var out = { contraste: [], narracion_primera: [], salida: [], revision: [] };
+    if (!b.parametros) return out;
+    out.contraste = retroContraste(b);
+    var n = b.pasos.narracion_primera;
+    if (n.sellada_en) out.narracion_primera = retroNarracion(b, n.texto);
+    var s = b.pasos.salida;
+    if (habilitado(b, 'salida') && PARTES_SALIDA.some(function (p) { return textoCanonico(s[p[0]]); })) out.salida = retroSalida(b);
+    if (b.revision) {
+      out.revision = retroNarracion(b, b.revision.narracion_revisada);
+      if (b.revision.alerta === 'cambio_alto_sin_registro') out.revision.push(MENSAJE_ALERTA);
+    }
+    return out;
+  }
+
+  /** La lista plana, en orden de pasos, para retroalimentacion_mostrada. */
+  function retroalimentacionMostrada(b) {
+    var r = retroalimentacion(b);
+    return [].concat(r.contraste, r.narracion_primera, r.salida, r.revision);
+  }
+
   // ── Borrador en el navegador (§8.9) ───────────────────────────────────
 
   function claveBorrador(ciclo, codigo) { return PREFIJO + 'C' + (ciclo < 10 ? '0' : '') + ciclo + ':' + codigo; }
@@ -501,5 +781,12 @@
     fijarSesion: fijarSesion, valores: valores, sellarPrediccion: sellarPrediccion, seguirSinSellar: seguirSinSellar,
     intentar: intentar, escribir: escribir, sellarNarracion: sellarNarracion,
     claveBorrador: claveBorrador, Almacen: Almacen, puedeAbrir: puedeAbrir,
+    UMBRAL_CAMBIO: UMBRAL_CAMBIO, USO_IA_CAMPOS: USO_IA_CAMPOS, NIVELES: NIVELES, MENSAJE_ALERTA: MENSAJE_ALERTA,
+    palabrasNormalizadas: palabrasNormalizadas, proporcionCambio: proporcionCambio, registroIACompleto: registroIACompleto,
+    revisionAbierta: revisionAbierta, escribirRevision: escribirRevision, escribirUsoIA: escribirUsoIA,
+    autoevaluacionAbierta: autoevaluacionAbierta, escribirAutoevaluacion: escribirAutoevaluacion,
+    parametrosMencionados: parametrosMencionados, unidadMencionada: unidadMencionada, numerosDelEjercicio: numerosDelEjercicio,
+    retroNarracion: retroNarracion, retroSalida: retroSalida, retroContraste: retroContraste,
+    retroalimentacion: retroalimentacion, retroalimentacionMostrada: retroalimentacionMostrada,
   };
 });

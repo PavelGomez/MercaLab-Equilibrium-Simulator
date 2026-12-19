@@ -346,3 +346,39 @@ describe('borrador en el navegador (§8.9)', () => {
     assert.equal(T.habilitado(b2, 'prediccion'), true);
   });
 });
+
+describe('revisión y retroalimentación (§8.5, §8.7, Anexo C)', () => {
+  const R = require('../rutas-ciclos.js').INTRO_ROUTES;
+
+  test('proporción de cambio: 1 − Jaccard sobre bigramas, dos decimales', () => {
+    assert.equal(T.proporcionCambio('El precio sube', 'el precio SUBE'), 0);
+    assert.equal(T.proporcionCambio('a b c d', 'w x y z'), 1);
+    assert.equal(T.proporcionCambio('', ''), 0);
+  });
+
+  test('registro de IA completo: «No usé IA» o las cinco respuestas', () => {
+    assert.equal(T.registroIACompleto({ declarado: 'no_use' }), true);
+    assert.equal(T.registroIACompleto({ declarado: 'si', herramienta: 'x', pedido: 'x', respuesta: 'x', aceptado: 'x' }), false);
+    assert.equal(T.registroIACompleto(null), false);
+  });
+
+  test('presencia: símbolos, nombres, letras que son palabras, unidad', () => {
+    const r = R[4];
+    assert.deepEqual(T.parametrosMencionados('P = (a − c)/(b + d); la helada mueve m.', r), ['a', 'b', 'c', 'd', 'm']);
+    assert.deepEqual(T.parametrosMencionados('a la distribuidora le conviene esperar', r), []);
+    assert.deepEqual(T.parametrosMencionados('El intercepto de la demanda fija el máximo.', r), ['a']);
+    assert.equal(T.unidadMencionada('bajan 12 toneladas', r), 'toneladas');
+    assert.equal(T.unidadMencionada('sube mucho', r), null);
+  });
+
+  test('las frases nunca dicen «No explicaste» y lo que falta empieza con «No encontré»', () => {
+    const b = { ciclo: 4, parametros: null, pasos: { salida: {} } };
+    b.parametros = { valores: { Ps: 24, Qs: 300, b: 4, d: 10, m: 3, s: 4 } };
+    const msgs = T.retroNarracion(b, 'sube').concat(T.retroSalida(b));
+    for (const m of msgs) {
+      assert.doesNotMatch(m, /No explicaste|nivel/);
+      if (!/^Tu |^Encontré/.test(m)) assert.match(m, /^No encontré/);
+    }
+    assert.match(T.retroNarracion(b, 'Sube 3 cientos de pesos por kilo.')[2], /^Encontré un número de tu ejercicio: 3\./);
+  });
+});
