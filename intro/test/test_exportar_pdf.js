@@ -87,6 +87,27 @@ describe('bitácora .pdf (§8.8)', () => {
     assert.ok(plano(t).includes(plano(Pdf.NOTA_CARACTERES)));
   });
 
+  // Bitácora exportada en Safari por Pável (19-12-2026) en «Probar un ciclo»,
+  // Ciclo 4, con la predicción sin sellar: el PDF no se creaba porque la
+  // lectura del .md rechazaba el código de demostración.
+  const DEMO = fs.readFileSync(path.join(__dirname, 'fixtures', 'C04_demostracion_sin_sellar.md'), 'utf8');
+
+  test('la bitácora del modo demostración también da su PDF', () => {
+    const r = Pdf.construir(jsPDF, FUENTE, DEMO);
+    const t = plano(textoDelPdf(r.doc.output()));
+    assert.ok(t.includes('Código: IE27-DEMO-0000'));
+    assert.ok(t.includes('(demostración)'));
+    assert.ok(t.includes('2 · Predicción (sin sellar)'));
+    assert.equal(r.reemplazados, 0);
+  });
+
+  test('cargar una bitácora anterior sigue rechazando la de demostración', () => {
+    assert.equal(B.importarMd(DEMO).ok, false);
+    assert.equal(B.importarMd(DEMO, { demostracion: true }).ok, true);
+    const enSala = DEMO.replace('  modo: "demostracion"', '  modo: "en_sala"');
+    assert.equal(B.importarMd(enSala, { demostracion: true }).ok, false, 'el código de demostración exige el modo demostración');
+  });
+
   test('nombre del archivo: el mismo del .md', () => {
     assert.equal(Pdf.nombreArchivo({ ciclo: 4, codigo: 'IE27-7KQM-4RTD' }), 'MercaLab_Intro_C04_IE27-7KQM-4RTD.pdf');
   });

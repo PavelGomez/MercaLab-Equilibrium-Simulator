@@ -291,7 +291,11 @@
    * Lee una bitácora exportada. Devuelve {ok, datos, huella_ok, aviso}.
    * ok: es una bitácora de este esquema; huella_ok: no cambió desde que se exportó.
    */
-  function importarMd(texto) {
+  // opciones.demostracion: acepta también una bitácora del modo demostración
+  // (código IE27-DEMO-0000 y sesión en modo «demostracion»). Solo la usa el
+  // PDF, que se arma desde el .md recién exportado; cargar una bitácora
+  // anterior sigue rechazándolas.
+  function importarMd(texto, opciones) {
     texto = normalizar(texto);
     var m = /^---\n([\s\S]*?\n)---\n/.exec(texto);
     if (!m) return { ok: false, aviso: 'Este archivo no es una bitácora de MercaLab.' };
@@ -300,7 +304,8 @@
     if (!d || typeof d.schema !== 'string' || d.schema.indexOf('mercalab-intro-bitacora/1.') !== 0) {
       return { ok: false, aviso: 'Este archivo no es una bitácora de MercaLab.' };
     }
-    if (!Rutas.INTRO_ROUTES[d.ciclo] || !T.validarCodigo(d.codigo).ok || !d.pasos) {
+    var demo = !!(opciones && opciones.demostracion && d.sesion && d.sesion.modo === 'demostracion');
+    if (!Rutas.INTRO_ROUTES[d.ciclo] || !T.validarCodigo(d.codigo, { demostracion: demo }).ok || !d.pasos) {
       return { ok: false, aviso: 'La bitácora no tiene ciclo, código o pasos válidos.' };
     }
     var huellaOk = typeof d.huella_archivo === 'string' && Gen.sha256Hex(sinLineaHuella(texto)) === d.huella_archivo;

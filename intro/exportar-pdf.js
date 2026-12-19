@@ -71,7 +71,7 @@
    * @returns {{doc, reemplazados: number}}
    */
   function construir(JsPDF, fuenteBase64, md) {
-    var r = B.importarMd(md);
+    var r = B.importarMd(md, { demostracion: true });
     if (!r.ok) throw new Error(r.aviso || 'Bitácora ilegible.');
     var d = r.datos;
     var cuerpo = md.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/^---\n[\s\S]*?\n---\n/, '');
