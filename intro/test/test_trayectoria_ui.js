@@ -132,6 +132,16 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
     assert.deepEqual(cerrados, T.PASOS.slice(1), 'los pasos bloqueados esconden su contenido');
   });
 
+  test('la situación trae el dato chileno del ciclo, con fuente y fecha (§8.10)', () => {
+    assert.equal(texto(t, 'tituloDatoCaso'), 'Dato chileno');
+    const d = texto(t, 'datoCaso');
+    assert.match(d, /Uva Thompson seedless de primera en el mercado mayorista Lo Valledor/);
+    assert.match(d, /20\.000 pesos por bandeja de 8 kg/);
+    assert.match(d, /Fuente: ODEPA, boletín diario de precios mayoristas\. Dato de 06-07-2026\. Verificado el 17-12-2026\./);
+    assert.equal(t.$('datoCaso').querySelector('a'), null, 'sin enlace mientras el JSON no traiga uno');
+    assert.ok(t.$('textoSituacion').compareDocumentPosition(t.$('datoCaso')) & t.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   test('situación leída abre la predicción; la sesión se valida', () => {
     t.clic('btnLei');
     assert.equal(texto(t, 'estado-situacion'), 'Completo');

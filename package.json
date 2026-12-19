@@ -12,7 +12,8 @@
   },
   "scripts": {
     "test": "node --test test/test_*.js intro/test/test_*.js",
-    "instantanea": "node test/helpers/generar_instantanea.js"
+    "instantanea": "node test/helpers/generar_instantanea.js",
+    "casos": "node tools/casos/generar.js"
   },
   "devDependencies": {
     "jsdom": "^26.1.0"

@@ -19,6 +19,9 @@ h3 { font-size:1rem; margin:1em 0 .3em; color:var(--navy); }
 p { margin:.4em 0; }
 .tarjeta { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin:14px 0; }
 .nota { color:var(--muted); font-size:.95rem; }
+.dato-caso { border-left:4px solid var(--navy); background:#f4f7fb; padding:6px 12px; border-radius:6px; margin:10px 0; overflow-wrap:anywhere; }
+.dato-caso h3 { margin:.3em 0; font-size:1rem; }
+.dato-caso .cifra { font-size:1.15rem; font-weight:600; margin:.2em 0; }
 button, .boton { font:inherit; font-weight:700; border-radius:10px; border:1px solid var(--navy); background:var(--navy); color:#fff;
   padding:10px 16px; cursor:pointer; min-height:44px; text-decoration:none; display:inline-block; }
 button.sec, .boton.sec { background:var(--suave); color:var(--navy); border-color:#bcd0ee; }
@@ -220,6 +223,8 @@ footer a { color:#555; }
 <script src="bitacora.js"></script>
 <script src="exportar-pdf.js"></script>
 <script src="andamiaje.js"></script>
+<script src="casos.js"></script>
+<script src="data/casos-chile-2027.js"></script>
 <script>
 (function () {
   'use strict';
@@ -611,6 +616,15 @@ footer a { color:#555; }
     var c1 = seccionPaso('situacion', 0);
     if (r.situacion_titulo) c1.appendChild(el('h3', { id: 'tituloSituacion', text: r.situacion_titulo }));
     c1.appendChild(el('p', { id: 'textoSituacion', text: r.situacion }));
+    var caso = window.MercaLabCasos && MercaLabCasos.visible(window.MercaLabCasosChile, b.ciclo);
+    if (caso) {
+      var tc = MercaLabCasos.textos(caso, MercaLabFormato.numero);
+      c1.appendChild(el('aside', { class: 'dato-caso', id: 'datoCaso', 'aria-labelledby': 'tituloDatoCaso' }, [
+        el('h3', { id: 'tituloDatoCaso', text: 'Dato chileno' }),
+        el('p', { text: tc.descripcion }),
+        el('p', { class: 'cifra', text: tc.cifra }),
+        el('p', { class: 'nota', text: tc.fuente })].concat(tc.url ? [el('p', { class: 'nota' }, [el('a', { href: tc.url, rel: 'noopener', text: 'Ver la fuente' })])] : [])));
+    }
     if (A.CICLOS[b.ciclo]) c1.appendChild(lecturaSituacion(A.CICLOS[b.ciclo]));
     var bLei = el('button', { type: 'button', id: 'btnLei', text: 'Leí la situación' });
     bLei.addEventListener('click', function () { T.leerSituacion(b); guardar(); actualizar(); });
