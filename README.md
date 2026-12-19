@@ -9,6 +9,13 @@ Sitio web: https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/
 **Institución:** Universidad Finis Terrae
 **Año:** 2026
 
+## Trayectoria 2027
+
+[Introducción a la Economía · Trayectoria 2027](https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/intro/)
+(`intro/index.html`): el ciclo de siete pasos de cada semana del curso
+2027-1, con código de estudiante, bitácora exportable (.md y .pdf) y un modo
+de demostración que no guarda nada.
+
 ## Qué hace
 
 - Modela demanda y oferta con 11 parámetros editables

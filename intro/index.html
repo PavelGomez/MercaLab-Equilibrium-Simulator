@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trayectoria · MercaLab · Introducción a la Economía 2027-1</title>
+<title>Introducción a la Economía · Trayectoria 2027</title>
+<meta name="description" content="Un ciclo de siete pasos por semana con MercaLab: situación, predicción sellada, formalización con parámetros personales, contraste en el laboratorio, narración, transferencia y salida con bitácora. Introducción a la Economía 2027-1, Universidad Finis Terrae.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/intro/">
+<meta property="og:title" content="Introducción a la Economía · Trayectoria 2027">
+<meta property="og:description" content="Un ciclo de siete pasos por semana con MercaLab. Se puede probar sin registrarse: nada sale del navegador.">
+<meta property="og:image" content="https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_CL">
+<meta property="og:site_name" content="MercaLab · Pável Gómez Valera">
+<link rel="canonical" href="https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/intro/">
 <style>
 :root {
   --bg:#f4f7fb; --card:#ffffff; --line:#d7deea; --ink:#1f2a37; --muted:#5d6b7c; --navy:#183153;
@@ -41,7 +52,7 @@ legend { font-weight:700; padding:0 4px; }
 .bien { color:var(--ok); font-weight:700; }
 .mal { color:var(--mal); font-weight:700; }
 .consentimiento { border:1px solid var(--line); border-radius:10px; padding:4px 14px; background:#fbfcfe; }
-.consentimiento h3 { margin-top:.8em; }
+.consentimiento h4 { margin-top:.8em; font-size:1rem; color:var(--navy); }
 .lista-ciclos { list-style:none; padding:0; margin:0; }
 .lista-ciclos li { margin:8px 0; }
 .lista-ciclos button { width:100%; text-align:left; background:#fff; color:var(--ink); border-color:var(--line); font-weight:400; }
@@ -76,6 +87,14 @@ details.andamiaje[open] > summary { border-bottom:1px solid var(--line); margin-
 .demo { background:#fff1f2; border:1px solid #fecdd3; padding:8px 12px; border-radius:10px; }
 footer { text-align:center; padding:16px; font-size:.85rem; color:#555; border-top:1px solid #e5e7eb; margin-top:32px; }
 footer a { color:#555; }
+/* Portada (§11) */
+.pasos7 { list-style:none; counter-reset:paso; padding:0; margin:12px 0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap:10px; }
+.pasos7 li { counter-increment:paso; border:1px solid #bcd0ee; background:var(--suave); border-radius:10px; padding:8px 10px 8px 44px; position:relative; min-height:44px; }
+.pasos7 li::before { content:counter(paso); position:absolute; left:10px; top:8px; width:24px; height:24px; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; font-size:.85rem; display:flex; align-items:center; justify-content:center; }
+.pasos7 li strong { color:var(--navy); }
+.pasos7 .min { display:block; color:var(--muted); font-size:.85rem; }
+.esta-semana { border-left:4px solid var(--ok); background:#ecfdf5; padding:8px 12px; border-radius:6px; margin:10px 0; }
+.tabla-ciclos td:first-child { white-space:nowrap; }
 [hidden] { display:none !important; }
 </style>
 </head>
@@ -85,13 +104,61 @@ footer a { color:#555; }
   <p id="avisoAlmacen" class="aviso" role="status" hidden>Este navegador no permite guardar borradores (por ejemplo, en una ventana privada). Lo que escribas se pierde si cierras o recargas la página.</p>
   <p id="bandaDemo" class="demo" hidden>Modo demostración: nada de lo que hagas se guarda. Para trabajar de verdad, recarga la página.</p>
 
+  <!-- ── Portada para visitantes y estudiantes (§11) ── -->
+  <section id="portada" aria-labelledby="tPortada">
+    <h1 id="tPortada">Introducción a la Economía · Trayectoria 2027</h1>
+    <p>Cada semana de clases hay un ciclo de siete pasos con MercaLab, completo en la sesión de 150 minutos. Al terminar, cada estudiante exporta su bitácora del ciclo y la sube a Efinis.</p>
+    <p id="estaSemana" class="esta-semana"></p>
+
+    <div class="tarjeta">
+      <h2 id="tPasos">El ciclo de siete pasos</h2>
+      <ol class="pasos7" aria-labelledby="tPasos">
+        <li><strong>Situación.</strong> Un caso con una decisión que tomar.</li>
+        <li><strong>Predicción sellada.</strong> Lo que crees que pasará, antes de calcular. Queda sellada.</li>
+        <li><strong>Formalización.</strong> El modelo con tus parámetros personales.</li>
+        <li><strong>Contraste en el laboratorio.</strong> MercaLab, con tus parámetros.</li>
+        <li><strong>Primera narración.</strong> En la sala y sin IA: el mecanismo en tus palabras.</li>
+        <li><strong>Transferencia.</strong> El mismo razonamiento en un caso nuevo.</li>
+        <li><strong>Salida.</strong> Tu recomendación y la exportación de la bitácora.</li>
+      </ol>
+    </div>
+
+    <div class="tarjeta">
+      <h2 id="tCalendario">Los 13 ciclos del semestre</h2>
+      <div class="desborde">
+        <table class="tabla tabla-ciclos" aria-labelledby="tCalendario">
+          <thead><tr><th scope="col">Ciclo</th><th scope="col">Clases</th><th scope="col">Tema</th><th scope="col">Laboratorio</th><th scope="col">Estado</th></tr></thead>
+          <tbody id="tablaCiclos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Tus datos</h2>
+      <ul>
+        <li>MercaLab no te pide tu nombre, tu RUT ni tu correo: trabajas con un código que MercaLab genera al azar.</li>
+        <li>MercaLab no envía datos a ningún servidor. Todo queda en tu navegador hasta que tú exportas la bitácora y la subes a Efinis.</li>
+        <li>El profesor y los ayudantes corrigen tus bitácoras por código, sin saber de quién son.</li>
+        <li>Los informes del curso muestran resultados de grupo, sin nombres ni códigos, y nunca de grupos de menos de cinco estudiantes.</li>
+      </ul>
+      <p class="nota">El texto completo aparece cuando generas tu código, antes de descargar tu registro.</p>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Para quién es</h2>
+      <p>Para los estudiantes de Introducción a la Economía 2027-1 (Ingeniería Comercial, Facultad de Economía y Negocios, Universidad Finis Terrae): generan su código una vez y hacen un ciclo cada semana.</p>
+      <p>Para quien quiera verlo funcionar: «Probar un ciclo» abre cualquier ruta con el código de demostración IE27-DEMO-0000 y la sesión DEMO. Nada de lo que hagas se guarda, y las bitácoras que exportes quedan marcadas como demostración.</p>
+      <div class="acciones"><button type="button" id="btnDemo" class="sec">Probar un ciclo</button></div>
+    </div>
+  </section>
+
   <!-- ── Registro (§8.2) ── -->
   <section id="pantRegistro" aria-labelledby="tRegistro">
-    <h1 id="tRegistro">Tu código</h1>
+    <h2 id="tRegistro">Tu código</h2>
     <p>Tu código reemplaza tu nombre en todas tus bitácoras. MercaLab lo genera al azar; tú no lo eliges.</p>
 
     <div class="tarjeta">
-      <h2>Es mi primera vez</h2>
+      <h3>Es mi primera vez</h3>
       <div class="acciones"><button type="button" id="btnGenerar">Generar mi código</button></div>
       <div id="avisoSegundo" class="aviso" hidden>
         <p>Ya tienes un código. Si generas otro, avísale al profesor antes de entregar tu próxima bitácora.</p>
@@ -103,9 +170,9 @@ footer a { color:#555; }
         <p class="codigo" id="codigoNuevo"></p>
         <p>Antes de descargar tu registro, lee cómo se usan tus datos.</p>
         <div class="consentimiento" id="consentimiento">
-          <h3>Tus datos en Introducción a la Economía 2027-1</h3>
+          <h4>Tus datos en Introducción a la Economía 2027-1</h4>
           <p>Este semestre trabajas cada semana con MercaLab y cada semana guardas una bitácora. Este texto te explica qué datos quedan registrados, para qué se usan, quién los ve y qué decides tú.</p>
-          <h3>1. Qué datos se registran</h3>
+          <h4>1. Qué datos se registran</h4>
           <ul>
             <li>Tu código, que MercaLab genera al azar. MercaLab no te pide tu nombre, tu RUT ni tu correo.</li>
             <li>Lo que escribes en cada ciclo: tu predicción, tus cálculos, tus narraciones y tu recomendación.</li>
@@ -113,22 +180,22 @@ footer a { color:#555; }
             <li>Tu registro de uso de IA, si la usaste en la revisión.</li>
           </ul>
           <p>MercaLab no envía datos a ningún servidor. Todo queda en tu navegador hasta que tú exportas la bitácora y la subes a Efinis.</p>
-          <h3>2. Para qué se usan</h3>
+          <h4>2. Para qué se usan</h4>
           <ul>
             <li><strong>Para calificar la trayectoria documentada</strong> (6 % de la nota del curso). Es parte de la evaluación, igual que una prueba.</li>
             <li><strong>Para darte retroalimentación</strong> sobre cómo avanzas.</li>
             <li><strong>Para mejorar el curso y la carrera.</strong> Al final del semestre se prepara un informe con resultados de grupo, sin nombres ni códigos, y nunca de grupos de menos de cinco estudiantes.</li>
             <li><strong>Para investigación educativa, solo si tú lo autorizas.</strong> En ese caso se usarían datos anónimos, y solo después de que un comité de ética apruebe el estudio.</li>
           </ul>
-          <h3>3. Quién ve tus datos</h3>
+          <h4>3. Quién ve tus datos</h4>
           <p>El profesor y los ayudantes. Corrigen tus bitácoras por código, sin saber de quién son. Tu nombre se une con tu código solo cuando se ingresan las notas. Efinis registra quién subió cada archivo, como en cualquier entrega del curso.</p>
           <p>Si se usa una herramienta de IA para analizar bitácoras, se usa solo con archivos sin nombre.</p>
-          <h3>4. Cuánto tiempo se guardan</h3>
+          <h4>4. Cuánto tiempo se guardan</h4>
           <p>Tus bitácoras con código se guardan hasta que termina el plazo de recorrección del semestre. Después, los códigos se reemplazan por otros y se destruye la lista que une códigos y nombres. Desde ese momento, nadie puede saber de quién es cada bitácora.</p>
-          <h3>5. Tus derechos</h3>
+          <h4>5. Tus derechos</h4>
           <p>Puedes pedirle al profesor ver los datos asociados a tu código y corregir lo que esté mal. Una vez cerradas las notas, puedes pedir que se eliminen. Si autorizas el uso en investigación, puedes retirar esa autorización cuando quieras, sin dar explicaciones y sin ninguna consecuencia.</p>
           <p>Este procedimiento sigue la Ley 19.628, vigente durante este semestre, y el estándar de la Ley 21.719, que entra en vigencia el 15 de octubre de 2027.</p>
-          <h3>6. Lo que decides tú</h3>
+          <h4>6. Lo que decides tú</h4>
           <fieldset>
             <legend>¿Autorizas que tus datos, anonimizados, se usen en investigación educativa aprobada por un comité de ética?</legend>
             <label class="opcion"><input type="radio" name="investigacion" value="si"> Sí, lo autorizo.</label>
@@ -147,7 +214,7 @@ footer a { color:#555; }
     </div>
 
     <div class="tarjeta">
-      <h2>Ya tengo un código</h2>
+      <h3>Ya tengo un código</h3>
       <label for="codigoManual">Escribe tu código</label>
       <input type="text" id="codigoManual" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="IE27-XXXX-XXXX">
       <div class="acciones"><button type="button" id="btnUsarCodigo">Usar este código</button></div>
@@ -156,7 +223,6 @@ footer a { color:#555; }
       <p id="avisoCodigo" class="aviso" role="alert"></p>
     </div>
 
-    <div class="acciones"><button type="button" id="btnDemo" class="sec">Probar en modo demostración</button></div>
   </section>
 
   <!-- ── Ciclos ── -->
@@ -208,6 +274,7 @@ footer a { color:#555; }
   </section>
 </main>
 <footer>
+  <p id="identidad">Introducción a la Economía · Profesor Pável Gómez Valera · 2027</p>
   © 2026 Pável Gómez · Universidad Finis Terrae ·
   <a href="../LICENSE_MercaLab.pdf" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a><br>
   MercaLab Equilibrium Simulator® · marca registrada en Chile (INAPI, registro 1509494, clase 41) ·
@@ -259,6 +326,7 @@ footer a { color:#555; }
   }
   function mostrarPantalla(id) {
     ['pantRegistro', 'pantCiclos', 'pantCiclo'].forEach(function (p) { $(p).hidden = p !== id; });
+    $('portada').hidden = id !== 'pantRegistro';
     window.scrollTo(0, 0);
   }
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -275,6 +343,46 @@ footer a { color:#555; }
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
+
+  // ── Portada (§11): calendario de los 13 ciclos y el ciclo de esta semana ──
+  function masDias(iso, n) {
+    var p = iso.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n));
+    return d.toISOString().slice(0, 10);
+  }
+  function estadoPublico(r) {
+    if (r.estado !== 'publicada') return 'Disponible desde el ' + fechaLarga(r.disponible_desde) + ' (contenido en preparación)';
+    if (hoyISO() < r.disponible_desde) return 'Disponible desde el ' + fechaLarga(r.disponible_desde);
+    return 'Disponible';
+  }
+  function pintarPortada() {
+    var cuerpo = $('tablaCiclos');
+    cuerpo.textContent = '';
+    var claves = Object.keys(R).map(Number).sort(function (x, y) { return x - y; });
+    claves.forEach(function (c) {
+      var r = R[c];
+      cuerpo.appendChild(el('tr', { 'data-ciclo': c }, [
+        el('td', { text: String(c) }),
+        el('td', { text: 'Semana ' + r.semana + ': martes ' + fechaLarga(r.fechas.martes) + ' y miércoles ' + fechaLarga(r.fechas.miercoles) }),
+        el('td', { text: r.titulo }),
+        el('td', { text: r.laboratorio && r.laboratorio.nombre ? r.laboratorio.nombre : '—' }),
+        el('td', { text: estadoPublico(r) }),
+      ]));
+    });
+    // El ciclo de esta semana va del martes al lunes siguiente.
+    var hoy = hoyISO(), actual = null, proximo = null;
+    claves.forEach(function (c) {
+      var r = R[c];
+      if (hoy >= r.fechas.martes && hoy < masDias(r.fechas.martes, 7)) actual = c;
+      if (!proximo && hoy < r.fechas.martes) proximo = c;
+    });
+    var t;
+    if (actual) t = 'Esta semana: Ciclo ' + actual + ' · ' + R[actual].titulo + ' (martes ' + fechaLarga(R[actual].fechas.martes) + ' y miércoles ' + fechaLarga(R[actual].fechas.miercoles) + ').';
+    else if (proximo === claves[0]) t = 'El primer ciclo es el martes ' + fechaLarga(R[proximo].fechas.martes) + ' de ' + R[proximo].fechas.martes.slice(0, 4) + '.';
+    else if (proximo) t = 'Esta semana no hay ciclo. El próximo es el Ciclo ' + proximo + ', el martes ' + fechaLarga(R[proximo].fechas.martes) + '.';
+    else t = 'Los 13 ciclos del semestre ya pasaron.';
+    $('estaSemana').textContent = t;
+  }
+  pintarPortada();
 
   // ── Registro ────────────────────────────────────────────────────────
   function generar() {
