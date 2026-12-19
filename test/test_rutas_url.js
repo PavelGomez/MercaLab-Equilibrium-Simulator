@@ -92,9 +92,10 @@ describe('shared/mercalab-routes.js · lectura', () => {
     assert.equal(R.leer('#/intervenciones?a=120&b=1&c=-30&d=2&panel=impuestos').valores.panel, 'impuestos');
   });
 
-  test('la bandera resuelve=1 se lee aunque el modo no esté publicado', () => {
-    // §7.1: la Trayectoria la necesita. Mientras el modo no exista, se lee y
-    // no se usa; lo que no puede pasar es que invalide el enlace.
+  test('la bandera resuelve=1 se lee y no invalida el enlace', () => {
+    // §7.1: la Trayectoria la usa en la Ruta 4 para abrir el Comparador en
+    // «resuelve primero». Lo que hace en la pestaña se prueba en
+    // test_resuelve_primero.js.
     const r = R.leer('#/comparador?a=396&b=4&c=60&d=10&c1=18&resuelve=1');
     assert.equal(r.usarDefectos, false);
     assert.equal(r.valores.resuelve, true);
@@ -198,6 +199,8 @@ describe('cableado con index.html', () => {
       assert.equal(ml.errores.length, 0);
       const activas = [...ml.document.querySelectorAll('.section.active')].map((s) => s.id);
       assert.deepEqual(activas, ['comparador']);
+      // Abre en «resuelve primero»: las cifras están, pero ocultas.
+      assert.equal(ml.document.getElementById('comparador').classList.contains('rp-oculto'), true);
       const base = ml.document.getElementById('cmpEqBase').textContent;
       const post = ml.document.getElementById('cmpEqPost').textContent;
       assert.match(base, /24/, `equilibrio base: ${base}`);

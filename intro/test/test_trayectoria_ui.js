@@ -219,7 +219,9 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
     assert.equal(a.getAttribute('target'), '_blank');
     assert.equal(a.getAttribute('rel'), 'noopener');
     assert.equal(a.textContent, 'Abrir en el laboratorio con mis parámetros');
-    assert.match(texto(t, 'alternativaLab'), /^Mientras el modo «resuelve primero» no esté en MercaLab/);
+    // Etapa 13: «resuelve primero» ya existe, así que la ruta no muestra la
+    // alternativa del Volumen II.
+    assert.equal(t.$('alternativaLab'), null);
     t.escribir('f-contraste-valores_leidos-P1', '27');
     t.escribir('f-diagnostico', 'Otro (explica).');
     assert.equal(texto(t, 'estado-contraste'), 'En curso');

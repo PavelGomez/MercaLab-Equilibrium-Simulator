@@ -106,6 +106,30 @@ nav button {
 nav button.active {
   background:var(--navy); color:#fff; border-color:var(--navy);
 }
+/* «Resuelve primero» (§7.1). visibility y no display: el diseño no salta al
+   ocultar, y lo oculto tampoco lo lee un lector de pantalla. */
+.rp-oculto .rp-oculta { visibility:hidden !important; }
+.rp { margin-top:12px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fbfcfe; }
+.rp-cabeza { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.rp-interruptor { border:1px solid var(--navy); background:#fff; color:var(--navy); padding:7px 14px; border-radius:999px; font-weight:700; cursor:pointer; }
+.rp-interruptor[aria-pressed="true"] { background:var(--navy); color:#fff; }
+.rp-interruptor[aria-pressed="true"]::before { content:"✓ "; }
+.rp-ayuda, .rp-unidad { font-size:13px; color:var(--muted); font-weight:400; }
+.rp-consigna { margin:10px 0 6px; font-size:14px; }
+.rp-campos { display:grid; gap:8px; margin:6px 0 10px; }
+.rp-campo { display:grid; grid-template-columns:minmax(0, 1fr) 9em; gap:2px 8px; align-items:center; }
+.rp-campo label { font-size:14px; font-weight:700; }
+.rp-campo input { width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #9aa9bd; border-radius:8px; font:inherit; }
+.rp-campo input[readonly] { background:#f0fdf4; border-color:#166534; }
+.rp-marca { grid-column:1 / -1; font-size:13px; font-weight:700; }
+.rp-marca:empty { display:none; }
+.rp-bien { color:#166534; } .rp-mal { color:#b91c1c; } .rp-aviso { color:#92400e; }
+.rp-acciones { display:flex; flex-wrap:wrap; gap:8px; }
+.rp-acciones button { padding:7px 14px; border-radius:10px; border:1px solid #9aa9bd; background:#fff; color:var(--ink); font-weight:700; cursor:pointer; }
+.rp-acciones .rp-comprobar { background:var(--navy); border-color:var(--navy); color:#fff; }
+.rp-acciones button:disabled { opacity:.55; cursor:default; }
+.rp-estado { margin:8px 0 0; font-size:14px; }
+.rp-estado:empty { display:none; }
 nav button.nav-grupo.contiene { border-color:var(--navy); box-shadow:inset 0 0 0 1px var(--navy); }
 nav button.nav-grupo[aria-expanded="true"] { background:var(--soft-blue); }
 nav button:focus-visible { outline:3px solid var(--navy-2); outline-offset:2px; }
@@ -1841,6 +1865,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 <script src="shared/mercalab-model.js"></script>
 <script src="shared/mercalab-routes.js"></script>
 <script src="shared/mercalab-formato.js"></script>
+<script src="shared/mercalab-resuelve.js"></script>
 <script src="intro/casos.js"></script>
 <script src="intro/data/casos-chile-2027.js"></script>
 
@@ -2642,6 +2667,11 @@ function showEquilWarning(warnEl, markets) {
 
 // Modo docente: alterna visibilidad de paneles de ayuda analítica.
 // No altera cálculos ni gráfico; solo controla la exposición de rutas analíticas.
+// «Resuelve primero» (§7.1): cada pestaña deja aquí los valores clave que
+// acaba de mostrar, para que «Comprobar» compare con el mismo número que
+// verá el estudiante al revelar. null: no hay resultado con estos valores.
+var RP_VALORES = window.RP_VALORES = {};
+
 function applyTeachingMode(mode) {
   teachingMode = mode;
   const evalMode = mode === 'evaluation';
@@ -2884,6 +2914,9 @@ function svgChart(el, series, eqPoints, title='', opts={}) {
     out += `<text x="${w/2}" y="18" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#1f2a37">${title}</text>`;
   }
 
+  // «Resuelve primero» (§7.1): lo que delata el equilibrio lleva la clase
+  // rp-oculta, también las líneas de la grilla que caen justo en P* o Q*.
+  const rpP = new Set(eqPoints.map(pt => pt.p)), rpQ = new Set(eqPoints.map(pt => pt.q));
   // Semantic Y-axis ticks: only meaningful price values
   {
     const alreadyP = new Set();
@@ -2906,7 +2939,7 @@ function svgChart(el, series, eqPoints, title='', opts={}) {
     }
     pTicks.forEach(v => {
       const py = yForP(v, pTop, h, mg);
-      out += `<line x1="${mg.l}" y1="${py}" x2="${w-mg.r}" y2="${py}" stroke="#e7edf5"/>`;
+      out += `<line ${rpP.has(v) ? 'class="rp-oculta" ' : ''}x1="${mg.l}" y1="${py}" x2="${w-mg.r}" y2="${py}" stroke="#e7edf5"/>`;
       if (!alreadyP.has(v))
         out += `<text x="${mg.l-8}" y="${py+4}" text-anchor="end" class="axis-label">${fmt(v,1)}</text>`;
     });
@@ -2928,7 +2961,7 @@ function svgChart(el, series, eqPoints, title='', opts={}) {
     }
     qTicks.forEach(v => {
       const px = xForQ(v, qTop, w, mg);
-      out += `<line x1="${px}" y1="${mg.t}" x2="${px}" y2="${h-mg.b}" stroke="#e7edf5"/>`;
+      out += `<line ${rpQ.has(v) ? 'class="rp-oculta" ' : ''}x1="${px}" y1="${mg.t}" x2="${px}" y2="${h-mg.b}" stroke="#e7edf5"/>`;
       if (!alreadyQ.has(v))
         out += `<text x="${px}" y="${h-mg.b+20}" text-anchor="middle" class="axis-label">${fmt(v,1)}</text>`;
     });
@@ -2964,10 +2997,10 @@ function svgChart(el, series, eqPoints, title='', opts={}) {
       const puntosEC = (s.poligonoEC && s.poligonoEC.length >= 3)
         ? aPuntos(s.poligonoEC)
         : `${x0},${yPdMax} ${x0},${yEqP} ${xEqQ},${yEqP}`;
-      out += `<polygon points="${puntosEC}" fill="rgba(53,92,222,0.22)" stroke="none"/>`;
+      out += `<polygon class="rp-oculta" points="${puntosEC}" fill="rgba(53,92,222,0.22)" stroke="none"/>`;
       const ecLabelX = x0 + (xEqQ - x0) * 0.22;
       const ecLabelY = yPdMax + (yEqP - yPdMax) * 0.45;
-      out += `<text x="${ecLabelX}" y="${ecLabelY}" text-anchor="middle" style="font-size:11px;fill:#355cde;font-weight:700;">EC</text>`;
+      out += `<text class="rp-oculta" x="${ecLabelX}" y="${ecLabelY}" text-anchor="middle" style="font-size:11px;fill:#355cde;font-weight:700;">EC</text>`;
     }
     // EP. Con c > 0 el polígono baja hasta el eje y pasa por (c, 0), así que la
     // condición Ps_min < eqP del triángulo ya no basta para decidir si hay área.
@@ -2977,10 +3010,10 @@ function svgChart(el, series, eqPoints, title='', opts={}) {
       const puntosEP = hayPoligonoEP
         ? aPuntos(s.poligonoEP)
         : `${x0},${yPsMin} ${x0},${yEqP} ${xEqQ},${yEqP}`;
-      out += `<polygon points="${puntosEP}" fill="rgba(15,118,110,0.22)" stroke="none"/>`;
+      out += `<polygon class="rp-oculta" points="${puntosEP}" fill="rgba(15,118,110,0.22)" stroke="none"/>`;
       const epLabelX = x0 + (xEqQ - x0) * 0.22;
       const epLabelY = yEqP - (yEqP - yPsMin) * 0.45;
-      out += `<text x="${epLabelX}" y="${epLabelY}" text-anchor="middle" style="font-size:11px;fill:#0f766e;font-weight:700;">EP</text>`;
+      out += `<text class="rp-oculta" x="${epLabelX}" y="${epLabelY}" text-anchor="middle" style="font-size:11px;fill:#0f766e;font-weight:700;">EP</text>`;
     }
   });
 
@@ -3014,18 +3047,18 @@ function svgChart(el, series, eqPoints, title='', opts={}) {
       const cy = yForP(pt.p, pTop, h, mg);
       const dc = pt.dashColor || pt.color;
       // Vertical dashed line to X-axis
-      out += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${h-mg.b}" stroke="${dc}" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>`;
+      out += `<line class="rp-oculta" x1="${cx}" y1="${cy}" x2="${cx}" y2="${h-mg.b}" stroke="${dc}" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>`;
       // Horizontal dashed line to Y-axis
-      out += `<line x1="${mg.l}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="${dc}" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>`;
+      out += `<line class="rp-oculta" x1="${mg.l}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="${dc}" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>`;
       // P* label on Y-axis (white bg for legibility)
       const pLbl = fmt(pt.p, 1);
       const pLblW = pLbl.length * 6 + 4;
-      out += `<rect x="${mg.l-8-pLblW}" y="${cy-8}" width="${pLblW}" height="13" fill="white" opacity="0.85"/>`;
-      out += `<text x="${mg.l-8}" y="${cy+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${dc};">${pLbl}</text>`;
+      out += `<rect class="rp-oculta" x="${mg.l-8-pLblW}" y="${cy-8}" width="${pLblW}" height="13" fill="white" opacity="0.85"/>`;
+      out += `<text class="rp-oculta" x="${mg.l-8}" y="${cy+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${dc};">${pLbl}</text>`;
       // Q* label on X-axis
       const qLbl = fmt(pt.q, 1);
-      out += `<rect x="${cx-12}" y="${h-mg.b+5}" width="${qLbl.length*6+4}" height="13" fill="white" opacity="0.85"/>`;
-      out += `<text x="${cx}" y="${h-mg.b+16}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${dc};">${qLbl}</text>`;
+      out += `<rect class="rp-oculta" x="${cx-12}" y="${h-mg.b+5}" width="${qLbl.length*6+4}" height="13" fill="white" opacity="0.85"/>`;
+      out += `<text class="rp-oculta" x="${cx}" y="${h-mg.b+16}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${dc};">${qLbl}</text>`;
     }
   });
 
@@ -3034,8 +3067,8 @@ function svgChart(el, series, eqPoints, title='', opts={}) {
     if (Number.isFinite(pt.q) && Number.isFinite(pt.p) && pt.q >= 0 && pt.p >= 0) {
       const cx = xForQ(pt.q, qTop, w, mg);
       const cy = yForP(pt.p, pTop, h, mg);
-      out += `<circle cx="${cx}" cy="${cy}" r="5" fill="${pt.color}"/>`;
-      out += `<text x="${cx+8}" y="${cy-8}" style="font-size:12px;font-weight:700;fill:${pt.color}">${pt.label}</text>`;
+      out += `<circle class="rp-oculta" cx="${cx}" cy="${cy}" r="5" fill="${pt.color}"/>`;
+      out += `<text class="rp-oculta" x="${cx+8}" y="${cy-8}" style="font-size:12px;font-weight:700;fill:${pt.color}">${pt.label}</text>`;
     }
   });
 
@@ -3441,6 +3474,7 @@ function populateDefaults() {
 function updateSim() {
   const p = readParams('sim');
   const m = computeMarket(p);
+  RP_VALORES.sim = { P: m.eqP, Q: m.eqQ };
 
   $('simDemandEq').textContent = `Qd = ${fmt(m.A)} - ${fmt(m.B)}·P`;
   $('simSupplyEq').textContent = `Qs = ${fmt(m.C)} + ${fmt(m.D)}·P`;
@@ -3525,6 +3559,7 @@ function updateCmp() {
 
   const mb = computeMarket(base);
   const mp = computeMarket(post);
+  RP_VALORES.cmp = { P: mp.eqP, Q: mp.eqQ };
 
   $('cmpDemandBase').textContent = `Qd = ${fmt(mb.A)} - ${fmt(mb.B)}·P`;
   $('cmpSupplyBase').textContent = `Qs = ${fmt(mb.C)} + ${fmt(mb.D)}·P`;
@@ -3674,6 +3709,12 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
   let out = `<rect width="${w}" height="${h}" fill="white"/>`;
   if (title) out += `<text x="${w/2}" y="18" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#1f2a37">${title}</text>`;
 
+  // «Resuelve primero» (§7.1): áreas, equilibrios y líneas de resultado llevan
+  // rp-oculta. Una línea con dato:true es un parámetro (el precio regulado) y
+  // queda a la vista.
+  const rpP = new Set((hlines||[]).filter(hl => !hl.dato).map(hl => hl.p).concat((eqPoints||[]).map(pt => pt.p)));
+  const rpQ = new Set((vlines||[]).filter(vl => !vl.dato).map(vl => vl.q).concat((eqPoints||[]).map(pt => pt.q)));
+  const rpc = (oculta) => oculta ? 'class="rp-oculta" ' : '';
   // Semantic Y-axis ticks: only meaningful price values
   {
     const alreadyP = new Set((hlines||[]).map(hl => hl.p).filter(Number.isFinite));
@@ -3690,7 +3731,7 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
     }
     pTicks.forEach(v => {
       const py = yP(v);
-      out += `<line x1="${mg.l}" y1="${py}" x2="${w-mg.r}" y2="${py}" stroke="#e7edf5"/>`;
+      out += `<line ${rpc(rpP.has(v))}x1="${mg.l}" y1="${py}" x2="${w-mg.r}" y2="${py}" stroke="#e7edf5"/>`;
       if (!alreadyP.has(v))
         out += `<text x="${mg.l-8}" y="${py+4}" text-anchor="end" class="axis-label">${fmt(v,1)}</text>`;
     });
@@ -3710,7 +3751,7 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
     }
     qTicks.forEach(v => {
       const px = xQ(v);
-      out += `<line x1="${px}" y1="${mg.t}" x2="${px}" y2="${h-mg.b}" stroke="#e7edf5"/>`;
+      out += `<line ${rpc(rpQ.has(v))}x1="${px}" y1="${mg.t}" x2="${px}" y2="${h-mg.b}" stroke="#e7edf5"/>`;
       if (!alreadyQ.has(v))
         out += `<text x="${px}" y="${h-mg.b+20}" text-anchor="middle" class="axis-label">${fmt(v,1)}</text>`;
     });
@@ -3723,13 +3764,13 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
   // Shaded polygons (before curves so curves appear on top)
   (polys||[]).forEach(poly => {
     const pts = poly.pts.map(([q,p]) => `${xQ(q)},${yP(p)}`).join(' ');
-    out += `<polygon points="${pts}" fill="${poly.fill}" stroke="${poly.stroke||'none'}" stroke-width="1"/>`;
+    out += `<polygon class="rp-oculta" points="${pts}" fill="${poly.fill}" stroke="${poly.stroke||'none'}" stroke-width="1"/>`;
     if (poly.label) {
       const avgQ = poly.pts.reduce((s,[q]) => s+q, 0) / poly.pts.length;
       const avgP = poly.pts.reduce((s,[,p]) => s+p, 0) / poly.pts.length;
       const lx = poly.labelX !== undefined ? xQ(poly.labelX) : xQ(avgQ);
       const ly = poly.labelY !== undefined ? yP(poly.labelY) : yP(avgP);
-      out += `<text x="${lx}" y="${ly}" text-anchor="middle" style="font-size:12px;fill:${poly.textColor||'#1f2a37'};font-weight:700;">${poly.label}</text>`;
+      out += `<text class="rp-oculta" x="${lx}" y="${ly}" text-anchor="middle" style="font-size:12px;fill:${poly.textColor||'#1f2a37'};font-weight:700;">${poly.label}</text>`;
     }
   });
 
@@ -3745,11 +3786,12 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
     if (!Number.isFinite(hl.p) || hl.p < 0 || hl.p > pT) return;
     const y = yP(hl.p);
     const dashAttr = hl.dash ? `stroke-dasharray="${hl.dash}"` : '';
-    out += `<line x1="${mg.l}" y1="${y}" x2="${w-mg.r}" y2="${y}" stroke="${hl.color}" stroke-width="${hl.width||1.5}" ${dashAttr} opacity="${hl.opacity||1}"/>`;
+    const oc = rpc(!hl.dato);
+    out += `<line ${oc}x1="${mg.l}" y1="${y}" x2="${w-mg.r}" y2="${y}" stroke="${hl.color}" stroke-width="${hl.width||1.5}" ${dashAttr} opacity="${hl.opacity||1}"/>`;
     if (hl.label) {
       const lw = hl.label.length * 6 + 8;
-      out += `<rect x="${mg.l-lw-4}" y="${y-8}" width="${lw}" height="14" fill="white" opacity="0.9"/>`;
-      out += `<text x="${mg.l-6}" y="${y+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${hl.color};">${hl.label}</text>`;
+      out += `<rect ${oc}x="${mg.l-lw-4}" y="${y-8}" width="${lw}" height="14" fill="white" opacity="0.9"/>`;
+      out += `<text ${oc}x="${mg.l-6}" y="${y+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${hl.color};">${hl.label}</text>`;
     }
   });
 
@@ -3758,10 +3800,11 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
     if (!Number.isFinite(vl.q) || vl.q < 0 || vl.q > qT) return;
     const x = xQ(vl.q);
     const fromY = Number.isFinite(vl.fromP) ? yP(Math.min(vl.fromP, pT)) : mg.t;
-    out += `<line x1="${x}" y1="${fromY}" x2="${x}" y2="${h-mg.b}" stroke="${vl.color}" stroke-width="1" stroke-dasharray="${vl.dash||'4,3'}" opacity="${vl.opacity||0.7}"/>`;
+    const oc = rpc(!vl.dato);
+    out += `<line ${oc}x1="${x}" y1="${fromY}" x2="${x}" y2="${h-mg.b}" stroke="${vl.color}" stroke-width="1" stroke-dasharray="${vl.dash||'4,3'}" opacity="${vl.opacity||0.7}"/>`;
     if (vl.label) {
-      out += `<rect x="${x-13}" y="${h-mg.b+5}" width="${vl.label.length*6+6}" height="13" fill="white" opacity="0.9"/>`;
-      out += `<text x="${x}" y="${h-mg.b+16}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${vl.color};">${vl.label}</text>`;
+      out += `<rect ${oc}x="${x-13}" y="${h-mg.b+5}" width="${vl.label.length*6+6}" height="13" fill="white" opacity="0.9"/>`;
+      out += `<text ${oc}x="${x}" y="${h-mg.b+16}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${vl.color};">${vl.label}</text>`;
     }
   });
 
@@ -3769,8 +3812,8 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
   (eqPoints||[]).forEach(pt => {
     if (!Number.isFinite(pt.q) || !Number.isFinite(pt.p) || pt.p > pT || pt.q > qT) return;
     const cx = xQ(pt.q), cy = yP(pt.p);
-    out += `<circle cx="${cx}" cy="${cy}" r="5" fill="${pt.color}"/>`;
-    if (pt.label) out += `<text x="${cx+8}" y="${cy-8}" style="font-size:12px;font-weight:700;fill:${pt.color}">${pt.label}</text>`;
+    out += `<circle class="rp-oculta" cx="${cx}" cy="${cy}" r="5" fill="${pt.color}"/>`;
+    if (pt.label) out += `<text class="rp-oculta" x="${cx+8}" y="${cy-8}" style="font-size:12px;font-weight:700;fill:${pt.color}">${pt.label}</text>`;
   });
 
   el.innerHTML = out;
@@ -3811,6 +3854,7 @@ function syncToExcedentes() {
 }
 
 function updateExcedentes() {
+  RP_VALORES.exc = null;
   const A = parseFloat($('exc_A').value);
   const B = parseFloat($('exc_B').value);
   const C = parseFloat($('exc_C').value);
@@ -3847,6 +3891,7 @@ function updateExcedentes() {
   }
 
   const surplus = valid ? computeSurplus(m) : null;
+  RP_VALORES.exc = surplus ? { EC: surplus.EC, EP: surplus.EP } : null;
   $('excEC').textContent = surplus ? fmt(surplus.EC) : '—';
   $('excEP').textContent = surplus ? fmt(surplus.EP) : '—';
   $('excBT').textContent = surplus ? fmt(surplus.BT) : '—';
@@ -3989,7 +4034,7 @@ function updatePrecios() {
 
       svgChartPolicy(chartEl, mkt, polys,
         [{p:eqP,  color:'#64748b', dash:'4,3', width:1, label:`P*=${fmt(eqP,1)}`, opacity:0.8},
-         {p:Preg, color:'#b91c1c', width:2,    label:`Pmáx=${fmt(Preg,1)}`},
+         {p:Preg, color:'#b91c1c', width:2,    label:`Pmáx=${fmt(Preg,1)}`, dato:true},
          Number.isFinite(Pd_Qo) ? {p:Pd_Qo, color:'#355cde', dash:'3,3', width:1, label:`Pd(Qo)=${fmt(Pd_Qo,1)}`, opacity:0.7} : null].filter(Boolean),
         [{q:Qd_c, color:'#355cde', label:'Qd', fromP:Preg},
          {q:Qo,  color:'#166534', label:`Qo=${fmt(Qo,1)}`},
@@ -4085,7 +4130,7 @@ function updatePrecios() {
 
       svgChartPolicy(chartEl, mkt, polys,
         [{p:eqP, color:'#64748b', dash:'4,3', width:1, label:`P*=${fmt(eqP,1)}`, opacity:0.8},
-         {p:Preg, color:'#166534', width:2, label:`Pmín=${fmt(Preg,1)}`},
+         {p:Preg, color:'#166534', width:2, label:`Pmín=${fmt(Preg,1)}`, dato:true},
          Number.isFinite(Ps_Qd)&&Ps_Qd>=0 ? {p:Ps_Qd, color:'#d94f3b', dash:'3,3', width:1, label:`Ps(Qd)=${fmt(Ps_Qd,1)}`, opacity:0.7} : null].filter(Boolean),
         vlines,
         [{p:eqP, q:eqQ, color:'#0f766e', label:'E*'}],
@@ -4116,6 +4161,7 @@ function syncToIntImp() {
 }
 
 function updateImpuesto() {
+  RP_VALORES.imp = null;
   const A = parseFloat($('imp_A').value), B = parseFloat($('imp_B').value);
   const C = parseFloat($('imp_C').value), D = parseFloat($('imp_D').value);
   const amount = parseFloat($('imp_amount').value);
@@ -4160,6 +4206,7 @@ function updateImpuesto() {
     Pp = Pc + t;
     Qt = A - B*Pc;
   }
+  RP_VALORES.imp = { Pc, Pp, Qt };
 
   // Excedentes por el modelo compartido. Antes se calculaban aquí como
   // triángulos, con el mismo error del EP que computeSurplus: con C > 0 el
@@ -4439,13 +4486,15 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     // ----- semantic gridline ticks (behind everything) -----
     [...new Set([0,A,s.Pe].concat(C>0?[C]:[]))].filter(v=>v>=0&&v<=pT).sort((a,b)=>a-b)
       .reduce((acc,v)=>{ if(acc.length && Math.abs(Y(v)-Y(acc[acc.length-1]))<14) return acc; acc.push(v);
-        const py=Y(v); e.push(`<line x1="${MG.l}" y1="${py}" x2="${W-MG.r}" y2="${py}" stroke="${COL.grid}"/>`);
-        if(!nearY(labeledP,v)) e.push(`<text x="${MG.l-8}" y="${py+4}" text-anchor="end" class="axis-label">${fmt(v,1)}</text>`);
+        const oc=v===s.Pe?'class="rp-oculta" ':'';
+        const py=Y(v); e.push(`<line ${oc}x1="${MG.l}" y1="${py}" x2="${W-MG.r}" y2="${py}" stroke="${COL.grid}"/>`);
+        if(!nearY(labeledP,v)) e.push(`<text ${oc}x="${MG.l-8}" y="${py+4}" text-anchor="end" class="axis-label">${fmt(v,1)}</text>`);
         return acc; },[]);
     [...new Set([0,A/B,s.Qe])].filter(v=>v>=0&&v<=qT).sort((a,b)=>a-b)
       .reduce((acc,v)=>{ if(acc.length && Math.abs(X(v)-X(acc[acc.length-1]))<44) return acc; acc.push(v);
-        const px=X(v); e.push(`<line x1="${px}" y1="${MG.t}" x2="${px}" y2="${H-MG.b}" stroke="${COL.grid}"/>`);
-        if(!nearX(labeledQ,v)) e.push(`<text x="${px}" y="${H-MG.b+20}" text-anchor="middle" class="axis-label">${fmt(v,1)}</text>`);
+        const oc=v===s.Qe?'class="rp-oculta" ':'';
+        const px=X(v); e.push(`<line ${oc}x1="${px}" y1="${MG.t}" x2="${px}" y2="${H-MG.b}" stroke="${COL.grid}"/>`);
+        if(!nearX(labeledQ,v)) e.push(`<text ${oc}x="${px}" y="${H-MG.b+20}" text-anchor="middle" class="axis-label">${fmt(v,1)}</text>`);
         return acc; },[]);
 
     // ----- axes + titles -----
@@ -4454,6 +4503,8 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     e.push(`<text x="${MG.l+(W-MG.l-MG.r)/2}" y="${H-6}" text-anchor="middle" class="axis-label">Cantidad (Q)</text>`);
     const ymid=MG.t+(H-MG.t-MG.b)/2;
     e.push(`<text x="14" y="${ymid}" transform="rotate(-90 14 ${ymid})" text-anchor="middle" class="axis-label">Precio (P)</text>`);
+    // «Resuelve primero» (§7.1): áreas, cantidades comerciadas y marcadores
+    // llevan rp-oculta; Pw y Pd = Pw + t son datos y se ven siempre.
     // caption clarifying the ₀/₁ subscripts (only when a partial tariff is shown)
     if(regime==='importador' && t>0 && !prohib && s.imp>0)
       e.push(`<text x="${W-MG.r}" y="18" text-anchor="end" style="font-size:11px;font-weight:700;fill:${COL.muted}">₀ sin arancel (libre comercio) · ₁ con arancel</text>`);
@@ -4461,9 +4512,9 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     // ----- shaded polygons (before curves) -----
     const poly=(pts,fill,label,lc)=>{
       const ps=pts.map(([q,p])=>`${X(q)},${Y(p)}`).join(' ');
-      let str=`<polygon points="${ps}" fill="${fill}"/>`;
+      let str=`<polygon class="rp-oculta" points="${ps}" fill="${fill}"/>`;
       if(label){ const aq=pts.reduce((a,[q])=>a+q,0)/pts.length, ap=pts.reduce((a,[,p])=>a+p,0)/pts.length;
-        str+=`<text x="${X(aq)}" y="${Y(ap)+4}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${lc||COL.ink}">${label}</text>`; }
+        str+=`<text class="rp-oculta" x="${X(aq)}" y="${Y(ap)+4}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${lc||COL.ink}">${label}</text>`; }
       e.push(str);
     };
     // consumer surplus (above Pd, under demand)
@@ -4482,8 +4533,8 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       const gps=g.map(([q,p])=>`${X(q)},${Y(p)}`).join(' ');
       // label placed ~58% from the Pw base toward E, clear of the imports/exports bracket on Pw
       const gain=s.total-s.totalA, aq=(s.Qe+QdPw+QsPw)/3, ap=(s.Pe+Pw)/2;
-      e.push(`<polygon points="${gps}" fill="rgba(124,58,237,0.16)" stroke="${COL.gain}" stroke-width="1.5" stroke-dasharray="4,3"/>`);
-      e.push(`<text x="${X(aq)}" y="${Y(ap)+4}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${COL.gain}">G = ${fmt(gain)}</text>`);
+      e.push(`<polygon class="rp-oculta" points="${gps}" fill="rgba(124,58,237,0.16)" stroke="${COL.gain}" stroke-width="1.5" stroke-dasharray="4,3"/>`);
+      e.push(`<text class="rp-oculta" x="${X(aq)}" y="${Y(ap)+4}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${COL.gain}">G = ${fmt(gain)}</text>`);
     }
 
     // ----- curves (clipped to box) -----
@@ -4508,17 +4559,17 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       const isPartial = t>0 && !prohib;
       // imports with tariff (at Pd); in free trade place the label below the line to clear the G triangle
       const impLabY = (t===0) ? (Y(Pd)+18) : (Y(Pd)-9);
-      e.push(`<line x1="${X(QsPd)}" y1="${Y(Pd)}" x2="${X(QdPd)}" y2="${Y(Pd)}" stroke="${COL.navy2}" stroke-width="6" stroke-linecap="round" opacity=".55"/>`);
-      e.push(`<text x="${(X(QsPd)+X(QdPd))/2}" y="${impLabY}" fill="${COL.navy2}" font-size="13" font-weight="bold" text-anchor="middle">importaciones${isPartial?'₁':''} = ${fmt(s.imp)}</text>`);
+      e.push(`<line class="rp-oculta" x1="${X(QsPd)}" y1="${Y(Pd)}" x2="${X(QdPd)}" y2="${Y(Pd)}" stroke="${COL.navy2}" stroke-width="6" stroke-linecap="round" opacity=".55"/>`);
+      e.push(`<text class="rp-oculta" x="${(X(QsPd)+X(QdPd))/2}" y="${impLabY}" fill="${COL.navy2}" font-size="13" font-weight="bold" text-anchor="middle">importaciones${isPartial?'₁':''} = ${fmt(s.imp)}</text>`);
       if(isPartial){
         // imports without tariff (at Pw, libre comercio)
         const imp0=Math.max(0,QdPw-QsPw);
-        e.push(`<line x1="${X(QsPw)}" y1="${Y(Pw)}" x2="${X(QdPw)}" y2="${Y(Pw)}" stroke="${COL.muted}" stroke-width="4" stroke-linecap="round" opacity=".4"/>`);
-        e.push(`<text x="${(X(QsPw)+X(QdPw))/2}" y="${Y(Pw)+16}" fill="${COL.muted}" font-size="12" font-weight="bold" text-anchor="middle">importaciones₀ = ${fmt(imp0)}</text>`);
+        e.push(`<line class="rp-oculta" x1="${X(QsPw)}" y1="${Y(Pw)}" x2="${X(QdPw)}" y2="${Y(Pw)}" stroke="${COL.muted}" stroke-width="4" stroke-linecap="round" opacity=".4"/>`);
+        e.push(`<text class="rp-oculta" x="${(X(QsPw)+X(QdPw))/2}" y="${Y(Pw)+16}" fill="${COL.muted}" font-size="12" font-weight="bold" text-anchor="middle">importaciones₀ = ${fmt(imp0)}</text>`);
       }
     } else if(regime==='exportador' && s.exp>0){
-      e.push(`<line x1="${X(QdPw)}" y1="${Y(Pw)}" x2="${X(QsPw)}" y2="${Y(Pw)}" stroke="${COL.green}" stroke-width="6" stroke-linecap="round" opacity=".55"/>`);
-      e.push(`<text x="${(X(QdPw)+X(QsPw))/2}" y="${Y(Pw)-9}" fill="${COL.green}" font-size="13" font-weight="bold" text-anchor="middle">exportaciones = ${fmt(s.exp)}</text>`);
+      e.push(`<line class="rp-oculta" x1="${X(QdPw)}" y1="${Y(Pw)}" x2="${X(QsPw)}" y2="${Y(Pw)}" stroke="${COL.green}" stroke-width="6" stroke-linecap="round" opacity=".55"/>`);
+      e.push(`<text class="rp-oculta" x="${(X(QdPw)+X(QsPw))/2}" y="${Y(Pw)-9}" fill="${COL.green}" font-size="13" font-weight="bold" text-anchor="middle">exportaciones = ${fmt(s.exp)}</text>`);
     }
 
     // ----- markers: dashed projections to both axes + white-bg value labels + circle -----
@@ -4526,23 +4577,23 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     markers.forEach(m=>{
       if(!(Number.isFinite(m.q)&&Number.isFinite(m.p)&&m.q>=0&&m.q<=qT&&m.p>=0&&m.p<=pT)) return;
       const cx=X(m.q), cy=Y(m.p);
-      e.push(`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${H-MG.b}" stroke="${m.color}" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>`);
-      e.push(`<line x1="${MG.l}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="${m.color}" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>`);
+      e.push(`<line class="rp-oculta" x1="${cx}" y1="${cy}" x2="${cx}" y2="${H-MG.b}" stroke="${m.color}" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>`);
+      e.push(`<line class="rp-oculta" x1="${MG.l}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="${m.color}" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>`);
       if(!seenQ.some(u=>Math.abs(u-cx)<12)){ seenQ.push(cx);
         const lab = m.qlabel ? `${m.qlabel}=${fmt(m.q,1)}` : fmt(m.q,1);
         const lw=lab.length*5.4+6, ry=(m.qrow===1)?(H-MG.b+19):(H-MG.b+5), ty=(m.qrow===1)?(H-MG.b+29):(H-MG.b+15);
-        e.push(`<rect x="${cx-lw/2}" y="${ry}" width="${lw}" height="13" fill="white" opacity="0.9"/>`);
-        e.push(`<text x="${cx}" y="${ty}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${m.color}">${lab}</text>`); }
+        e.push(`<rect class="rp-oculta" x="${cx-lw/2}" y="${ry}" width="${lw}" height="13" fill="white" opacity="0.9"/>`);
+        e.push(`<text class="rp-oculta" x="${cx}" y="${ty}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${m.color}">${lab}</text>`); }
       const onPriceLine = Math.abs(m.p-Pw)<1e-6 || Math.abs(m.p-Pd)<1e-6;
       if(!onPriceLine && !seenP.some(u=>Math.abs(u-cy)<12)){ seenP.push(cy);
         const lab = m.plabel ? `${m.plabel}=${fmt(m.p,1)}` : fmt(m.p,1), lw=lab.length*6+8;
-        e.push(`<rect x="${MG.l-lw-4}" y="${cy-8}" width="${lw}" height="14" fill="white" opacity="0.9"/>`);
-        e.push(`<text x="${MG.l-6}" y="${cy+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${m.color}">${lab}</text>`); }
-      e.push(`<circle cx="${cx}" cy="${cy}" r="5" fill="${m.color}"/>`);
+        e.push(`<rect class="rp-oculta" x="${MG.l-lw-4}" y="${cy-8}" width="${lw}" height="14" fill="white" opacity="0.9"/>`);
+        e.push(`<text class="rp-oculta" x="${MG.l-6}" y="${cy+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${m.color}">${lab}</text>`); }
+      e.push(`<circle class="rp-oculta" cx="${cx}" cy="${cy}" r="5" fill="${m.color}"/>`);
       if(m.label){
         const lx=cx+(m.dx!==undefined?m.dx:8), ly=cy+(m.dy!==undefined?m.dy:-8);
         const anc=m.anchor?` text-anchor="${m.anchor}"`:'';
-        e.push(`<text x="${lx}" y="${ly}"${anc} style="font-size:12px;font-weight:700;fill:${m.color}">${m.label}</text>`);
+        e.push(`<text class="rp-oculta" x="${lx}" y="${ly}"${anc} style="font-size:12px;font-weight:700;fill:${m.color}">${m.label}</text>`);
       }
     });
 
@@ -4559,6 +4610,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
 
   // ---------- render ----------
   function render(){
+    window.RP_VALORES.ci = null;
     const v=readVals();
     const s=engine(v.A,v.B,v.C,v.D,v.Pw,v.t);
 
@@ -4611,6 +4663,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
 
     // welfare table — adaptativa
     const dCS=s.CS-s.CSa, dPS=s.PS-s.PSa, dTot=s.total-s.totalA;
+    window.RP_VALORES.ci = { flujo: s.regime==='exportador' ? s.exp : s.imp, bienestar: dTot };
     const cls=x=> x>1e-6?'pos':(x<-1e-6?'neg':'');
     const sg=x=> (x>1e-6?'+':'')+fmt(x);
     // con arancel parcial: añade columna "Libre comercio" y compara con arancel vs libre comercio
@@ -4825,6 +4878,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     aviso.textContent = motivo;
     aviso.style.display = 'block';
     ['elecEcuacion', 'elecXmax', 'elecYmax'].forEach(function (id) { texto(id, '—'); });
+    window.RP_VALORES.eleccion = null;
     $('elecTramos').innerHTML = '';
     $('elecPunto').style.display = 'none';
     texto('elecPedido', '');
@@ -4854,6 +4908,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       ec.appendChild(d);
     });
     texto('elecXmax', fmt(f.Xmax));
+    window.RP_VALORES.eleccion = { Xmax: f.Xmax, Ymax: f.Ymax };
     texto('elecYmax', fmt(f.Ymax));
 
     var tb = $('elecTramos');
@@ -4999,11 +5054,13 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
 
     // Región alcanzable y frontera.
     var region = [[0, 0]].concat(f.vertices).map(function (v) { return sx(v[0]) + ',' + sy(v[1]); }).join(' ');
-    svg.appendChild(el('polygon', { points: region, fill: 'rgba(36,74,123,0.12)', stroke: 'none' }));
+    svg.appendChild(el('polygon', { points: region, fill: 'rgba(36,74,123,0.12)', stroke: 'none', 'class': 'rp-oculta' }));
     svg.appendChild(el('polyline', { points: f.vertices.map(function (v) { return sx(v[0]) + ',' + sy(v[1]); }).join(' '),
       fill: 'none', stroke: '#244a7b', 'stroke-width': '3', 'stroke-linejoin': 'round', id: 'elecFrontera' }));
 
-    var rot = el('g', { 'font-size': '13', 'font-weight': '700', fill: '#183153', stroke: '#ffffff', 'stroke-width': '4',
+    // «Resuelve primero» (§7.1): área, quiebres, rótulos con cifras y pedido
+    // llevan rp-oculta; la frontera y los ejes se ven siempre.
+    var rot = el('g', { 'class': 'rp-oculta', 'font-size': '13', 'font-weight': '700', fill: '#183153', stroke: '#ffffff', 'stroke-width': '4',
       'paint-order': 'stroke', 'stroke-linejoin': 'round' });
     f.tramos.forEach(function (t) {
       var xm = (t.desdeX + t.hastaX) / 2, ym = (t.desdeY + Math.max(0, t.hastaY)) / 2;
@@ -5011,7 +5068,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       rot.appendChild(el('text', { x: cabe(sx(xm) + 10, rt, 13), y: sy(ym) - 10, 'class': 'elec-rotulo-tramo' }, rt));
     });
     f.vertices.slice(1, -1).forEach(function (v) {
-      svg.appendChild(el('circle', { cx: sx(v[0]), cy: sy(v[1]), r: '5', fill: '#244a7b', 'class': 'elec-quiebre' }));
+      svg.appendChild(el('circle', { cx: sx(v[0]), cy: sy(v[1]), r: '5', fill: '#244a7b', 'class': 'elec-quiebre rp-oculta' }));
       // Las coordenadas del quiebre van abajo a la izquierda, dentro de la
       // región. Si no caben antes del eje, se corren a la derecha y bajan lo
       // necesario para quedar bajo la frontera. En un gráfico angosto
@@ -5037,9 +5094,9 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       });
       camino.push([X1, f.pedido.Y1]);
       svg.appendChild(el('polyline', { points: camino.map(function (v) { return sx(v[0]) + ',' + sy(v[1]); }).join(' '),
-        fill: 'none', stroke: '#b45309', 'stroke-width': '4', 'stroke-dasharray': '8 5', 'stroke-linejoin': 'round',
+        'class': 'rp-oculta', fill: 'none', stroke: '#b45309', 'stroke-width': '4', 'stroke-dasharray': '8 5', 'stroke-linejoin': 'round',
         'marker-end': 'url(#elecFlecha)', id: 'elecFlechaPedido' }));
-      svg.appendChild(el('circle', { cx: sx(X0), cy: sy(f.pedido.Y0), r: '5', fill: '#b45309' }));
+      svg.appendChild(el('circle', { cx: sx(X0), cy: sy(f.pedido.Y0), r: '5', fill: '#b45309', 'class': 'rp-oculta' }));
       // Rótulo en la franja de arriba, alineado a la derecha; el color y la
       // leyenda dicen que es el pedido.
       rot.appendChild(el('text', { x: W - 6, y: 16, 'text-anchor': 'end', fill: '#b45309', id: 'elecRotuloPedido' },
@@ -5210,6 +5267,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     aviso.textContent = motivo;
     aviso.style.display = 'block';
     ['asigPstar', 'asigInteresados', 'asigExceso', 'asigHoras'].forEach(function (id) { texto(id, '—'); });
+    window.RP_VALORES.asignacion = null;
     $('asigTabla').innerHTML = '';
     texto('asigLectura', '');
     var svg = $('asigChart');
@@ -5233,6 +5291,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     var U = u();
 
     texto('asigPstar', miles(r.Pstar));
+    window.RP_VALORES.asignacion = { Pstar: r.Pstar, exceso: r.exceso, horas: r.horasFila };
     texto('asigInteresados', personas(r.interesados));
     texto('asigExceso', personas(r.exceso));
     texto('asigHoras', horas(r.horasFila));
@@ -5326,26 +5385,28 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       transform: 'rotate(-90 16 ' + ty + ')' }, 'Precio (miles de pesos)'));
 
     // Valor con precio de mercado: el área bajo la demanda hasta K.
-    svg.appendChild(el('polygon', { id: 'asigArea', fill: 'rgba(36,74,123,0.12)', stroke: 'none',
+    svg.appendChild(el('polygon', { id: 'asigArea', 'class': 'rp-oculta', fill: 'rgba(36,74,123,0.12)', stroke: 'none',
       points: [[0, 0], [0, r.Pmax], [r.K, r.Pstar], [r.K, 0]].map(function (v) { return sx(v[0]) + ',' + sy(v[1]); }).join(' ') }));
     svg.appendChild(el('line', { id: 'asigDemanda', x1: sx(0), y1: sy(r.Pmax), x2: sx(r.a), y2: sy(0), stroke: '#244a7b', 'stroke-width': '3' }));
     svg.appendChild(el('line', { id: 'asigK', x1: sx(r.K), x2: sx(r.K), y1: sy(0), y2: sy(yMax), stroke: '#183153', 'stroke-width': '2', 'stroke-dasharray': '6 4' }));
-    svg.appendChild(el('line', { x1: sx(0), x2: sx(r.K), y1: sy(r.Pstar), y2: sy(r.Pstar), stroke: '#183153', 'stroke-dasharray': '3 3' }));
-    svg.appendChild(el('line', { x1: sx(0), x2: sx(r.interesados), y1: sy(r.p0), y2: sy(r.p0), stroke: '#183153', 'stroke-dasharray': '3 3' }));
+    // «Resuelve primero» (§7.1): P*, interesados, exceso y prima llevan
+    // rp-oculta; la demanda, K y p0 son datos y se ven siempre.
+    svg.appendChild(el('line', { 'class': 'rp-oculta', x1: sx(0), x2: sx(r.K), y1: sy(r.Pstar), y2: sy(r.Pstar), stroke: '#183153', 'stroke-dasharray': '3 3' }));
+    svg.appendChild(el('line', { 'class': 'rp-oculta', x1: sx(0), x2: sx(r.interesados), y1: sy(r.p0), y2: sy(r.p0), stroke: '#183153', 'stroke-dasharray': '3 3' }));
     // Exceso de demanda y prima de reventa.
-    svg.appendChild(el('line', { id: 'asigExcesoLinea', x1: sx(r.K), x2: sx(r.interesados), y1: sy(r.p0), y2: sy(r.p0), stroke: '#b45309', 'stroke-width': '5' }));
-    svg.appendChild(el('line', { id: 'asigPrima', x1: sx(r.K), x2: sx(r.K), y1: sy(r.p0), y2: sy(r.Pstar), stroke: '#6d28d9', 'stroke-width': '5' }));
+    svg.appendChild(el('line', { id: 'asigExcesoLinea', 'class': 'rp-oculta', x1: sx(r.K), x2: sx(r.interesados), y1: sy(r.p0), y2: sy(r.p0), stroke: '#b45309', 'stroke-width': '5' }));
+    svg.appendChild(el('line', { id: 'asigPrima', 'class': 'rp-oculta', x1: sx(r.K), x2: sx(r.K), y1: sy(r.p0), y2: sy(r.Pstar), stroke: '#6d28d9', 'stroke-width': '5' }));
 
     var rot = el('g', { 'font-size': '13', 'font-weight': '700', fill: '#183153', stroke: '#ffffff', 'stroke-width': '4',
       'paint-order': 'stroke', 'stroke-linejoin': 'round' });
     var tK = 'K = ' + fmt(r.K);
     rot.appendChild(el('text', { x: cabe(sx(r.K) + 6, tK, 13), y: m.t + 14 }, tK));
-    rot.appendChild(el('text', { x: sx(0) + 6, y: sy(r.Pstar) - 6 }, 'P* = ' + fmt(r.Pstar)));
+    rot.appendChild(el('text', { 'class': 'rp-oculta', x: sx(0) + 6, y: sy(r.Pstar) - 6 }, 'P* = ' + fmt(r.Pstar)));
     rot.appendChild(el('text', { x: sx(0) + 6, y: sy(r.p0) + 16 }, 'p0 = ' + fmt(r.p0)));
     var tE = 'Exceso: ' + fmt(r.exceso);
-    rot.appendChild(el('text', { x: cabe((sx(r.K) + sx(r.interesados)) / 2 - tE.length * 3.5, tE, 13), y: sy(r.p0) - 8, fill: '#b45309' }, tE));
+    rot.appendChild(el('text', { x: cabe((sx(r.K) + sx(r.interesados)) / 2 - tE.length * 3.5, tE, 13), y: sy(r.p0) - 8, fill: '#b45309', 'class': 'rp-oculta' }, tE));
     var tP = 'Prima: ' + fmt(r.primaReventa);
-    rot.appendChild(el('text', { x: cabe(sx(r.K) + 8, tP, 13), y: (sy(r.p0) + sy(r.Pstar)) / 2 + 4, fill: '#6d28d9' }, tP));
+    rot.appendChild(el('text', { x: cabe(sx(r.K) + 8, tP, 13), y: (sy(r.p0) + sy(r.Pstar)) / 2 + 4, fill: '#6d28d9', 'class': 'rp-oculta' }, tP));
     svg.appendChild(rot);
 
     $('asigChartTitulo').textContent = 'Demanda de ' + U.p + ': ' + fmt(r.K) + ' disponibles, P* = ' + fmt(r.Pstar) +
@@ -5463,9 +5524,11 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     if (!r.ok) {
       aviso.textContent = r.motivo; aviso.style.display = 'block';
       texto('flujoFiltraciones', '—'); texto('flujoInyecciones', '—'); texto('flujoLectura', '');
+      window.RP_VALORES.flujo = null;
       limpiarSvg();
     } else {
       texto('flujoFiltraciones', fmt(r.filtraciones));
+      window.RP_VALORES.flujo = { filtraciones: r.filtraciones, inyecciones: r.inyecciones };
       texto('flujoInyecciones', fmt(r.inyecciones));
       var problemas = [];
       r.identidades.forEach(function (idn) {
@@ -5698,6 +5761,134 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
   else iniciar();
 
   window.MercaLabFlujo = { aplicarURL: aplicarURL, valoresURL: valoresURL, restablecer: restablecer, render: render };
+})();
+</script>
+<script>
+/* ================================================================
+   «RESUELVE PRIMERO» (§7.1 del encargo)
+   Un interruptor en Simulador, Comparador, Excedentes, Precios
+   regulados, Impuestos, Comercio, L1, L2 y L3. La lógica está en
+   shared/mercalab-resuelve.js; aquí se dice, para cada pestaña, qué
+   valores pide y qué cifras oculta. Los valores salen de RP_VALORES,
+   que cada pestaña llena con lo mismo que muestra.
+================================================================ */
+(function () {
+  'use strict';
+  var RS = window.MercaLabResuelve;
+  if (!window.MERCALAB_SHARED_OK || !RS) return;   // sin el módulo, no se anuncia el botón
+  var V = function (tab, k) { return function () { var v = window.RP_VALORES[tab]; return v ? v[k] : NaN; }; };
+  var M = window.MercaLabModel;
+  var num = function (id) { var e = document.getElementById(id); return e ? parseFloat(e.value) : NaN; };
+  var nombreBien = function (clase, porDefecto) {
+    var e = document.querySelector('#eleccion .' + clase);
+    return e && e.textContent.trim() ? e.textContent.trim() : porDefecto;
+  };
+
+  var TABLA = {
+    simulador: {
+      ambito: 'simulador', nombre: 'el Simulador',
+      campos: [
+        { clave: 'P', etiqueta: 'P*: precio de equilibrio', valor: V('sim', 'P') },
+        { clave: 'Q', etiqueta: 'Q*: cantidad de equilibrio', valor: V('sim', 'Q') }
+      ],
+      ocultar: ['simP', 'simQ', 'simEC', 'simEP', 'simBT', 'simFormula', 'simMechanismPanel', 'simElastInterp',
+        'simElastApplied', 'simEpd', 'simEpdClass', 'simEid', 'simEidClass', 'simEcdS', 'simEcdSClass',
+        'simEcdC', 'simEcdCClass', 'simEpo', 'simEpoClass']
+    },
+    comparador: {
+      ambito: 'comparador', nombre: 'el Comparador',
+      campos: [
+        { clave: 'P', etiqueta: 'Precio de equilibrio después del cambio', valor: V('cmp', 'P') },
+        { clave: 'Q', etiqueta: 'Cantidad de equilibrio después del cambio', valor: V('cmp', 'Q') }
+      ],
+      ocultar: ['cmpEqBase', 'cmpEqPost', 'cmpDeltaP', 'cmpDeltaQ', 'cmpDeltaEC', 'cmpDeltaEP', 'cmpDeltaBT',
+        'cmpEC0', 'cmpEC1', 'cmpEP0', 'cmpEP1', 'cmpEpd0', 'cmpEpd1', 'cmpEpdD', 'cmpEid0', 'cmpEid1', 'cmpEidD',
+        'cmpEcdS0', 'cmpEcdS1', 'cmpEcdSD', 'cmpEcdC0', 'cmpEcdC1', 'cmpEcdCD', 'cmpEpo0', 'cmpEpo1', 'cmpEpoD']
+    },
+    excedentes: {
+      ambito: 'excedentes', nombre: 'Excedentes',
+      campos: [
+        { clave: 'EC', etiqueta: 'EC: excedente del consumidor', valor: V('exc', 'EC') },
+        { clave: 'EP', etiqueta: 'EP: excedente del productor', valor: V('exc', 'EP') }
+      ],
+      ocultar: ['excP', 'excQ', 'excEC', 'excEP', 'excBT', 'excFormula', 'excRatios']
+    },
+    // Las dos cantidades al precio regulado. Se calculan con el modelo
+    // compartido a partir de los mismos campos que lee la pestaña.
+    precios: {
+      ambito: 'preg-panel', ruta: 'intervenciones', panel: 'precios', nombre: 'Precios regulados',
+      campos: [
+        { clave: 'Qd', etiqueta: 'Qd: cantidad demandada al precio regulado',
+          valor: function () { return M.cantidadDemandada({ a: num('preg_A'), b: num('preg_B') }, num('preg_Preg')); } },
+        { clave: 'Qo', etiqueta: 'Qo: cantidad ofrecida al precio regulado',
+          valor: function () { return M.cantidadOfrecida({ c: num('preg_C'), d: num('preg_D') }, num('preg_Preg')); } }
+      ],
+      ocultar: ['pregNoEffect', 'pregResults', 'pregWelfareRow']
+    },
+    impuestos: {
+      ambito: 'imp-panel', ruta: 'intervenciones', panel: 'impuestos', nombre: 'Impuestos y subsidios',
+      campos: [
+        { clave: 'Pc', etiqueta: 'Pc: precio que paga el consumidor', valor: V('imp', 'Pc') },
+        { clave: 'Pp', etiqueta: 'Pp: precio que recibe el productor', valor: V('imp', 'Pp') },
+        { clave: 'Q', etiqueta: 'Cantidad transada con el impuesto o el subsidio', valor: V('imp', 'Qt') }
+      ],
+      ocultar: ['impResults', 'impWelfareRow', 'impVerification']
+    },
+    comercio: {
+      ambito: 'comercio', nombre: 'Comercio Internacional',
+      campos: [
+        { clave: 'flujo', etiqueta: 'Importaciones o exportaciones', valor: V('ci', 'flujo') },
+        { clave: 'bienestar', etiqueta: 'Cambio del bienestar total respecto de la autarquía (negativo si baja)', valor: V('ci', 'bienestar') }
+      ],
+      ocultar: ['ci_badges', 'ci_autarky', 'ci_domestic', 'ci_kFlowL', 'ci_kFlow', 'ci_kRev', 'ci_tbody', 'ci_verdict']
+    },
+    eleccion: {
+      ambito: 'eleccion', nombre: 'Elección',
+      campos: [
+        { clave: 'Xmax', etiqueta: function () { return 'Máximo de ' + nombreBien('elec-nX', 'X'); }, valor: V('eleccion', 'Xmax') },
+        { clave: 'Ymax', etiqueta: function () { return 'Máximo de ' + nombreBien('elec-nY', 'Y'); }, valor: V('eleccion', 'Ymax') }
+      ],
+      ocultar: ['elecEcuacion', 'elecXmax', 'elecYmax', 'elecTramos', 'elecPunto', 'elecPedido', 'elecLectura', 'elecChartTitulo']
+    },
+    asignacion: {
+      ambito: 'asignacion', nombre: 'Asignación',
+      campos: [
+        { clave: 'Pstar', etiqueta: 'P*: precio al que los interesados igualan las unidades', unidad: 'miles de pesos', valor: V('asignacion', 'Pstar') },
+        { clave: 'exceso', etiqueta: 'Exceso de demanda al precio fijado', unidad: 'personas', valor: V('asignacion', 'exceso') },
+        { clave: 'horas', etiqueta: 'Horas de fila por persona', unidad: 'horas', valor: V('asignacion', 'horas') }
+      ],
+      ocultar: ['asigPstar', 'asigInteresados', 'asigExceso', 'asigHoras', 'asigTabla', 'asigLectura', 'asigChartTitulo']
+    },
+    flujo: {
+      ambito: 'flujo', nombre: 'Flujo circular',
+      campos: [
+        { clave: 'filtraciones', etiqueta: 'Filtraciones: S + T + M', valor: V('flujo', 'filtraciones') },
+        { clave: 'inyecciones', etiqueta: 'Inyecciones: I + G + X', valor: V('flujo', 'inyecciones') }
+      ],
+      ocultar: ['flujoAviso', 'flujoFiltraciones', 'flujoInyecciones', 'flujoIdentidades', 'flujoLectura']
+    }
+  };
+
+  var CONTROLES = {};
+  Object.keys(TABLA).forEach(function (k) {
+    var t = TABLA[k];
+    var ambito = document.getElementById(t.ambito);
+    var boton = document.querySelector('.ml-enlace[data-ruta="' + (t.ruta || k) + '"]' + (t.panel ? '[data-panel="' + t.panel + '"]' : ''));
+    if (!ambito || !boton) return;
+    var lugar = document.createElement('div');
+    lugar.className = 'rp-lugar';
+    (boton.closest('.actions') || boton).after(lugar);
+    CONTROLES[k] = RS.montar({ lugar: lugar, ambito: ambito, nombre: t.nombre, campos: t.campos, ocultar: t.ocultar });
+  });
+
+  window.MercaLabResuelveUI = {
+    controles: CONTROLES,
+    // El control de una ruta de la URL; en Intervenciones, el del subpanel.
+    de: function (ruta, panel) {
+      if (ruta === 'intervenciones') return CONTROLES[panel === 'impuestos' ? 'impuestos' : 'precios'] || null;
+      return CONTROLES[ruta] || null;
+    }
+  };
 })();
 </script>
 <script>
@@ -5954,6 +6145,8 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       var ruta = boton.dataset.ruta;
       var valores = valoresDe(ruta, boton);
       if (!valores) { avisar(['No se puede armar un enlace con estos valores.']); return; }
+      var rpActivo = window.MercaLabResuelveUI && window.MercaLabResuelveUI.de(ruta, boton.dataset.panel);
+      if (rpActivo && rpActivo.activo()) valores.resuelve = true;
       var hash = R.escribir(ruta, valores);
       if (!hash) { avisar(['No se puede armar un enlace con estos valores.']); return; }
       avisar(null);
@@ -5988,6 +6181,10 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       } else if (Object.keys(r.valores).length && APLICAR[r.ruta]) {
         APLICAR[r.ruta](r.valores, r.notacion);
       }
+      // §7.1: &resuelve=1 abre el laboratorio ya en «resuelve primero»; un
+      // enlace sin la bandera lo abre en el modo normal.
+      var rp = window.MercaLabResuelveUI && window.MercaLabResuelveUI.de(r.ruta, r.valores.panel === 'impuestos' ? 'impuestos' : 'precios');
+      if (rp) rp.activar(!!r.valores.resuelve);
     } finally {
       aplicando = false;
     }

@@ -24,7 +24,7 @@ const PENDIENTES = {
 // Rutas que muestran la alternativa del Volumen II porque les falta una pieza
 // del laboratorio. Cuando la etapa la construya, la alternativa se quita.
 // También debe quedar vacía antes de cerrar la fase.
-const ALTERNATIVAS = { 4: '«resuelve primero», etapa 13', 6: 'elasticidad por tramos, etapa 14' };
+const ALTERNATIVAS = { 6: 'elasticidad por tramos, etapa 14' };
 
 // Fichas del Volumen II (semanas 1 a 6): unidad y rasgos foco.
 const FICHAS = {

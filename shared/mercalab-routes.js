@@ -82,9 +82,9 @@
    * Qué acepta cada ruta. El nombre de la ruta es el id de la pestaña, de modo
    * que #/comercio activa la pestaña «comercio» sin tabla de traducción.
    *
-   * `resuelve` se acepta en todas las rutas con laboratorio porque la
-   * Trayectoria lo necesita (§7.1). Mientras el modo «resuelve primero» no esté
-   * publicado, se lee y se ignora: no se anuncia ningún botón que no exista.
+   * `resuelve=1` abre la pestaña en el modo «resuelve primero» (§7.1), que
+   * la Trayectoria usa en la Ruta 4. Un enlace sin la bandera la abre en el
+   * modo normal.
    */
   var RUTAS = {
     simulador: {

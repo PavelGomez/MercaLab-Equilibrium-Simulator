@@ -338,7 +338,6 @@
       url_laboratorio: function (v) {
         return '#/comparador?a=' + n(v.a) + '&b=' + n(v.b) + '&c=' + n(v.c) + '&d=' + n(v.d) + '&c1=' + n(v.c1) + '&resuelve=1';
       },
-      alternativa: 'Mientras el modo «resuelve primero» no esté en MercaLab: antes de abrir el laboratorio, escribe tu P* y tu Q* en la explicación de este paso.',
       situacion_titulo: '¿Cuánto stock pedir?',
       situacion: '«Frutas del Valle» (caso ficticio) es una distribuidora que compra uva de mesa en el mercado mayorista de Santiago y la vende a verdulerías. Compra cada semana el s % de todo lo que se transa en el mercado. Una helada temprana dañó parte de los parrones de la zona central (escenario hipotético). La gerenta debe decidir cuánta uva pedir la próxima semana y a qué precio espera comprarla.',
       prediccion: {
