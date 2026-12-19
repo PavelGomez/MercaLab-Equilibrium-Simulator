@@ -192,6 +192,7 @@
     "test/test_areas.js",
     "test/test_asignacion_flujo.js",
     "test/test_caracterizacion.js",
+    "test/test_desborde.js",
     "test/test_eleccion.js",
     "test/test_formato.js",
     "test/test_hash_y_carga.js",

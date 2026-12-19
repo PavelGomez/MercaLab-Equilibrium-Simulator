@@ -68,6 +68,10 @@ metadatos Open Graph y entrada en `sitemap.xml`.
   pendiente de v1.1.0.
 - **Sección `uso` eliminada.** Los enlaces antiguos siguen abriendo Marco
   teórico. Resuelve lo pendiente de v1.1.0.
+- **Sin desborde horizontal en el teléfono.** A 360 px, siete pantallas se
+  desplazaban hacia el lado (el Simulador medía 485 px; Asignación, 769).
+  Bajo 1100 px los hijos de las cuadrículas ya pueden achicarse, y las
+  tablas se desplazan dentro de su caja. En escritorio la página queda igual.
 
 ### Nuevo · accesibilidad
 
@@ -112,9 +116,7 @@ metadatos Open Graph y entrada en `sitemap.xml`.
 
 ## Qué quedó pendiente
 
-- **Desborde a 360 y 375 px** (etapa 4): se revisa al final de la fase, con
-  todo en su lugar.
-- **Verificación manual del profesor** en Safari: etapas 2, 3, 8 a 16. Incluye
+- **Verificación manual del profesor** en Safari: etapas 2, 3, 4 y 8 a 16. Incluye
   el teclado y el lector de pantalla en una ruta completa (§13).
 - **`CITATION.cff`**: sigue en 1.1.0; se actualiza con la fecha real al
   publicar.
@@ -131,5 +133,10 @@ npm test
 python -m pytest tools/consolidador/tests -q
 ```
 
-Al cerrar la etapa 16 (19-12-2026): `500 tests, 500 pass, 0 fail` y
-`15 passed`. Antes de publicar se vuelven a correr, después de la etapa 4.
+Al cerrar la fase (etapa 4, 19-12-2026): `507 tests, 507 pass, 0 fail` y
+`15 passed`.
+
+El desborde se midió en Chrome, en el panel del navegador de Claude, a 360,
+375, 768 y 1024 px, en 43 estados de MercaLab y en los ciclos 1 a 6 de la
+Trayectoria. `test/test_desborde.js` revisa en jsdom lo declarado: jsdom no
+calcula el diseño.

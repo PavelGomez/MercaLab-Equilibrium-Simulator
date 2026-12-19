@@ -667,6 +667,27 @@ hr.sep {
   .welfare-row { grid-template-columns: 1fr; }
 }
 
+/* ── Teléfono: sin desborde horizontal (§7.6.3) ─────────────────── */
+/* Los hijos de una cuadrícula no bajan de su ancho mínimo de contenido
+   (min-width:auto); con min-width:0 la columna se ajusta a la pantalla y
+   lo que no cabe (tablas) se desplaza dentro de su contenedor. Solo bajo
+   1100 px, donde las cuadrículas pasan a una columna: en escritorio la
+   página queda como estaba. */
+.tabla-desliza, .ml-cadenas__rep { overflow-x:auto; }
+@media (max-width: 1100px) {
+  .hero > *, .grid > *, .two-cols > *, .grid-3 > *, .grid-4 > *, .abcd-grid > *,
+  .kpis > *, .surplus-row > *, .welfare-row > *, .ml-supuestos__list > *,
+  .ml-politica__casos > *, .cases-grid > *,
+  #comercio .grid > *, #comercio .row2 > *, #comercio .kpis > *,
+  .rp-campos > *, .rp-campo > *, .tramos-graficos > *, .tramos-kpis > *,
+  .ml-politica__resultado dl > *, .ml-cadenas__chain > *, .ml-cadenas__panel-stats > * { min-width:0; }
+  .kpi .value, .surplus-kpi .value, .welfare-kpi .value, #comercio .kpi .v { overflow-wrap:anywhere; }
+  .hero, .grid, .two-cols, .grid-3, .grid-4 { grid-template-columns:minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .cases-grid { grid-template-columns:minmax(0, 1fr); }
+}
+
 /* ── Comercio Internacional (módulo autónomo, estilos scoped) ─────── */
 #comercio .chip{display:inline-flex;align-items:center;gap:8px;background:var(--soft-blue);color:var(--navy-2);
   font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;letter-spacing:.02em}
@@ -1183,7 +1204,7 @@ hr.sep {
         <div>
           <details class="param-details">
             <summary><div class="table-title">Parámetros de demanda</div></summary>
-            <table>
+            <div class="tabla-desliza"><table>
               <tr><th>Parámetro</th><th>Valor</th><th>Descripción</th></tr>
               <tr><td>α₀</td><td><input id="sim_a0" type="number" step="any" title="Demanda autónoma: cantidad demandada cuando P=0 y todas las exógenas valen cero. Desplaza la curva hacia arriba/abajo." aria-label="α₀: Demanda autónoma"></td><td class="desc">Demanda autónoma</td></tr>
               <tr><td>α₁</td><td><input id="sim_a1" type="number" step="any" title="Coeficiente del precio propio (negativo): una subida de P reduce Qd. Determina la pendiente de la curva de demanda." aria-label="α₁: Coeficiente precio"></td><td class="desc">Coeficiente precio</td></tr>
@@ -1191,40 +1212,40 @@ hr.sep {
               <tr><td>α₃</td><td><input id="sim_a3" type="number" step="any" title="Coeficiente del precio del sustituto Ps: positivo (un alza en Ps sube la demanda del bien analizado)." aria-label="α₃: Coeficiente P sustituto"></td><td class="desc">Coeficiente P sustituto</td></tr>
               <tr><td>α₄</td><td><input id="sim_a4" type="number" step="any" title="Coeficiente del precio del complemento Pc: negativo (un alza en Pc reduce la demanda del bien analizado)." aria-label="α₄: Coeficiente P complemento"></td><td class="desc">Coeficiente P complemento</td></tr>
               <tr><td>α₅</td><td><input id="sim_a5" type="number" step="any" title="Coeficiente de expectativas Exp: positivo si expectativas de alza futura elevan demanda presente. Usar Exp = -1, 0 o 1." aria-label="α₅: Coeficiente expectativas"></td><td class="desc">Coeficiente expectativas</td></tr>
-            </table>
+            </table></div>
           </details>
           <details class="param-details" style="margin-top:14px;">
             <summary><div class="table-title">Variables exógenas de demanda</div></summary>
-            <table>
+            <div class="tabla-desliza"><table>
               <tr><th>Variable</th><th>Valor</th><th>Unidad / nota</th></tr>
               <tr><td>Y</td><td><input id="sim_Y" type="number" step="any" title="Ingreso disponible de los consumidores. Desplaza la curva de demanda según el signo de α₂." aria-label="Y: Ingreso"></td><td class="desc">Ingreso</td></tr>
               <tr><td>Ps</td><td><input id="sim_Ps" type="number" step="any" aria-label="Ps: Precio del sustituto" title="Precio del bien sustituto. Un alza desplaza la demanda a la derecha (si α₃ > 0)."></td><td class="desc">Precio del sustituto</td></tr>
               <tr><td>Pc</td><td><input id="sim_Pc" type="number" step="any" title="Precio del bien complementario. Un alza desplaza la demanda a la izquierda (si α₄ < 0)." aria-label="Pc: Precio del complemento"></td><td class="desc">Precio del complemento</td></tr>
               <tr><td>Exp</td><td><input id="sim_Exp" type="number" step="1" min="-1" max="1" title="Expectativas de precio futuro: usar -1 (bajan), 0 (neutral), 1 (suben). Afecta la demanda presente." aria-label="Exp: Use -1, 0 o 1"></td><td class="desc">Use -1, 0 o 1</td></tr>
-            </table>
+            </table></div>
           </details>
         </div>
 
         <div>
           <details class="param-details">
             <summary><div class="table-title">Parámetros de oferta</div></summary>
-            <table>
+            <div class="tabla-desliza"><table>
               <tr><th>Parámetro</th><th>Valor</th><th>Descripción</th></tr>
               <tr><td>β₀</td><td><input id="sim_b0" type="number" step="any" title="Oferta autónoma: cantidad ofrecida cuando P=0 y todas las exógenas valen cero. Un β₀ negativo implica precio mínimo de reserva (Ps_min)." aria-label="β₀: Oferta autónoma"></td><td class="desc">Oferta autónoma</td></tr>
               <tr><td>β₁</td><td><input id="sim_b1" type="number" step="any" title="Coeficiente del precio propio (positivo): una subida de P aumenta Qs. Determina la pendiente de la curva de oferta." aria-label="β₁: Coeficiente precio"></td><td class="desc">Coeficiente precio</td></tr>
               <tr><td>β₂</td><td><input id="sim_b2" type="number" step="any" title="Coeficiente del precio del insumo Pi: negativo (un alza del insumo desplaza la oferta a la izquierda, eleva costos)." aria-label="β₂: Coeficiente P insumo"></td><td class="desc">Coeficiente P insumo</td></tr>
               <tr><td>β₃</td><td><input id="sim_b3" type="number" step="any" title="Coeficiente de tecnología Tec: positivo (mejora tecnológica reduce costos, desplaza la oferta a la derecha)." aria-label="β₃: Coeficiente tecnología"></td><td class="desc">Coeficiente tecnología</td></tr>
               <tr><td>β₄</td><td><input id="sim_b4" type="number" step="any" title="Coeficiente del número de oferentes N: positivo (más productores amplían la oferta del mercado)." aria-label="β₄: Coeficiente Nº oferentes"></td><td class="desc">Coeficiente Nº oferentes</td></tr>
-            </table>
+            </table></div>
           </details>
           <details class="param-details" style="margin-top:14px;">
             <summary><div class="table-title">Variables exógenas de oferta</div></summary>
-            <table>
+            <div class="tabla-desliza"><table>
               <tr><th>Variable</th><th>Valor</th><th>Unidad / nota</th></tr>
               <tr><td>Pi</td><td><input id="sim_Pi" type="number" step="any" title="Precio del insumo principal. Un alza desplaza la oferta a la izquierda (si β₂ < 0)." aria-label="Pi: Precio del insumo"></td><td class="desc">Precio del insumo</td></tr>
               <tr><td>Tec</td><td><input id="sim_Tec" type="number" step="any" aria-label="Tec: Tecnología" title="Índice de tecnología disponible. Un aumento desplaza la oferta a la derecha (si β₃ > 0)."></td><td class="desc">Tecnología</td></tr>
               <tr><td>N</td><td><input id="sim_N" type="number" step="any" aria-label="N: Número de oferentes" title="Número de oferentes (firmas) en el mercado. Un aumento desplaza la oferta a la derecha (si β₄ > 0)."></td><td class="desc">Número de oferentes</td></tr>
-            </table>
+            </table></div>
           </details>
         </div>
       </div>
@@ -1257,7 +1278,7 @@ hr.sep {
           <span class="desc" style="font-size:12px;">Por defecto = P* (equilibrio). Ingresa otro precio válido para evaluar la elasticidad en ese punto de la función.</span>
         </div>
         <div id="simEvalWarning" class="warning" role="status" style="display:none;margin-bottom:8px;"></div>
-        <table>
+        <div class="tabla-desliza"><table>
           <tr><th>Elasticidad</th><th>Fórmula general</th><th>Valor en P</th><th>Clasificación</th></tr>
           <tr>
             <td><strong>Epd</strong> <span class="desc">precio propia demanda</span></td>
@@ -1290,7 +1311,7 @@ hr.sep {
             <td id="simEpoClass" class="elast-class"></td>
           </tr>
           <tr><td colspan="4" id="simDomainRow" class="desc" style="font-size:12px;padding:6px 10px;"></td></tr>
-        </table>
+        </table></div>
         <div style="font-size:12px;color:var(--muted);margin-top:6px;">Qd(P) = A − B·P  |  Qs(P) = C + D·P  |  Las elasticidades son puntuales: dependen del precio P elegido.</div>
         <div id="simElastInterp" class="elast-interp"></div>
         <div id="simElastApplied" style="margin-top:8px;"></div>
@@ -1332,7 +1353,7 @@ hr.sep {
         <div>
           <details class="param-details">
             <summary><div class="table-title">Escenario base: demanda</div></summary>
-            <table>
+            <div class="tabla-desliza"><table>
               <tr><th>Parámetro</th><th>Valor</th><th>Descripción</th></tr>
               <tr><td>α₀</td><td><input id="cmp_a0" type="number" step="any" title="Demanda autónoma (intercepto)." aria-label="α₀: Intercepto de demanda"></td><td class="desc">Intercepto de demanda</td></tr>
               <tr><td>α₁</td><td><input id="cmp_a1" type="number" step="any" title="Sensibilidad al precio propio (negativo)." aria-label="α₁: Coeficiente precio"></td><td class="desc">Coeficiente precio</td></tr>
@@ -1340,43 +1361,43 @@ hr.sep {
               <tr><td>α₃</td><td><input id="cmp_a3" type="number" step="any" title="Sensibilidad al precio del sustituto Ps (positivo)." aria-label="α₃: Coeficiente Ps"></td><td class="desc">Coeficiente Ps</td></tr>
               <tr><td>α₄</td><td><input id="cmp_a4" type="number" step="any" title="Sensibilidad al precio del complemento Pc (negativo)." aria-label="α₄: Coeficiente Pc"></td><td class="desc">Coeficiente Pc</td></tr>
               <tr><td>α₅</td><td><input id="cmp_a5" type="number" step="any" title="Sensibilidad a expectativas Exp. Usar -1, 0 o 1." aria-label="α₅: Coeficiente Exp"></td><td class="desc">Coeficiente Exp</td></tr>
-            </table>
+            </table></div>
           </details>
           <details class="param-details" style="margin-top:14px;">
             <summary><div class="table-title">Escenario base: exógenas de demanda</div></summary>
-            <table>
+            <div class="tabla-desliza"><table>
               <tr><th>Variable</th><th>Valor</th><th>Unidad / nota</th></tr>
               <tr><td>Y</td><td><input id="cmp_Y" type="number" step="any" title="Ingreso base de los consumidores." aria-label="Y: Ingreso"></td><td class="desc">Ingreso</td></tr>
               <tr><td>Ps</td><td><input id="cmp_Ps" type="number" step="any" title="Precio base del bien sustituto." aria-label="Ps: Precio del sustituto"></td><td class="desc">Precio del sustituto</td></tr>
               <tr><td>Pc</td><td><input id="cmp_Pc" type="number" step="any" title="Precio base del bien complementario." aria-label="Pc: Precio del complemento"></td><td class="desc">Precio del complemento</td></tr>
               <tr><td>Exp</td><td><input id="cmp_Exp" type="number" step="1" min="-1" max="1" title="Expectativas base (-1, 0 o 1)." aria-label="Exp: Use -1, 0 o 1"></td><td class="desc">Use -1, 0 o 1</td></tr>
-            </table>
+            </table></div>
           </details>
           <details class="param-details" style="margin-top:14px;">
             <summary><div class="table-title">Escenario base: oferta</div></summary>
-            <table>
+            <div class="tabla-desliza"><table>
               <tr><th>Parámetro</th><th>Valor</th><th>Descripción</th></tr>
               <tr><td>β₀</td><td><input id="cmp_b0" type="number" step="any" title="Oferta autónoma (intercepto). β₀ negativo implica precio mínimo de reserva." aria-label="β₀: Intercepto de oferta"></td><td class="desc">Intercepto de oferta</td></tr>
               <tr><td>β₁</td><td><input id="cmp_b1" type="number" step="any" title="Sensibilidad al precio propio (positivo)." aria-label="β₁: Coeficiente precio"></td><td class="desc">Coeficiente precio</td></tr>
               <tr><td>β₂</td><td><input id="cmp_b2" type="number" step="any" title="Sensibilidad al precio del insumo Pi (negativo: alza del insumo contrae oferta)." aria-label="β₂: Coeficiente Pi"></td><td class="desc">Coeficiente Pi</td></tr>
               <tr><td>β₃</td><td><input id="cmp_b3" type="number" step="any" title="Sensibilidad a tecnología Tec (positivo: mejora tecnológica expande oferta)." aria-label="β₃: Coeficiente Tec"></td><td class="desc">Coeficiente Tec</td></tr>
               <tr><td>β₄</td><td><input id="cmp_b4" type="number" step="any" title="Sensibilidad al número de oferentes N (positivo: más firmas expanden oferta)." aria-label="β₄: Coeficiente N"></td><td class="desc">Coeficiente N</td></tr>
-            </table>
+            </table></div>
           </details>
           <details class="param-details" style="margin-top:14px;">
             <summary><div class="table-title">Escenario base: exógenas de oferta</div></summary>
-            <table>
+            <div class="tabla-desliza"><table>
               <tr><th>Variable</th><th>Valor</th><th>Unidad / nota</th></tr>
               <tr><td>Pi</td><td><input id="cmp_Pi" type="number" step="any" title="Precio base del insumo." aria-label="Pi: Precio del insumo"></td><td class="desc">Precio del insumo</td></tr>
               <tr><td>Tec</td><td><input id="cmp_Tec" type="number" step="any" title="Índice de tecnología base." aria-label="Tec: Tecnología"></td><td class="desc">Tecnología</td></tr>
               <tr><td>N</td><td><input id="cmp_N" type="number" step="any" title="Número base de oferentes." aria-label="N: Número de oferentes"></td><td class="desc">Número de oferentes</td></tr>
-            </table>
+            </table></div>
           </details>
         </div>
 
         <div>
           <div class="table-title">Valores post-shock</div>
-          <table>
+          <div class="tabla-desliza"><table>
             <tr><th>Variable</th><th>Valor post</th><th>Cambió?</th></tr>
             <tr><td>Y</td><td><input id="cmp_Y_post" type="number" step="any" aria-label="Y, valor post-shock"></td><td id="flag_Y"></td></tr>
             <tr><td>Ps</td><td><input id="cmp_Ps_post" type="number" step="any" aria-label="Ps, valor post-shock"></td><td id="flag_Ps"></td></tr>
@@ -1385,7 +1406,7 @@ hr.sep {
             <tr><td>Pi</td><td><input id="cmp_Pi_post" type="number" step="any" aria-label="Pi, valor post-shock"></td><td id="flag_Pi"></td></tr>
             <tr><td>Tec</td><td><input id="cmp_Tec_post" type="number" step="any" aria-label="Tec, valor post-shock"></td><td id="flag_Tec"></td></tr>
             <tr><td>N</td><td><input id="cmp_N_post" type="number" step="any" aria-label="N, valor post-shock"></td><td id="flag_N"></td></tr>
-          </table>
+          </table></div>
 
           <div class="table-title" style="margin-top:14px;">Resultados calculados</div>
           <div id="cmpWarning" class="warning" role="status" style="display:none;"></div>
@@ -1416,14 +1437,14 @@ hr.sep {
           <!-- PANEL ELASTICIDADES: Comparador -->
           <div style="margin-top:14px;">
             <div class="table-title">Elasticidades: base vs. post-shock</div>
-            <table>
+            <div class="tabla-desliza"><table>
               <tr><th>Elasticidad</th><th>Base</th><th>Post</th><th>Δ</th></tr>
               <tr><td><strong>Epd</strong></td><td id="cmpEpd0"></td><td id="cmpEpd1"></td><td id="cmpEpdD"></td></tr>
               <tr><td><strong>Eid</strong></td><td id="cmpEid0"></td><td id="cmpEid1"></td><td id="cmpEidD"></td></tr>
               <tr><td><strong>Ecd sust.</strong></td><td id="cmpEcdS0"></td><td id="cmpEcdS1"></td><td id="cmpEcdSD"></td></tr>
               <tr><td><strong>Ecd comp.</strong></td><td id="cmpEcdC0"></td><td id="cmpEcdC1"></td><td id="cmpEcdCD"></td></tr>
               <tr><td><strong>Epo</strong></td><td id="cmpEpo0"></td><td id="cmpEpo1"></td><td id="cmpEpoD"></td></tr>
-            </table>
+            </table></div>
           </div>
 
           <div class="actions">
@@ -1513,7 +1534,7 @@ Qs = β₀ + β₁·P − β₂·Pi + β₃·Tec + β₄·N</pre>
     </ul>
 
     <p class="mini-title">Calibración por defecto</p>
-    <table style="margin-bottom:.75rem;">
+    <div class="tabla-desliza"><table style="margin-bottom:.75rem;">
       <thead>
         <tr><th>Parámetro</th><th>Valor</th><th>Justificación breve</th></tr>
       </thead>
@@ -1524,7 +1545,7 @@ Qs = β₀ + β₁·P − β₂·Pi + β₃·Tec + β₄·N</pre>
         <tr><td>β₁</td><td>3</td><td>Oferta más elástica que la demanda en el equilibrio base.</td></tr>
         <tr><td>Y, Ps, Pc, Pi, Tec, N, Exp</td><td>exógenas</td><td>Calibradas en valores neutros; el usuario las modifica en <a href="javascript:void(0)" onclick="activateTab('simulador')" style="color:inherit;">Simulador</a> y <a href="javascript:void(0)" onclick="activateTab('comparador')" style="color:inherit;">Comparador</a>.</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p style="margin:0 0 1.5rem;line-height:1.55;">
       Equilibrio base: 179 − 2·P = −20 + 3·P &nbsp;→&nbsp; 5·P = 199 &nbsp;→&nbsp; <strong>P* = 39,8</strong>, <strong>Q* = 99,4</strong>.<br>
       Elasticidad-precio de la demanda en el equilibrio: ε_d = −α₁·(P*/Q*) ≈ <strong>−0,80</strong> (inelástica).<br>
@@ -1685,10 +1706,10 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 
         <div id="pregResults" aria-live="polite" style="display:none;margin-top:14px;">
           <div class="table-title">Resultados del análisis</div>
-          <table style="margin-top:8px;">
+          <div class="tabla-desliza"><table style="margin-top:8px;">
             <thead><tr><th>Variable</th><th>Valor</th><th>Descripción</th></tr></thead>
             <tbody id="pregResultsBody"></tbody>
-          </table>
+          </table></div>
           <div class="table-title" style="margin-top:14px;">Impacto sobre el bienestar</div>
           <div class="welfare-row" id="pregWelfareRow"></div>
           <div id="pregWelfareSummary" style="margin-top:10px;font-size:13px;padding:10px 12px;border-radius:12px;background:var(--soft-rose);border:1px solid #f2d2c9;line-height:1.6;"></div>
@@ -1736,10 +1757,10 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 
         <div id="impResults" aria-live="polite" style="display:none;margin-top:14px;">
           <div class="table-title">Nuevo equilibrio con cuña fiscal</div>
-          <table style="margin-top:8px;">
+          <div class="tabla-desliza"><table style="margin-top:8px;">
             <thead><tr><th>Variable</th><th>Valor</th><th>Descripción</th></tr></thead>
             <tbody id="impResultsBody"></tbody>
-          </table>
+          </table></div>
           <div class="table-title" style="margin-top:14px;">Impacto sobre el bienestar</div>
           <div class="welfare-row" id="impWelfareRow"></div>
           <div id="impWelfareSummary" style="margin-top:10px;font-size:13px;padding:10px 12px;border-radius:12px;background:var(--soft-teal);border:1px solid #caebea;line-height:1.6;"></div>
@@ -1843,10 +1864,10 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
           <div class="kpi"><div class="l">Recaudación</div><div class="v" id="ci_kRev">—</div></div>
         </div>
 
-        <table>
+        <div class="tabla-desliza"><table>
           <thead id="ci_thead"><tr><th>Bienestar</th><th>Autarquía</th><th>Escenario actual</th><th>Δ</th></tr></thead>
           <tbody id="ci_tbody"></tbody>
-        </table>
+        </table></div>
 
         <div id="ci_verdict" aria-live="polite"></div>
       </div>
