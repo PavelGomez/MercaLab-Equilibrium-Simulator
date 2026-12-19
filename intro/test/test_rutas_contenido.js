@@ -18,14 +18,13 @@ const BORRADORES = [7, 8, 9, 10, 11, 12, 13];
 // Lo que el laboratorio todavía no lee, con la etapa de la fase 1 que lo
 // agrega. Esta lista debe quedar vacía antes de cerrar la fase.
 const PENDIENTES = {
-  2: { ruta: 'asignacion', etapa: 12 },
   6: { claves: ['dP', 'panel'], etapa: 14 },
 };
 
 // Rutas que muestran la alternativa del Volumen II porque les falta una pieza
 // del laboratorio. Cuando la etapa la construya, la alternativa se quita.
 // También debe quedar vacía antes de cerrar la fase.
-const ALTERNATIVAS = { 2: 'L2 Asignación, etapa 12', 4: '«resuelve primero», etapa 13', 6: 'elasticidad por tramos, etapa 14' };
+const ALTERNATIVAS = { 4: '«resuelve primero», etapa 13', 6: 'elasticidad por tramos, etapa 14' };
 
 // Fichas del Volumen II (semanas 1 a 6): unidad y rasgos foco.
 const FICHAS = {

@@ -257,7 +257,6 @@
       url_laboratorio: function (v) {
         return '#/asignacion?K=' + n(v.K) + '&a=' + n(v.a) + '&b=' + n(v.b) + '&p0=' + n(v.p0) + '&w=' + n(W_HORA);
       },
-      alternativa: 'Si el laboratorio L2 todavía no está publicado, haz el contraste con la tabla de 15 interesados de la clase y escribe «contraste con tabla» en tu explicación.',
       situacion_titulo: '¿Precio, fila virtual o sorteo?',
       situacion: '«Sonido Sur», una productora de Santiago (caso ficticio), organiza un concierto con K entradas. Al precio que vaciaría el mercado, P* miles de pesos, se venderían todas sin que nadie quede con ganas. La productora quiere un «precio popular» de p0 miles de pesos, más bajo, y duda entre venderlas por fila virtual (el primero que llega compra) o por sorteo entre los inscritos. Por cada mil pesos que baja el precio, b personas más quieren una entrada.',
       prediccion: {

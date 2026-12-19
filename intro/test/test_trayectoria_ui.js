@@ -394,7 +394,7 @@ describe('casos especiales', () => {
     } finally { t.cerrar(); }
   });
 
-  test('Ruta 2: si el laboratorio no está publicado, lo dice en vez de enlazarlo', async () => {
+  test('Ruta 2: enlaza a L2 Asignación con los parámetros personales, sin alternativa', async () => {
     const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: CON_CODIGO });
     try {
       ciclo(t, 2).click();
@@ -402,9 +402,12 @@ describe('casos especiales', () => {
       t.escribir('f-seccion', 'martes');
       t.escribir('f-sesion', 'K7P2');
       t.clic('btnSesion');
-      assert.equal(t.$('linkLab'), null);
-      assert.match(texto(t, 'labNoPublicado'), /L2 · Asignación\) todavía no está publicado/);
-      assert.match(texto(t, 'alternativaLab'), /tabla de 15 interesados de la clase y escribe «contraste con tabla»/);
+      const v = T.valores(t.window.MercaLabTrayectoriaUI.borrador());
+      const href = t.$('linkLab').getAttribute('href');
+      assert.equal(href, '../index.html' + INTRO_ROUTES[2].url_laboratorio(v));
+      assert.match(href, /^\.\.\/index\.html#\/asignacion\?K=\d+&a=\d+&b=\d+&p0=\d+&w=3$/);
+      assert.equal(t.$('labNoPublicado'), null);
+      assert.equal(t.$('alternativaLab'), null);
     } finally { t.cerrar(); }
   });
 

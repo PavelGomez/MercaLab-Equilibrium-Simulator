@@ -208,7 +208,7 @@ describe('navegación: ids, alias y modo de enseñanza', () => {
   after(() => ml && ml.cerrar());
 
   // Fase 1: se suma L1 Elección (§6.1). Los ids anteriores no cambian.
-  const PESTANAS = ['inicio', 'eleccion', 'simulador', 'comparador', 'casos', 'marco-teorico',
+  const PESTANAS = ['inicio', 'eleccion', 'asignacion', 'flujo', 'simulador', 'comparador', 'casos', 'marco-teorico',
                     'cadenas', 'excedentes', 'intervenciones', 'comercio'];
 
   test('las pestañas existen con sus ids, también las anteriores', () => {

@@ -45,6 +45,10 @@
   var MARGEN = { min: 0, max: 1e9 };
   var PEDIDO = { min: 1e-6, max: 1e9 };         // > 0
   var CANTIDAD = { min: 0, max: 1e9 };
+  var UNIDADES = { min: 1e-6, max: 1e9 };       // K > 0
+  var FRACCION = { min: 0, max: 1 };            // θ
+  var CUENTA = { min: 0, max: 1e15 };           // Y, C, G, X, M y el sueldo
+  var CUENTA_SIGNO = { min: -1e15, max: 1e15 }; // I, T, S (pueden ser negativas)
 
   function num(rango) { return { tipo: 'numero', rango: rango }; }
   function opcion(valores) { return { tipo: 'opcion', valores: valores }; }
@@ -124,6 +128,27 @@
         pedido: num(PEDIDO), desde: num(CANTIDAD),
         X: num(CANTIDAD), Y: num(CANTIDAD),
         ejemplo: opcion(['horno', 'costura', 'dos-hornos']),
+        resuelve: bandera()
+      }
+    },
+    // L2 Asignación. Claves del Anexo A (Ruta 2): K, a, b, p0, w. theta es el
+    // supuesto de la autoridad; «ejemplo» elige entre los precargados.
+    asignacion: {
+      propios: {
+        K: num(UNIDADES), a: num(CANTIDAD), b: num(PENDIENTE), p0: num(PRECIO), w: num(MONTO),
+        theta: num(FRACCION),
+        ejemplo: opcion(['sonido', 'taller', 'curso']),
+        resuelve: bandera()
+      }
+    },
+    // L3 Flujo circular: las ocho cuentas y el modo «sigue un sueldo».
+    flujo: {
+      propios: {
+        Y: num(CUENTA), C: num(CUENTA), G: num(CUENTA), X: num(CUENTA), M: num(CUENTA),
+        I: num(CUENTA_SIGNO), T: num(CUENTA_SIGNO), S: num(CUENTA_SIGNO),
+        sueldo: num(CUENTA), impuestos: num(CUENTA), ahorro: num(CUENTA),
+        nacionales: num(CUENTA), importadas: num(CUENTA),
+        ejemplo: opcion(['cerrada', 'gobierno', 'abierta', 'sueldo']),
         resuelve: bandera()
       }
     },
