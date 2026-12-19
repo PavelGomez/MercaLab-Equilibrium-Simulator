@@ -1,0 +1,257 @@
+{
+  "schema": "mercalab-intro-casos/1.0",
+  "actualizado_en": "2026-12-19",
+  "nota": "Datos de los Ciclos 1 a 6 tomados del Anexo A del encargo v1.1 (17-12-2026), que trae cada cifra con su fuente y fecha; verificado_en es la fecha de ese encargo. fecha_dato: a qué fecha o período corresponde la cifra. url: se completa con la página oficial cuando el profesor la entregue; nunca se inventa. Solo se muestran en la Trayectoria los registros con estado «verificado» y un valor.",
+  "ciclos": [
+    {
+      "ciclo": 1,
+      "titulo": "Escasez, elección y costo de oportunidad",
+      "organizacion": "«Horno de Barrio», pyme de Maipú (caso ficticio)",
+      "dato": {
+        "descripcion": "Ingreso mínimo mensual, vigente desde el 1 de mayo de 2026, con la jornada de 42 horas vigente desde el 26 de abril de 2026 (Ley 21.561). Una hora del dueño vale cerca de $3.044.",
+        "valor": 553553,
+        "unidad": "pesos al mes",
+        "fuente": "Ley 21.830",
+        "url": "",
+        "fecha_dato": "2026-05-01",
+        "publicado_en": null,
+        "verificado_en": "2026-12-17"
+      },
+      "actualizar": "Reemplazar por el ingreso mínimo reajustado desde el 1 de enero de 2027 (decreto a más tardar el 15 de enero de 2027).",
+      "laboratorio": "eleccion",
+      "calibracion": null,
+      "estado": "verificado"
+    },
+    {
+      "ciclo": 2,
+      "titulo": "Procesos asignativos, sistemas y agentes",
+      "organizacion": "«Sonido Sur», productora de Santiago (caso ficticio)",
+      "dato": {
+        "descripcion": "Costo de una hora de tiempo, calculado con el ingreso mínimo mensual (Ley 21.830, vigente desde el 1 de mayo de 2026) y la jornada de 42 horas (Ley 21.561). Es el w del ciclo: 3 mil pesos por hora.",
+        "valor": 3000,
+        "unidad": "pesos por hora (aproximado)",
+        "fuente": "Cálculo con la Ley 21.830 y la Ley 21.561",
+        "url": "",
+        "fecha_dato": "2026-05-01",
+        "publicado_en": null,
+        "verificado_en": "2026-12-17"
+      },
+      "actualizar": "Recalcular con el ingreso mínimo vigente en marzo de 2027 y, si cambia, ajustar w en rutas-ciclos.js y W_HORA en ciclos_referencia.py.",
+      "laboratorio": "asignacion",
+      "calibracion": null,
+      "estado": "verificado"
+    },
+    {
+      "ciclo": 3,
+      "titulo": "Demanda, oferta y el precio como señal",
+      "organizacion": "«Digitec Sur», importadora de notebooks de la Región Metropolitana (caso ficticio)",
+      "dato": {
+        "descripcion": "Dólar observado del 9 de diciembre de 2026 (el promedio de noviembre de 2026 fue $999,24, misma fuente).",
+        "valor": 1028.39,
+        "unidad": "pesos por dólar",
+        "fuente": "Banco Central de Chile, dólar observado, publicado por el SII",
+        "url": "",
+        "fecha_dato": "2026-12-09",
+        "publicado_en": null,
+        "verificado_en": "2026-12-17"
+      },
+      "actualizar": "Reemplazar por el dólar observado de la semana anterior a la clase.",
+      "laboratorio": "comparador",
+      "calibracion": null,
+      "estado": "verificado"
+    },
+    {
+      "ciclo": 4,
+      "titulo": "Equilibrio y cambios en el equilibrio",
+      "organizacion": "«Frutas del Valle», distribuidora de fruta (caso ficticio)",
+      "dato": {
+        "descripcion": "Uva Thompson seedless de primera en el mercado mayorista Lo Valledor, el 6 de julio de 2026: $20.000 la bandeja de 8 kg (cerca de $2.500 por kilo).",
+        "valor": 20000,
+        "unidad": "pesos por bandeja de 8 kg",
+        "fuente": "ODEPA, boletín diario de precios mayoristas",
+        "url": "",
+        "fecha_dato": "2026-07-06",
+        "publicado_en": null,
+        "verificado_en": "2026-12-17"
+      },
+      "actualizar": "Reemplazar por el boletín de ODEPA de la semana anterior a la clase.",
+      "laboratorio": "comparador",
+      "calibracion": null,
+      "estado": "verificado"
+    },
+    {
+      "ciclo": 5,
+      "titulo": "Excedentes",
+      "organizacion": "Cadena de supermercados de la Región de Valparaíso (caso ficticio)",
+      "dato": {
+        "descripcion": "Índice de actividad del comercio al por menor de bienes no durables (INE): variación anual de octubre de 2026.",
+        "valor": 1.4,
+        "unidad": "% anual",
+        "fuente": "INE, en la Base de Datos Estadísticos del Banco Central de Chile",
+        "url": "",
+        "fecha_dato": "2026-10",
+        "publicado_en": "2026-11-30",
+        "verificado_en": "2026-12-17"
+      },
+      "actualizar": "Reemplazar por el último mes publicado.",
+      "laboratorio": "excedentes",
+      "calibracion": null,
+      "estado": "verificado"
+    },
+    {
+      "ciclo": 6,
+      "titulo": "Elasticidades",
+      "organizacion": "Aerolínea de bajo costo (caso ficticio)",
+      "dato": {
+        "descripcion": "Pasajeros de la ruta Santiago–Calama en 2024, ruta doméstica con más tráfico (12,7 % del total)",
+        "valor": 2076726,
+        "unidad": "pasajeros",
+        "fuente": "Junta de Aeronáutica Civil, informe de cierre de año, citado por Pulso",
+        "url": "",
+        "fecha_dato": "2024",
+        "publicado_en": "2025-01-20",
+        "verificado_en": "2026-12-17"
+      },
+      "actualizar": "Reemplazar por la cifra anual más reciente de la JAC (2025 o 2026).",
+      "laboratorio": "simulador",
+      "calibracion": {
+        "a": 3300,
+        "b": 30
+      },
+      "estado": "verificado"
+    },
+    {
+      "ciclo": 7,
+      "titulo": "Ventaja absoluta y comparativa",
+      "organizacion": "",
+      "dato": {
+        "descripcion": "",
+        "valor": null,
+        "unidad": "",
+        "fuente": "",
+        "url": "",
+        "fecha_dato": null,
+        "publicado_en": null,
+        "verificado_en": null
+      },
+      "actualizar": "El profesor entrega el dato verificado.",
+      "laboratorio": null,
+      "calibracion": null,
+      "estado": "por_verificar"
+    },
+    {
+      "ciclo": 8,
+      "titulo": "Comercio internacional y aranceles",
+      "organizacion": "",
+      "dato": {
+        "descripcion": "",
+        "valor": null,
+        "unidad": "",
+        "fuente": "",
+        "url": "",
+        "fecha_dato": null,
+        "publicado_en": null,
+        "verificado_en": null
+      },
+      "actualizar": "El profesor entrega el dato verificado.",
+      "laboratorio": null,
+      "calibracion": null,
+      "estado": "por_verificar"
+    },
+    {
+      "ciclo": 9,
+      "titulo": "Impuestos a la exportación, cuotas, sobretasas",
+      "organizacion": "",
+      "dato": {
+        "descripcion": "",
+        "valor": null,
+        "unidad": "",
+        "fuente": "",
+        "url": "",
+        "fecha_dato": null,
+        "publicado_en": null,
+        "verificado_en": null
+      },
+      "actualizar": "El profesor entrega el dato verificado.",
+      "laboratorio": null,
+      "calibracion": null,
+      "estado": "por_verificar"
+    },
+    {
+      "ciclo": 10,
+      "titulo": "Precios regulados, mercado negro, impuestos y subsidios",
+      "organizacion": "",
+      "dato": {
+        "descripcion": "",
+        "valor": null,
+        "unidad": "",
+        "fuente": "",
+        "url": "",
+        "fecha_dato": null,
+        "publicado_en": null,
+        "verificado_en": null
+      },
+      "actualizar": "El profesor entrega el dato verificado.",
+      "laboratorio": null,
+      "calibracion": null,
+      "estado": "por_verificar"
+    },
+    {
+      "ciclo": 11,
+      "titulo": "Externalidades y bienes públicos",
+      "organizacion": "",
+      "dato": {
+        "descripcion": "",
+        "valor": null,
+        "unidad": "",
+        "fuente": "",
+        "url": "",
+        "fecha_dato": null,
+        "publicado_en": null,
+        "verificado_en": null
+      },
+      "actualizar": "El profesor entrega el dato verificado.",
+      "laboratorio": null,
+      "calibracion": null,
+      "estado": "por_verificar"
+    },
+    {
+      "ciclo": 12,
+      "titulo": "Producción y costos",
+      "organizacion": "",
+      "dato": {
+        "descripcion": "",
+        "valor": null,
+        "unidad": "",
+        "fuente": "",
+        "url": "",
+        "fecha_dato": null,
+        "publicado_en": null,
+        "verificado_en": null
+      },
+      "actualizar": "El profesor entrega el dato verificado.",
+      "laboratorio": null,
+      "calibracion": null,
+      "estado": "por_verificar"
+    },
+    {
+      "ciclo": 13,
+      "titulo": "Costo económico, cierre y salida",
+      "organizacion": "",
+      "dato": {
+        "descripcion": "",
+        "valor": null,
+        "unidad": "",
+        "fuente": "",
+        "url": "",
+        "fecha_dato": null,
+        "publicado_en": null,
+        "verificado_en": null
+      },
+      "actualizar": "El profesor entrega el dato verificado.",
+      "laboratorio": null,
+      "calibracion": null,
+      "estado": "por_verificar"
+    }
+  ]
+}

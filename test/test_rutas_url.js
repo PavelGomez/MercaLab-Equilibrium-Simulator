@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 
 const R = require('../shared/mercalab-routes.js');
 const { abrirMercaLab } = require('./helpers/dom.js');
+const { leerCifra } = require('./helpers/cifras.js');
 
 describe('shared/mercalab-routes.js · lectura', () => {
   test('el ejemplo del §4 del encargo', () => {
@@ -91,9 +92,10 @@ describe('shared/mercalab-routes.js · lectura', () => {
     assert.equal(R.leer('#/intervenciones?a=120&b=1&c=-30&d=2&panel=impuestos').valores.panel, 'impuestos');
   });
 
-  test('la bandera resuelve=1 se lee aunque el modo no esté publicado', () => {
-    // §7.1: la Trayectoria la necesita. Mientras el modo no exista, se lee y
-    // no se usa; lo que no puede pasar es que invalide el enlace.
+  test('la bandera resuelve=1 se lee y no invalida el enlace', () => {
+    // §7.1: la Trayectoria la usa en la Ruta 4 para abrir el Comparador en
+    // «resuelve primero». Lo que hace en la pestaña se prueba en
+    // test_resuelve_primero.js.
     const r = R.leer('#/comparador?a=396&b=4&c=60&d=10&c1=18&resuelve=1');
     assert.equal(r.usarDefectos, false);
     assert.equal(r.valores.resuelve, true);
@@ -143,12 +145,28 @@ describe('shared/mercalab-routes.js · escritura', () => {
   });
 
   test('una ruta desconocida no produce enlace', () => {
+    // «uso» era una sección sin ruta y se eliminó en la fase 1 (§7.6.1).
     assert.equal(R.escribir('uso', { a: 1 }), '');
     assert.equal(R.escribir('casos', { a: 1 }), '');
   });
 });
 
 describe('cableado con index.html', () => {
+  test('un enlace antiguo a uso abre la página sin errores (§7.6.1)', async () => {
+    // La sección uso se eliminó en la fase 1. Un enlace viejo con #uso o #/uso
+    // abre Inicio, igual que antes de eliminarla: nunca abrió esa sección.
+    for (const hash of ['#uso', '#/uso']) {
+      const ml = await abrirMercaLab({ hash, silenciar: true });
+      try {
+        assert.equal(ml.errores.length, 0, `errores con ${hash}`);
+        const activas = [...ml.document.querySelectorAll('.section.active')].map((s) => s.id);
+        assert.deepEqual(activas, ['inicio'], hash);
+      } finally {
+        ml.cerrar();
+      }
+    }
+  });
+
   test('las URL del Anexo A cargan el laboratorio', async () => {
     // Ruta 5 · excedentes: Qd = 1.080 − 40P, Qo = −720 + 80P
     const ml = await abrirMercaLab({
@@ -162,8 +180,8 @@ describe('cableado con index.html', () => {
       const leer = (id) => ml.document.getElementById(id).textContent.trim();
       assert.equal(leer('excP'), '15', 'P* de la ruta 5');
       assert.equal(leer('excQ'), '480', 'Q* de la ruta 5');
-      assert.equal(leer('excEC'), '2880', 'EC0 de la ruta 5');
-      assert.equal(leer('excEP'), '1440', 'EP0 de la ruta 5');
+      assert.equal(leer('excEC'), '2.880', 'EC0 de la ruta 5 (punto de miles, §7.6.4)');
+      assert.equal(leer('excEP'), '1.440', 'EP0 de la ruta 5');
       assert.equal(ml.document.getElementById('rutaAviso').style.display, 'none');
     } finally {
       ml.cerrar();
@@ -181,6 +199,8 @@ describe('cableado con index.html', () => {
       assert.equal(ml.errores.length, 0);
       const activas = [...ml.document.querySelectorAll('.section.active')].map((s) => s.id);
       assert.deepEqual(activas, ['comparador']);
+      // Abre en «resuelve primero»: las cifras están, pero ocultas.
+      assert.equal(ml.document.getElementById('comparador').classList.contains('rp-oculto'), true);
       const base = ml.document.getElementById('cmpEqBase').textContent;
       const post = ml.document.getElementById('cmpEqPost').textContent;
       assert.match(base, /24/, `equilibrio base: ${base}`);
@@ -203,7 +223,7 @@ describe('cableado con index.html', () => {
       assert.equal(ml.document.getElementById('sim_a0').value, '3300');
       assert.equal(ml.document.getElementById('sim_a1').value, '-30');
       assert.equal(ml.document.getElementById('simEvalP').value, '35');
-      const epd = parseFloat(ml.document.getElementById('simEpd').textContent.replace(',', '.'));
+      const epd = leerCifra(ml.document.getElementById('simEpd').textContent);
       assert.ok(Math.abs(epd - (-7 / 15)) < 0.01, `Epd = ${epd}, se esperaba −0,47`);
     } finally {
       ml.cerrar();
@@ -297,14 +317,14 @@ describe('cableado con index.html', () => {
     }
   });
 
-  test('los seis botones «Copiar enlace» existen y copian una ruta válida', async () => {
+  test('los botones «Copiar enlace» existen y copian una ruta válida', async () => {
     const ml = await abrirMercaLab({ silenciar: true });
     try {
       const botones = [...ml.document.querySelectorAll('.ml-enlace')];
-      assert.equal(botones.length, 6, 'uno por pestaña con parámetros');
+      assert.equal(botones.length, 9, 'uno por pestaña con parámetros');
       assert.deepEqual(
         botones.map((b) => b.dataset.ruta),
-        ['simulador', 'comparador', 'excedentes', 'intervenciones', 'intervenciones', 'comercio'],
+        ['eleccion', 'asignacion', 'flujo', 'simulador', 'comparador', 'excedentes', 'intervenciones', 'intervenciones', 'comercio'],
       );
 
       for (const boton of botones) {

@@ -37,8 +37,19 @@
   var INTERCEPTO = { min: -1e9, max: 1e9 };      // a, c
   var PRECIO = { min: 0, max: 1e9 };
   var MONTO = { min: 1e-9, max: 1e9 };           // impuesto o subsidio, > 0
+  var CAMBIO = { min: -1e9, max: 1e9 };          // ΔP de la elasticidad por tramos
   var COEF = { min: -1e6, max: 1e6 };            // coeficientes del Simulador
   var EXOGENA = { min: -1e9, max: 1e9 };
+  // L1 Elección (§6.1). Horas por semana: a lo más 168.
+  var HORAS = { min: 1e-6, max: 168 };
+  var POR_HORA = { min: 1e-6, max: 1e6 };       // unidades por hora, > 0
+  var MARGEN = { min: 0, max: 1e9 };
+  var PEDIDO = { min: 1e-6, max: 1e9 };         // > 0
+  var CANTIDAD = { min: 0, max: 1e9 };
+  var UNIDADES = { min: 1e-6, max: 1e9 };       // K > 0
+  var FRACCION = { min: 0, max: 1 };            // θ
+  var CUENTA = { min: 0, max: 1e15 };           // Y, C, G, X, M y el sueldo
+  var CUENTA_SIGNO = { min: -1e15, max: 1e15 }; // I, T, S (pueden ser negativas)
 
   function num(rango) { return { tipo: 'numero', rango: rango }; }
   function opcion(valores) { return { tipo: 'opcion', valores: valores }; }
@@ -72,15 +83,16 @@
    * Qué acepta cada ruta. El nombre de la ruta es el id de la pestaña, de modo
    * que #/comercio activa la pestaña «comercio» sin tabla de traducción.
    *
-   * `resuelve` se acepta en todas las rutas con laboratorio porque la
-   * Trayectoria lo necesita (§7.1). Mientras el modo «resuelve primero» no esté
-   * publicado, se lee y se ignora: no se anuncia ningún botón que no exista.
+   * `resuelve=1` abre la pestaña en el modo «resuelve primero» (§7.1), que
+   * la Trayectoria usa en la Ruta 4. Un enlace sin la bandera la abre en el
+   * modo normal.
    */
   var RUTAS = {
     simulador: {
       curso: CURSO,
       nativos: NATIVOS,
-      propios: { P: num(PRECIO), resuelve: bandera() }
+      // dP y panel=tramos: elasticidad por tramos (§7.2).
+      propios: { P: num(PRECIO), dP: num(CAMBIO), panel: opcion(['tramos']), resuelve: bandera() }
     },
     comparador: {
       curso: mezclar(CURSO, { c1: num(INTERCEPTO), a1post: num(INTERCEPTO) }),
@@ -89,7 +101,7 @@
     },
     excedentes: {
       curso: CURSO,
-      propios: { resuelve: bandera() }
+      propios: { P: num(PRECIO), dP: num(CAMBIO), panel: opcion(['tramos']), resuelve: bandera() }
     },
     intervenciones: {
       curso: mezclar(CURSO, {
@@ -101,6 +113,44 @@
         panel: opcion(['precios', 'impuestos']),
         tipo: opcion(['max', 'min']),
         conoce: opcion(['si', 'no']),
+        resuelve: bandera()
+      }
+    },
+    // L1 Elección. Claves del Anexo A (Ruta 1): H, e, p, mE, mP, pedido.
+    // H2, e2, p2 y H3, e3, p3 son el segundo y el tercer recurso; desde es el
+    // punto de partida del pedido; X e Y, un punto a clasificar. «ejemplo»
+    // solo elige los nombres de los bienes entre los ejemplos precargados:
+    // nunca es texto libre.
+    eleccion: {
+      propios: {
+        H: num(HORAS), e: num(POR_HORA), p: num(POR_HORA),
+        H2: num(HORAS), e2: num(POR_HORA), p2: num(POR_HORA),
+        H3: num(HORAS), e3: num(POR_HORA), p3: num(POR_HORA),
+        mE: num(MARGEN), mP: num(MARGEN),
+        pedido: num(PEDIDO), desde: num(CANTIDAD),
+        X: num(CANTIDAD), Y: num(CANTIDAD),
+        ejemplo: opcion(['horno', 'costura', 'dos-hornos']),
+        resuelve: bandera()
+      }
+    },
+    // L2 Asignación. Claves del Anexo A (Ruta 2): K, a, b, p0, w. theta es el
+    // supuesto de la autoridad; «ejemplo» elige entre los precargados.
+    asignacion: {
+      propios: {
+        K: num(UNIDADES), a: num(CANTIDAD), b: num(PENDIENTE), p0: num(PRECIO), w: num(MONTO),
+        theta: num(FRACCION),
+        ejemplo: opcion(['sonido', 'taller', 'curso']),
+        resuelve: bandera()
+      }
+    },
+    // L3 Flujo circular: las ocho cuentas y el modo «sigue un sueldo».
+    flujo: {
+      propios: {
+        Y: num(CUENTA), C: num(CUENTA), G: num(CUENTA), X: num(CUENTA), M: num(CUENTA),
+        I: num(CUENTA_SIGNO), T: num(CUENTA_SIGNO), S: num(CUENTA_SIGNO),
+        sueldo: num(CUENTA), impuestos: num(CUENTA), ahorro: num(CUENTA),
+        nacionales: num(CUENTA), importadas: num(CUENTA),
+        ejemplo: opcion(['cerrada', 'gobierno', 'abierta', 'sueldo']),
         resuelve: bandera()
       }
     },

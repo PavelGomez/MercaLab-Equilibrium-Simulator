@@ -12,6 +12,7 @@ const assert = require('node:assert/strict');
 const Areas = require('../shared/mercalab-areas.js');
 const M = require('../shared/mercalab-model.js');
 const { abrirMercaLab } = require('./helpers/dom.js');
+const { leerCifra } = require('./helpers/cifras.js');
 
 // Los polígonos de EC y EP se dibujan con estos rellenos (azul y verde).
 const RELLENO_EC = 'rgba(53,92,222,0.22)';
@@ -73,8 +74,8 @@ describe('el área dibujada coincide con la cifra mostrada', () => {
         const pixEP = Areas.shoelace(
           ep.getAttribute('points').trim().split(/\s+/).map((s) => s.split(',').map(Number)));
 
-        const mostradoEC = parseFloat(ml.document.getElementById('excEC').textContent);
-        const mostradoEP = parseFloat(ml.document.getElementById('excEP').textContent);
+        const mostradoEC = leerCifra(ml.document.getElementById('excEC').textContent);
+        const mostradoEP = leerCifra(ml.document.getElementById('excEP').textContent);
         assert.ok(Number.isFinite(mostradoEC) && Number.isFinite(mostradoEP),
           'las cifras de EC y EP tienen que estar visibles');
 
@@ -151,7 +152,7 @@ describe('el modelo da el mismo número que la cifra en pantalla', () => {
         const esperado = M.excedentes({ a: cal.A, b: cal.B, c: cal.C, d: cal.D });
         assert.equal(esperado.ok, true);
 
-        const leido = (id) => parseFloat(ml.document.getElementById(id).textContent);
+        const leido = (id) => leerCifra(ml.document.getElementById(id).textContent);
         // La interfaz redondea a dos decimales; se compara con esa tolerancia.
         assert.ok(Math.abs(leido('excEC') - esperado.EC) < 0.01,
           `EC: pantalla ${leido('excEC')} vs modelo ${esperado.EC}`);

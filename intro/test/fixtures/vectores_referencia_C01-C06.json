@@ -1,0 +1,860 @@
+{
+ "schema": "mercalab-intro-vectores/1.0",
+ "descripcion": "Vectores de referencia del generador de parámetros personales y de las respuestas esperadas, Ciclos 1 a 6. Generados con ciclos_referencia.py. MercaLab · Trayectoria (JavaScript) y el consolidador (Python) deben reproducirlos exactamente, incluida la normalización.",
+ "generador": "semilla = SHA-256(f'{codigo}|C{ciclo:02d}|{sesion}') con codigo = norm_codigo(...) y sesion = norm_sesion(...); u(i) = int(semilla[8i:8i+8], 16); elegir(lista, i) = lista[u(i) mod len(lista)]",
+ "fracciones": "Los valores no enteros van como fracción exacta {num, den} con su aproximación decimal.",
+ "casos": [
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "K7P2",
+   "texto_semilla": "IE27-7KQM-4RTD|C01|K7P2",
+   "ciclo": 1,
+   "semilla_sha256": "e8f8e4baa1a9230ee018318bd874becbee77b9454d3a65325fdebf2613586a45",
+   "resultado": {
+    "H": 42,
+    "e": 30,
+    "p": 120,
+    "r": 4,
+    "X": 240,
+    "me": 700,
+    "mp": 250,
+    "Emax": 1260,
+    "Pmax": 5040,
+    "CO_emp": 4,
+    "CO_pan": {
+     "num": 1,
+     "den": 4,
+     "aprox": 0.25
+    },
+    "dE": -60,
+    "umbral_mp": 175,
+    "decision": "aceptar",
+    "transf_CO_pan": {
+     "num": 1,
+     "den": 2,
+     "aprox": 0.5
+    },
+    "transf_umbral_mp": 350,
+    "transf_decision": "rechazar"
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "K7P2",
+   "texto_semilla": "IE27-7KQM-4RTD|C02|K7P2",
+   "ciclo": 2,
+   "semilla_sha256": "181179c26c2a07aae8aea03f0ea370bbc42c8d8fbdcd8c5bec812dbd362e24ab",
+   "resultado": {
+    "K": 12000,
+    "b": 250,
+    "Pstar": 60,
+    "p0": 30,
+    "a": 27000,
+    "Pmax": 108,
+    "exceso": 7500,
+    "horas_fila": 10,
+    "prima_reventa": 30,
+    "V_precio": 1008000,
+    "V_sorteo": 828000,
+    "perdida_sorteo": 180000,
+    "transf_horas": {
+     "num": 25,
+     "den": 3,
+     "aprox": 8.333333
+    },
+    "transf_exceso": 6250
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "K7P2",
+   "texto_semilla": "IE27-7KQM-4RTD|C03|K7P2",
+   "ciclo": 3,
+   "semilla_sha256": "2853e81ba3df212cd844c84fe3dd1e9174b231305e13cdbb1453846a1cadbaf7",
+   "resultado": {
+    "Pstar": 450,
+    "Qstar": 1200,
+    "a": 3450,
+    "b": 5,
+    "c": 300,
+    "d": 2,
+    "m": 10,
+    "dc": -70,
+    "c1": 230,
+    "P1": 460,
+    "Q1": 1150,
+    "n": 20,
+    "da": 140,
+    "transf_P": 470,
+    "transf_Q": 1240
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "K7P2",
+   "texto_semilla": "IE27-7KQM-4RTD|C04|K7P2",
+   "ciclo": 4,
+   "semilla_sha256": "d667a6e2dc6739a011693f88b830746a724693b48ae588d65c663ed4fa6a2965",
+   "resultado": {
+    "Pstar": 24,
+    "Qstar": 300,
+    "P0": 24,
+    "Q0": 300,
+    "a": 396,
+    "b": 4,
+    "c": 60,
+    "d": 10,
+    "m": 3,
+    "s": 4,
+    "dc": -42,
+    "c1": 18,
+    "P1": 27,
+    "Q1": 288,
+    "pedido0": 12,
+    "pedido1": {
+     "num": 288,
+     "den": 25,
+     "aprox": 11.52
+    },
+    "transf_P": 26,
+    "transf_Q": 292
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "K7P2",
+   "texto_semilla": "IE27-7KQM-4RTD|C05|K7P2",
+   "ciclo": 5,
+   "semilla_sha256": "f226d575b95853cf8d13ecd2a5dbe5c4e464e32f4adfe5163e01c6779fccbb73",
+   "resultado": {
+    "Pstar": 15,
+    "Qstar": 480,
+    "a": 1080,
+    "b": 40,
+    "c": -720,
+    "d": 80,
+    "Pmax": 27,
+    "Pmin": 9,
+    "m": 2,
+    "dc": 240,
+    "c1": -480,
+    "Pmin1": 6,
+    "P1": 13,
+    "Q1": 560,
+    "EC0": 2880,
+    "EP0": 1440,
+    "EC1": 3920,
+    "EP1": 1960,
+    "dEC": 1040,
+    "dEP": 520,
+    "baja_costo": 3,
+    "traspaso": {
+     "num": 2,
+     "den": 3,
+     "aprox": 0.666667
+    },
+    "transf_traspaso": {
+     "num": 1,
+     "den": 2,
+     "aprox": 0.5
+    },
+    "transf_baja_precio": {
+     "num": 3,
+     "den": 2,
+     "aprox": 1.5
+    }
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "K7P2",
+   "texto_semilla": "IE27-7KQM-4RTD|C06|K7P2",
+   "ciclo": 6,
+   "semilla_sha256": "2ae0555ee8c7f921664803385b1e89898e157c4f1ecb23188f16219a634a36f4",
+   "resultado": {
+    "Pm": 55,
+    "a": 3300,
+    "b": 30,
+    "delta": -20,
+    "P0": 35,
+    "Q0": 2250,
+    "eps0": {
+     "num": -7,
+     "den": 15,
+     "aprox": -0.466667
+    },
+    "tramo": "inelástico",
+    "dP": 10,
+    "P1": 45,
+    "Q1": 1950,
+    "IT0": 78750,
+    "IT1": 87750,
+    "dIT": 9000,
+    "arco": {
+     "num": -4,
+     "den": 7,
+     "aprox": -0.571429
+    },
+    "Pmax_IT": 55,
+    "b_t": 60,
+    "a_t": 4350,
+    "Pm_t": {
+     "num": 145,
+     "den": 4,
+     "aprox": 36.25
+    },
+    "IT1_t": 74250,
+    "Q0_t": 2250,
+    "eps_t": {
+     "num": -14,
+     "den": 15,
+     "aprox": -0.933333
+    },
+    "tramo_t": "inelástico"
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "sin sesion",
+   "texto_semilla": "IE27-7KQM-4RTD|C01|SIN-SESION",
+   "ciclo": 1,
+   "semilla_sha256": "d302b089e8164dc0d098c6ac39c159e46fe3e740270d371076c48b8709d6a3c8",
+   "resultado": {
+    "H": 40,
+    "e": 20,
+    "p": 40,
+    "r": 2,
+    "X": 60,
+    "me": 600,
+    "mp": 150,
+    "Emax": 800,
+    "Pmax": 1600,
+    "CO_emp": 2,
+    "CO_pan": {
+     "num": 1,
+     "den": 2,
+     "aprox": 0.5
+    },
+    "dE": -30,
+    "umbral_mp": 300,
+    "decision": "rechazar",
+    "transf_CO_pan": 1,
+    "transf_umbral_mp": 600,
+    "transf_decision": "rechazar"
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "sin sesion",
+   "texto_semilla": "IE27-7KQM-4RTD|C02|SIN-SESION",
+   "ciclo": 2,
+   "semilla_sha256": "e5d897bc1a2195fd738ad20ce658171e7a65fd17e2951cc096dde4eb74835833",
+   "resultado": {
+    "K": 8000,
+    "b": 200,
+    "Pstar": 40,
+    "p0": 30,
+    "a": 16000,
+    "Pmax": 80,
+    "exceso": 2000,
+    "horas_fila": {
+     "num": 10,
+     "den": 3,
+     "aprox": 3.333333
+    },
+    "prima_reventa": 10,
+    "V_precio": 480000,
+    "V_sorteo": 440000,
+    "perdida_sorteo": 40000,
+    "transf_horas": {
+     "num": 5,
+     "den": 3,
+     "aprox": 1.666667
+    },
+    "transf_exceso": 1000
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "sin sesion",
+   "texto_semilla": "IE27-7KQM-4RTD|C03|SIN-SESION",
+   "ciclo": 3,
+   "semilla_sha256": "7790ae43344dfb8d09f6e3397b33ba0268b7985766e629d509affde8d767a4d2",
+   "resultado": {
+    "Pstar": 450,
+    "Qstar": 1500,
+    "a": 2850,
+    "b": 3,
+    "c": 150,
+    "d": 3,
+    "m": 25,
+    "dc": -150,
+    "c1": 0,
+    "P1": 475,
+    "Q1": 1425,
+    "n": 20,
+    "da": 120,
+    "transf_P": 470,
+    "transf_Q": 1560
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "sin sesion",
+   "texto_semilla": "IE27-7KQM-4RTD|C04|SIN-SESION",
+   "ciclo": 4,
+   "semilla_sha256": "f838c0c89a7bd5bb02c770b41ff3bcfcafc957bddbb2891643ebb61efbc8b259",
+   "resultado": {
+    "Pstar": 20,
+    "Qstar": 480,
+    "P0": 20,
+    "Q0": 480,
+    "a": 560,
+    "b": 4,
+    "c": 360,
+    "d": 6,
+    "m": 3,
+    "s": 4,
+    "dc": -30,
+    "c1": 330,
+    "P1": 23,
+    "Q1": 468,
+    "pedido0": {
+     "num": 96,
+     "den": 5,
+     "aprox": 19.2
+    },
+    "pedido1": {
+     "num": 468,
+     "den": 25,
+     "aprox": 18.72
+    },
+    "transf_P": 22,
+    "transf_Q": 472
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "sin sesion",
+   "texto_semilla": "IE27-7KQM-4RTD|C05|SIN-SESION",
+   "ciclo": 5,
+   "semilla_sha256": "fbd7070fbf7b6754b9cb9a355cb760b6277b0b13eb39415333a3ce135b7f7f16",
+   "resultado": {
+    "Pstar": 18,
+    "Qstar": 240,
+    "a": 456,
+    "b": 12,
+    "c": -300,
+    "d": 30,
+    "Pmax": 38,
+    "Pmin": 10,
+    "m": 2,
+    "dc": 84,
+    "c1": -216,
+    "Pmin1": {
+     "num": 36,
+     "den": 5,
+     "aprox": 7.2
+    },
+    "P1": 16,
+    "Q1": 264,
+    "EC0": 2400,
+    "EP0": 960,
+    "EC1": 2904,
+    "EP1": {
+     "num": 5808,
+     "den": 5,
+     "aprox": 1161.6
+    },
+    "dEC": 504,
+    "dEP": {
+     "num": 1008,
+     "den": 5,
+     "aprox": 201.6
+    },
+    "baja_costo": {
+     "num": 14,
+     "den": 5,
+     "aprox": 2.8
+    },
+    "traspaso": {
+     "num": 5,
+     "den": 7,
+     "aprox": 0.714286
+    },
+    "transf_traspaso": {
+     "num": 5,
+     "den": 9,
+     "aprox": 0.555556
+    },
+    "transf_baja_precio": {
+     "num": 14,
+     "den": 9,
+     "aprox": 1.555556
+    }
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "sin sesion",
+   "texto_semilla": "IE27-7KQM-4RTD|C06|SIN-SESION",
+   "ciclo": 6,
+   "semilla_sha256": "c94779bc01e2c5ace526553b35a58d10580758f968f3a6d3aa1f9d6c80cfa816",
+   "resultado": {
+    "Pm": 45,
+    "a": 1800,
+    "b": 20,
+    "delta": 20,
+    "P0": 65,
+    "Q0": 500,
+    "eps0": {
+     "num": -13,
+     "den": 5,
+     "aprox": -2.6
+    },
+    "tramo": "elástico",
+    "dP": -10,
+    "P1": 55,
+    "Q1": 700,
+    "IT0": 32500,
+    "IT1": 38500,
+    "dIT": 6000,
+    "arco": -2,
+    "Pmax_IT": 45,
+    "b_t": 40,
+    "a_t": 3100,
+    "Pm_t": {
+     "num": 155,
+     "den": 4,
+     "aprox": 38.75
+    },
+    "IT1_t": 49500,
+    "Q0_t": 500,
+    "eps_t": {
+     "num": -26,
+     "den": 5,
+     "aprox": -5.2
+    },
+    "tramo_t": "elástico"
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-B3XW-9HNC",
+   "sesion_ingresada": "M4T8",
+   "texto_semilla": "IE27-B3XW-9HNC|C01|M4T8",
+   "ciclo": 1,
+   "semilla_sha256": "21ebb4d6b5e9f1b104b5c1dc2715dacb84b944a796205a7070f32ce57da4ca93",
+   "resultado": {
+    "H": 42,
+    "e": 24,
+    "p": 48,
+    "r": 2,
+    "X": 240,
+    "me": 900,
+    "mp": 150,
+    "Emax": 1008,
+    "Pmax": 2016,
+    "CO_emp": 2,
+    "CO_pan": {
+     "num": 1,
+     "den": 2,
+     "aprox": 0.5
+    },
+    "dE": -120,
+    "umbral_mp": 450,
+    "decision": "rechazar",
+    "transf_CO_pan": 1,
+    "transf_umbral_mp": 900,
+    "transf_decision": "rechazar"
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-B3XW-9HNC",
+   "sesion_ingresada": "M4T8",
+   "texto_semilla": "IE27-B3XW-9HNC|C02|M4T8",
+   "ciclo": 2,
+   "semilla_sha256": "254ef349b2b90531a20b07811debb626b4ca174d98ec4921e3ceb2577a73e947",
+   "resultado": {
+    "K": 10000,
+    "b": 200,
+    "Pstar": 45,
+    "p0": 25,
+    "a": 19000,
+    "Pmax": 95,
+    "exceso": 4000,
+    "horas_fila": {
+     "num": 20,
+     "den": 3,
+     "aprox": 6.666667
+    },
+    "prima_reventa": 20,
+    "V_precio": 700000,
+    "V_sorteo": 600000,
+    "perdida_sorteo": 100000,
+    "transf_horas": 5,
+    "transf_exceso": 3000
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-B3XW-9HNC",
+   "sesion_ingresada": "M4T8",
+   "texto_semilla": "IE27-B3XW-9HNC|C03|M4T8",
+   "ciclo": 3,
+   "semilla_sha256": "3beda905fd4a9096ae623d5b0e7c9b8fff94a06534e778d9469626f101266788",
+   "resultado": {
+    "Pstar": 400,
+    "Qstar": 1800,
+    "a": 3800,
+    "b": 5,
+    "c": 200,
+    "d": 4,
+    "m": 15,
+    "dc": -135,
+    "c1": 65,
+    "P1": 415,
+    "Q1": 1725,
+    "n": 20,
+    "da": 180,
+    "transf_P": 420,
+    "transf_Q": 1880
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-B3XW-9HNC",
+   "sesion_ingresada": "M4T8",
+   "texto_semilla": "IE27-B3XW-9HNC|C04|M4T8",
+   "ciclo": 4,
+   "semilla_sha256": "e0e4ec5d32ec11cf20c02c4eea67b7431725da677d49f83b90de1c5c17b3348e",
+   "resultado": {
+    "Pstar": 22,
+    "Qstar": 480,
+    "P0": 22,
+    "Q0": 480,
+    "a": 612,
+    "b": 6,
+    "c": 216,
+    "d": 12,
+    "m": 2,
+    "s": 5,
+    "dc": -36,
+    "c1": 180,
+    "P1": 24,
+    "Q1": 468,
+    "pedido0": 24,
+    "pedido1": {
+     "num": 117,
+     "den": 5,
+     "aprox": 23.4
+    },
+    "transf_P": 23,
+    "transf_Q": 474
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-B3XW-9HNC",
+   "sesion_ingresada": "M4T8",
+   "texto_semilla": "IE27-B3XW-9HNC|C05|M4T8",
+   "ciclo": 5,
+   "semilla_sha256": "2f16de012d4bc6c2054a39f970cfdd173f225a4e1e512a7e2cae337d401ea874",
+   "resultado": {
+    "Pstar": 15,
+    "Qstar": 240,
+    "a": 390,
+    "b": 10,
+    "c": -210,
+    "d": 30,
+    "Pmax": 39,
+    "Pmin": 7,
+    "m": 1,
+    "dc": 40,
+    "c1": -170,
+    "Pmin1": {
+     "num": 17,
+     "den": 3,
+     "aprox": 5.666667
+    },
+    "P1": 14,
+    "Q1": 250,
+    "EC0": 2880,
+    "EP0": 960,
+    "EC1": 3125,
+    "EP1": {
+     "num": 3125,
+     "den": 3,
+     "aprox": 1041.666667
+    },
+    "dEC": 245,
+    "dEP": {
+     "num": 245,
+     "den": 3,
+     "aprox": 81.666667
+    },
+    "baja_costo": {
+     "num": 4,
+     "den": 3,
+     "aprox": 1.333333
+    },
+    "traspaso": {
+     "num": 3,
+     "den": 4,
+     "aprox": 0.75
+    },
+    "transf_traspaso": {
+     "num": 3,
+     "den": 5,
+     "aprox": 0.6
+    },
+    "transf_baja_precio": {
+     "num": 4,
+     "den": 5,
+     "aprox": 0.8
+    }
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-B3XW-9HNC",
+   "sesion_ingresada": "M4T8",
+   "texto_semilla": "IE27-B3XW-9HNC|C06|M4T8",
+   "ciclo": 6,
+   "semilla_sha256": "6882ed2b7f8f1554a2f9d19f7f57e2cc25936b872e34b535fca3c415681aa008",
+   "resultado": {
+    "Pm": 60,
+    "a": 2400,
+    "b": 20,
+    "delta": 20,
+    "P0": 80,
+    "Q0": 800,
+    "eps0": -2,
+    "tramo": "elástico",
+    "dP": -10,
+    "P1": 70,
+    "Q1": 1000,
+    "IT0": 64000,
+    "IT1": 70000,
+    "dIT": 6000,
+    "arco": {
+     "num": -5,
+     "den": 3,
+     "aprox": -1.666667
+    },
+    "Pmax_IT": 60,
+    "b_t": 40,
+    "a_t": 4000,
+    "Pm_t": 50,
+    "IT1_t": 84000,
+    "Q0_t": 800,
+    "eps_t": -4,
+    "tramo_t": "elástico"
+   }
+  },
+  {
+   "codigo_ingresado": "ie27 b3xw 9hnc",
+   "sesion_ingresada": "m4t8",
+   "texto_semilla": "IE27-B3XW-9HNC|C01|M4T8",
+   "ciclo": 1,
+   "semilla_sha256": "21ebb4d6b5e9f1b104b5c1dc2715dacb84b944a796205a7070f32ce57da4ca93",
+   "resultado": {
+    "H": 42,
+    "e": 24,
+    "p": 48,
+    "r": 2,
+    "X": 240,
+    "me": 900,
+    "mp": 150,
+    "Emax": 1008,
+    "Pmax": 2016,
+    "CO_emp": 2,
+    "CO_pan": {
+     "num": 1,
+     "den": 2,
+     "aprox": 0.5
+    },
+    "dE": -120,
+    "umbral_mp": 450,
+    "decision": "rechazar",
+    "transf_CO_pan": 1,
+    "transf_umbral_mp": 900,
+    "transf_decision": "rechazar"
+   }
+  },
+  {
+   "codigo_ingresado": "ie27 b3xw 9hnc",
+   "sesion_ingresada": "m4t8",
+   "texto_semilla": "IE27-B3XW-9HNC|C02|M4T8",
+   "ciclo": 2,
+   "semilla_sha256": "254ef349b2b90531a20b07811debb626b4ca174d98ec4921e3ceb2577a73e947",
+   "resultado": {
+    "K": 10000,
+    "b": 200,
+    "Pstar": 45,
+    "p0": 25,
+    "a": 19000,
+    "Pmax": 95,
+    "exceso": 4000,
+    "horas_fila": {
+     "num": 20,
+     "den": 3,
+     "aprox": 6.666667
+    },
+    "prima_reventa": 20,
+    "V_precio": 700000,
+    "V_sorteo": 600000,
+    "perdida_sorteo": 100000,
+    "transf_horas": 5,
+    "transf_exceso": 3000
+   }
+  },
+  {
+   "codigo_ingresado": "ie27 b3xw 9hnc",
+   "sesion_ingresada": "m4t8",
+   "texto_semilla": "IE27-B3XW-9HNC|C03|M4T8",
+   "ciclo": 3,
+   "semilla_sha256": "3beda905fd4a9096ae623d5b0e7c9b8fff94a06534e778d9469626f101266788",
+   "resultado": {
+    "Pstar": 400,
+    "Qstar": 1800,
+    "a": 3800,
+    "b": 5,
+    "c": 200,
+    "d": 4,
+    "m": 15,
+    "dc": -135,
+    "c1": 65,
+    "P1": 415,
+    "Q1": 1725,
+    "n": 20,
+    "da": 180,
+    "transf_P": 420,
+    "transf_Q": 1880
+   }
+  },
+  {
+   "codigo_ingresado": "ie27 b3xw 9hnc",
+   "sesion_ingresada": "m4t8",
+   "texto_semilla": "IE27-B3XW-9HNC|C04|M4T8",
+   "ciclo": 4,
+   "semilla_sha256": "e0e4ec5d32ec11cf20c02c4eea67b7431725da677d49f83b90de1c5c17b3348e",
+   "resultado": {
+    "Pstar": 22,
+    "Qstar": 480,
+    "P0": 22,
+    "Q0": 480,
+    "a": 612,
+    "b": 6,
+    "c": 216,
+    "d": 12,
+    "m": 2,
+    "s": 5,
+    "dc": -36,
+    "c1": 180,
+    "P1": 24,
+    "Q1": 468,
+    "pedido0": 24,
+    "pedido1": {
+     "num": 117,
+     "den": 5,
+     "aprox": 23.4
+    },
+    "transf_P": 23,
+    "transf_Q": 474
+   }
+  },
+  {
+   "codigo_ingresado": "ie27 b3xw 9hnc",
+   "sesion_ingresada": "m4t8",
+   "texto_semilla": "IE27-B3XW-9HNC|C05|M4T8",
+   "ciclo": 5,
+   "semilla_sha256": "2f16de012d4bc6c2054a39f970cfdd173f225a4e1e512a7e2cae337d401ea874",
+   "resultado": {
+    "Pstar": 15,
+    "Qstar": 240,
+    "a": 390,
+    "b": 10,
+    "c": -210,
+    "d": 30,
+    "Pmax": 39,
+    "Pmin": 7,
+    "m": 1,
+    "dc": 40,
+    "c1": -170,
+    "Pmin1": {
+     "num": 17,
+     "den": 3,
+     "aprox": 5.666667
+    },
+    "P1": 14,
+    "Q1": 250,
+    "EC0": 2880,
+    "EP0": 960,
+    "EC1": 3125,
+    "EP1": {
+     "num": 3125,
+     "den": 3,
+     "aprox": 1041.666667
+    },
+    "dEC": 245,
+    "dEP": {
+     "num": 245,
+     "den": 3,
+     "aprox": 81.666667
+    },
+    "baja_costo": {
+     "num": 4,
+     "den": 3,
+     "aprox": 1.333333
+    },
+    "traspaso": {
+     "num": 3,
+     "den": 4,
+     "aprox": 0.75
+    },
+    "transf_traspaso": {
+     "num": 3,
+     "den": 5,
+     "aprox": 0.6
+    },
+    "transf_baja_precio": {
+     "num": 4,
+     "den": 5,
+     "aprox": 0.8
+    }
+   }
+  },
+  {
+   "codigo_ingresado": "ie27 b3xw 9hnc",
+   "sesion_ingresada": "m4t8",
+   "texto_semilla": "IE27-B3XW-9HNC|C06|M4T8",
+   "ciclo": 6,
+   "semilla_sha256": "6882ed2b7f8f1554a2f9d19f7f57e2cc25936b872e34b535fca3c415681aa008",
+   "resultado": {
+    "Pm": 60,
+    "a": 2400,
+    "b": 20,
+    "delta": 20,
+    "P0": 80,
+    "Q0": 800,
+    "eps0": -2,
+    "tramo": "elástico",
+    "dP": -10,
+    "P1": 70,
+    "Q1": 1000,
+    "IT0": 64000,
+    "IT1": 70000,
+    "dIT": 6000,
+    "arco": {
+     "num": -5,
+     "den": 3,
+     "aprox": -1.666667
+    },
+    "Pmax_IT": 60,
+    "b_t": 40,
+    "a_t": 4000,
+    "Pm_t": 50,
+    "IT1_t": 84000,
+    "Q0_t": 800,
+    "eps_t": -4,
+    "tramo_t": "elástico"
+   }
+  }
+ ]
+}

@@ -1,3 +1,9 @@
 node_modules/
 npm-debug.log*
 .DS_Store
+__pycache__/
+*.pyc
+
+# Carpeta de trabajo del consolidador: contiene bitácoras de estudiantes.
+trabajo/
+.pytest_cache/
