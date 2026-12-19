@@ -237,11 +237,18 @@ describe('«resuelve primero» · lo que no hace', () => {
   test('no guarda nada en localStorage ni en cookies', async () => {
     const ml = await abrirMercaLab({ hash: RUTA4, silenciar: true });
     try {
-      const antes = JSON.stringify(Object.assign({}, ml.window.localStorage));
+      // En file:// jsdom no da un localStorage usable: según la versión de
+      // Node devuelve undefined (24) o lanza «not available for opaque
+      // origins» (20). Por eso no se compara su contenido: se cuenta todo
+      // acceso de la página a localStorage o sessionStorage tras cargar.
+      const accesos = [];
+      for (const nombre of ['localStorage', 'sessionStorage']) {
+        Object.defineProperty(ml.window, nombre, { configurable: true, get() { accesos.push(nombre); return undefined; } });
+      }
       const c = caja(ml, 'comparador');
       escribir(ml, c.querySelector('.rp-campo input'), '27');
       c.querySelector('.rp-comprobar').click();
-      assert.equal(JSON.stringify(Object.assign({}, ml.window.localStorage)), antes);
+      assert.deepEqual(accesos, []);
       assert.equal(ml.document.cookie, '');
       assert.deepEqual(ml.peticionesDeRed, []);
     } finally { ml.cerrar(); }
