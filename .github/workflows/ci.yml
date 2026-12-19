@@ -1,7 +1,6 @@
 name: Pruebas
 
-# Criterio de aceptación 1 del encargo: npm test en verde en cada PR.
-# pytest entra en la fase 2a, cuando exista tools/consolidador/.
+# Criterio de aceptación 1 del encargo: npm test y pytest en verde en cada PR.
 
 on:
   push:
@@ -40,6 +39,27 @@ jobs:
       # Anexo B: si se regeneran los vectores, el archivo debe quedar idéntico.
       - name: Vectores del Anexo B
         run: python3 tools/consolidador/generar_vectores.py --comprobar
+
+  pytest:
+    name: pytest del consolidador (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - run: python -m pip install pytest
+
+      # Criterio 8 de §14: el consolidador ingresa la bitácora del Ciclo 4
+      # (IE27-7KQM-4RTD, K7P2) y marca todas las verificaciones correctas.
+      - run: python -m pytest tools/consolidador/tests -q
 
   sin-red:
     name: Sin recursos externos

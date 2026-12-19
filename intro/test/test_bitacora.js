@@ -131,3 +131,41 @@ describe('qué se esperaba en cada predicción', () => {
     assert.deepEqual(compara, { 1: true, 2: false, 3: false, 4: true, 5: true, 6: false });
   });
 });
+
+// Bitácoras de referencia del consolidador (tools/consolidador/tests/fixtures/).
+// Si cambia la exportación, regenerarlas con REGENERAR_FIXTURES=1 npm test.
+describe('bitácoras de referencia del consolidador (etapa 10b)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const DIR = path.join(__dirname, '..', '..', 'tools', 'consolidador', 'tests', 'fixtures');
+  const AHORA = '2027-03-30T09:30:00-03:00';
+  const casos = {
+    'C04_criterio8.md': () => ciclo4(),
+    'C04_revision_sin_ia.md': () => {
+      const b = ciclo4();
+      T.escribirRevision(b, 'Reescribí todo: la helada contrae la oferta, sube el precio a 27 y la cantidad cae a 288 toneladas.', '2027-03-31T20:00:00-03:00');
+      return b;
+    },
+  };
+  for (const [nombre, hacer] of Object.entries(casos)) {
+    test(`${nombre} está al día con la exportación`, () => {
+      const md = B.exportarMd(hacer(), { ahora: AHORA });
+      const ruta = path.join(DIR, nombre);
+      if (process.env.REGENERAR_FIXTURES) fs.writeFileSync(ruta, md);
+      assert.equal(fs.readFileSync(ruta, 'utf8'), md);
+    });
+  }
+
+  test('las constantes de tools/consolidador/bitacora.py calzan con las rutas', () => {
+    const py = fs.readFileSync(path.join(DIR, '..', '..', 'bitacora.py'), 'utf8');
+    const bloque = py.slice(py.indexOf('VARIABLES_PREDICCION = {'), py.indexOf('}', py.indexOf('VARIABLES_PREDICCION = {')));
+    for (const c of [1, 2, 3, 4, 5, 6]) {
+      const m = new RegExp(`\\n    ${c}: \\(([^)]*)\\)`).exec(bloque);
+      const ids = m[1].split(',').map((x) => x.trim().replace(/'/g, '')).filter(Boolean);
+      assert.deepEqual(ids, INTRO_ROUTES[c].prediccion.variables.map((v) => v.id), `C${c}`);
+    }
+    for (const q of INTRO_ROUTES[3].preguntas.filter((x) => x.esperado_fijo != null)) {
+      assert.match(py, new RegExp(`'${q.id}': '${q.esperado_fijo}'`));
+    }
+  });
+});
