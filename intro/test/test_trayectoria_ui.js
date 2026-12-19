@@ -305,6 +305,7 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
     assert.match(texto(t, 'avancePredicciones'), /Acertaste la dirección en 1\. Calibración \(puntaje de Brier, de 0 a 1; más bajo es mejor\): 0,06\./);
     const fila = [...t.$('tablaAvance').querySelectorAll('tbody td')].map((x) => x.textContent);
     assert.deepEqual(fila.slice(0, 3), ['4', 'Acertada (confianza media)', '5 de 7']);
+    assert.match(texto(t, 'explicacionesPrediccion'), /^Ciclo 4 ?La helada daña parrones/);
     ciclo(t, 4).click();
   });
 

@@ -152,8 +152,6 @@
     return out;
   }
 
-  function tiempos(p) { return { abierto_en: p.abierto_en, cerrado_en: p.cerrado_en }; }
-
   function construirYaml(b, opciones) {
     var r = ruta(b), P = b.pasos, pr = P.prediccion, s = P.salida;
     var leidos = {};
@@ -164,7 +162,7 @@
     var prediccion = pr.estado === 'sellada'
       ? bloque({ estado: 'sellada', direcciones: pr.direcciones, confianza: pr.confianza, texto: new Texto(pr.texto),
         sellada_en: pr.sellada_en, huella_sha256: pr.huella_sha256 })
-      : bloque({ estado: pr.estado, cerrado_en: pr.cerrado_en });
+      : bloque({ estado: pr.estado });
     var m = {
       schema: SCHEMA, app: APP, app_version: T.APP_VERSION, modelo_version: MODELO_VERSION, curso: CURSO,
       codigo: b.codigo, ciclo: b.ciclo, ruta_id: b.ruta_id, ruta_estado: b.ruta_estado, seccion: b.seccion,
@@ -172,21 +170,19 @@
       parametros: bloque({ texto_semilla: b.parametros.texto_semilla, semilla_sha256: b.parametros.semilla_sha256,
         valores: b.parametros.valores, derivados: derivados(b) }),
       pasos: bloque({
-        situacion: bloque({ leida_en: P.situacion.leida_en, abierto_en: P.situacion.abierto_en }),
+        situacion: bloque({ leida_en: P.situacion.leida_en }),
         prediccion: prediccion,
-        formalizacion: bloque(Object.assign({ items: items(r.preguntas, P.formalizacion.items) }, tiempos(P.formalizacion))),
-        contraste: bloque(Object.assign({ laboratorio: r.laboratorio.tab, url_usada: P.contraste.url_usada || '',
-          valores_leidos: leidos, diagnostico: P.contraste.diagnostico || '', explicacion: new Texto(P.contraste.explicacion) },
-        tiempos(P.contraste))),
+        formalizacion: bloque({ items: items(r.preguntas, P.formalizacion.items), cerrada_en: P.formalizacion.cerrado_en || null }),
+        contraste: bloque({ laboratorio: r.laboratorio.tab, url_usada: P.contraste.url_usada || '',
+          valores_leidos: leidos, diagnostico: P.contraste.diagnostico || '', explicacion: new Texto(P.contraste.explicacion) }),
         narracion_primera: bloque({ texto: new Texto(P.narracion_primera.texto), palabras: P.narracion_primera.palabras || 0,
-          sellada_en: P.narracion_primera.sellada_en || null, huella_sha256: P.narracion_primera.huella_sha256 || null,
-          abierto_en: P.narracion_primera.abierto_en }),
-        transferencia: bloque(Object.assign({ items: items(r.transferencia.preguntas, P.transferencia.items),
-          explicacion: new Texto(P.transferencia.explicacion) }, tiempos(P.transferencia))),
-        salida: bloque(Object.assign({ recomendacion: new Texto(s.recomendacion), sacrificio: new Texto(s.sacrificio),
+          sellada_en: P.narracion_primera.sellada_en || null, huella_sha256: P.narracion_primera.huella_sha256 || null }),
+        transferencia: bloque({ items: items(r.transferencia.preguntas, P.transferencia.items),
+          explicacion: new Texto(P.transferencia.explicacion) }),
+        salida: bloque({ recomendacion: new Texto(s.recomendacion), sacrificio: new Texto(s.sacrificio),
           condicion_de_cambio: new Texto(s.condicion_de_cambio),
           cambio_en_mi_forma: txt(s.cambio_en_mi_forma) ? new Texto(s.cambio_en_mi_forma) : undefined,
-          dato_chileno: { valor: txt(s.dato_valor), fuente: txt(s.dato_fuente), fecha: txt(s.dato_fecha) } }, tiempos(s))),
+          dato_chileno: { valor: txt(s.dato_valor), fuente: txt(s.dato_fuente), fecha: txt(s.dato_fecha) } }),
       }),
     };
     if (b.revision) {
@@ -194,7 +190,7 @@
         proporcion_cambio: b.revision.proporcion_cambio, alerta: b.revision.alerta });
     }
     var u = b.uso_ia || {};
-    m.uso_ia = bloque({ declarado: u.declarado || '', herramienta: new Texto(u.herramienta), pedido: new Texto(u.pedido),
+    if (b.revision || u.declarado) m.uso_ia = bloque({ declarado: u.declarado || '', herramienta: new Texto(u.herramienta), pedido: new Texto(u.pedido),
       respuesta: new Texto(u.respuesta), aceptado: new Texto(u.aceptado), rechazado: new Texto(u.rechazado) });
     if (b.autoevaluacion && Object.keys(b.autoevaluacion).length) {
       var a = {};
@@ -260,9 +256,11 @@
       md('Cambio respecto de la primera: ' + Math.round(b.revision.proporcion_cambio * 100) + ' %. Alerta: ' + b.revision.alerta + '.\n');
     }
     var u = b.uso_ia || {};
-    md('## Uso de IA\n');
-    md('Declarado: ' + (u.declarado === 'no_use' ? 'No usé IA' : u.declarado === 'si' ? 'Sí' : 'sin registro') + '\n');
-    if (u.declarado === 'si') T.USO_IA_CAMPOS.forEach(function (c) { md('**' + c + '.**\n'); md(cita(u[c])); });
+    if (b.revision || u.declarado) {
+      md('## Uso de IA en la revisión\n');
+      md('Declarado: ' + (u.declarado === 'no_use' ? 'No usé IA' : u.declarado === 'si' ? 'Sí' : 'sin registro') + '\n');
+      if (u.declarado === 'si') T.USO_IA_CAMPOS.forEach(function (c) { md('**' + c + '.**\n'); md(cita(u[c])); });
+    }
     if (b.autoevaluacion && Object.keys(b.autoevaluacion).length) {
       md('## Autoevaluación\n');
       T.NIVELES.forEach(function (x) { if (b.autoevaluacion[x]) md('- ' + x + ': ' + b.autoevaluacion[x]); });
@@ -329,19 +327,39 @@
 
   // ── Continuidad «cómo vas» (§8.7) ─────────────────────────────────────
   //
-  // Dirección esperada de la predicción: solo donde sale del modelo sin
-  // juicio adicional (redactado en la fase 1, sin fuente; por confirmar con
-  // el profesor). Ruta 4: la helada sube el precio y baja la cantidad.
-  // Ruta 5: el precio baja en menos que el costo (traspaso d/(b+d) < 1) y
-  // gana más quien recibe el mayor aumento de excedente.
+  // Qué se esperaba en cada predicción y por qué (redactado en la fase 1,
+  // sin fuente; por revisar con el profesor). Cada ciclo explica el
+  // mecanismo: qué cambia, qué curva o qué frontera se mueve y hacia dónde
+  // va el escenario, ceteris paribus. Solo se compara (acierto y Brier)
+  // cuando la dirección es única con los supuestos del caso; si no, la
+  // explicación dice por qué no hay una dirección que comparar.
   var ESPERADA = {
+    1: function () {
+      return { direcciones: { empanadas: 'baja' },
+        explicacion: 'El horno ya se usa todas las horas y se vende todo lo que se hornea: la pyme está sobre su frontera de posibilidades. Cada hora que pasa a hacer pan deja de hacer empanadas, así que aceptar el pedido la mueve a lo largo de la frontera, hacia más pan y menos empanadas. Cuántas empanadas se pierden por cada 10 panes es el costo de oportunidad, que depende de tus parámetros: esa parte no entra en la comparación.' };
+    },
+    2: function () {
+      return { direcciones: null,
+        explicacion: 'Sin dirección que comparar: la pregunta no es hacia dónde se mueve algo, sino quién se queda con las entradas. Con el precio popular hay más interesados que entradas (exceso de demanda) y el precio deja de decidir: decide la regla. Con fila virtual se quedan los que llegan primero; con sorteo, los que tienen suerte; en ninguno de los dos casos, necesariamente, los que más las valoran. Como algunos que se quedan sin entrada pagarían más que algunos que la consiguen, aparece espacio para la reventa.' };
+    },
+    3: function () {
+      return { direcciones: null,
+        explicacion: 'Sin dirección que comparar: son tres noticias y cada una mueve una curva distinta. Un dólar más caro encarece importar notebooks y contrae la oferta (a la izquierda). Más ingreso aumenta la demanda si el notebook es un bien normal (a la derecha). Tablets más baratas reducen la demanda si son sustitutos (a la izquierda). Esas direcciones dependen de supuestos que tu predicción debe decir, y cuando se mueven dos curvas a la vez el efecto sobre el precio o la cantidad queda indeterminado mientras no se conozca cuánto se mueve cada una.' };
+    },
     4: function (v) {
-      return { precio: v.P1.cmp(v.P0) > 0 ? 'sube' : 'baja', cantidad: v.Q1.cmp(v.Q0) < 0 ? 'baja' : 'sube' };
+      return { direcciones: { precio: v.P1.cmp(v.P0) > 0 ? 'sube' : 'baja', cantidad: v.Q1.cmp(v.Q0) < 0 ? 'baja' : 'sube' },
+        explicacion: 'La helada daña parrones: a cada precio se ofrece menos uva y la oferta se contrae (a la izquierda), sin que cambie la demanda. Ceteris paribus, al precio inicial faltaría uva; esa escasez empuja el precio hacia arriba, lo que reduce la cantidad que se quiere comprar. El escenario se mueve hacia mayor precio y menor cantidad transada.' };
     },
     5: function (v) {
       var c = v.dEC.cmp(v.dEP);
-      if (c === 0) return null;
-      return { precio: v.traspaso.cmp(1) < 0 ? 'en menos' : 'en el mismo monto', gana: c > 0 ? 'los clientes' : 'los supermercados' };
+      var quien = c > 0 ? 'los clientes' : c < 0 ? 'los supermercados' : null;
+      return { direcciones: quien ? { precio: v.traspaso.cmp(1) < 0 ? 'en menos' : 'en el mismo monto', gana: quien } : null,
+        explicacion: 'Bajar el costo de llevar arroz a las salas expande la oferta (a la derecha): a cada precio se ofrece más. Ceteris paribus, el precio baja y la cantidad sube. El precio baja menos que el ahorro: con el precio más bajo los clientes quieren comprar más (un movimiento a lo largo de la demanda) y atender esos kilos adicionales cuesta más en el margen, así que una parte del ahorro queda en los supermercados. La ganancia se reparte: se lleva la mayor parte el lado que menos reacciona al precio.' +
+          (quien ? ' Con tus parámetros, ganan más ' + quien + '.' : ' Con tus parámetros, las dos partes ganan lo mismo: no hay un ganador que comparar.') };
+    },
+    6: function (v) {
+      return { direcciones: null,
+        explicacion: 'Sin dirección que comparar: «depende» puede ser la mejor respuesta si dices de qué depende. Que convenga subir o bajar la tarifa depende del tramo de la demanda en que está la tarifa actual. En el tramo elástico, bajarla aumenta el ingreso, porque los pasajes vendidos crecen proporcionalmente más de lo que cae la tarifa; en el inelástico conviene subirla. Con tus parámetros, la tarifa estaba en el tramo ' + v.tramo + '.' };
     },
   };
 
@@ -351,10 +369,13 @@
     var out = { ciclo: d.ciclo, huella_archivo: d.huella_archivo, huella_ok: !!huellaOk, acierto: null, brier: null,
       confianza: null, primer_intento: null, palabras: null, palabras_revisada: null, autoevaluacion: d.autoevaluacion || null };
     var pr = P.prediccion || {};
-    if (pr.estado === 'sellada' && ESPERADA[d.ciclo] && d.parametros && d.parametros.valores && r.derivar) {
-      var esp = ESPERADA[d.ciclo](r.derivar(d.parametros.valores));
-      if (esp) {
-        out.acierto = Object.keys(esp).every(function (k) { return pr.direcciones && pr.direcciones[k] === esp[k]; }) ? 1 : 0;
+    var esp = ESPERADA[d.ciclo] && d.parametros && d.parametros.valores && r.derivar ? ESPERADA[d.ciclo](r.derivar(d.parametros.valores)) : null;
+    if (esp) out.explicacion = esp.explicacion;
+    out.prediccion = pr.estado === 'sellada' ? 'sellada' : 'sin_sellar';
+    if (pr.estado === 'sellada' && esp && esp.direcciones) {
+      var dir = esp.direcciones;
+      {
+        out.acierto = Object.keys(dir).every(function (k) { return pr.direcciones && pr.direcciones[k] === dir[k]; }) ? 1 : 0;
         var p = CONFIANZA_P[pr.confianza];
         if (p) { out.confianza = pr.confianza; out.brier = Math.round((p - out.acierto) * (p - out.acierto) * 10000) / 10000; }
       }

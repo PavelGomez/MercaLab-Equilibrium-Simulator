@@ -396,7 +396,7 @@ footer a { color:#555; }
     var filas = xs.map(function (x) {
       var ae = x.autoevaluacion ? T.NIVELES.filter(function (n) { return x.autoevaluacion[n]; }).map(function (n) { return n + ' ' + x.autoevaluacion[n]; }).join(', ') : '';
       return el('tr', {}, [el('td', { text: String(x.ciclo) }),
-        el('td', { text: x.acierto === null ? 'Sin dirección que comparar' : (x.acierto ? 'Acertada' : 'No acertada') + ' (confianza ' + x.confianza + ')' }),
+        el('td', { text: x.prediccion !== 'sellada' ? 'Sin predicción sellada' : x.acierto === null ? 'Sin dirección que comparar' : (x.acierto ? 'Acertada' : 'No acertada') + (x.confianza ? ' (confianza ' + x.confianza + ')' : '') }),
         el('td', { text: x.primer_intento ? x.primer_intento.correctos + ' de ' + x.primer_intento.total : '' }),
         el('td', { text: (x.palabras || 0) + (x.palabras_revisada !== null ? ' · revisada: ' + x.palabras_revisada : '') }),
         el('td', { text: ae || 'Sin autoevaluación' }),
@@ -406,6 +406,13 @@ footer a { color:#555; }
       el('thead', {}, [el('tr', {}, ['Ciclo', 'Predicción', 'Correctas al primer intento', 'Palabras de la narración', 'Autoevaluación', 'Archivo']
         .map(function (h) { return el('th', { text: h }); }))]),
       el('tbody', {}, filas)])]));
+    var expl = xs.filter(function (x) { return x.explicacion; });
+    if (expl.length) {
+      caja.appendChild(el('h3', { text: 'Qué se esperaba en cada predicción, y por qué' }));
+      caja.appendChild(el('dl', { id: 'explicacionesPrediccion' }, expl.reduce(function (acc, x) {
+        return acc.concat([el('dt', { text: 'Ciclo ' + x.ciclo }), el('dd', { text: x.explicacion })]);
+      }, [])));
+    }
   }
 
   // ── Lista de ciclos ─────────────────────────────────────────────────
@@ -892,6 +899,12 @@ footer a { color:#555; }
         T.escribirUsoIA(b, 'declarado', v); guardar(); actualizar();
       }))));
     rev.appendChild(el('p', { class: 'nota', text: 'Si no usaste IA, marca «No usé IA».' }));
+    rev.appendChild(el('p', { text: 'Para que la IA te ayude a revisar sin pensar por ti:' }));
+    rev.appendChild(el('ul', { id: 'guiaIA' }, [
+      'Pídele que te pregunte y te critique, no que escriba por ti: por ejemplo, qué eslabón falta en tu cadena causal o qué supuesto no dijiste.',
+      'Contrasta cada sugerencia con tu modelo y tus números. Si dice algo que tu ejercicio no respalda, recházalo y anota por qué.',
+      'Declarar es parte del trabajo: decir qué aceptaste y qué rechazaste muestra tu criterio, y es lo que permite que tu versión revisada cuente como tuya.',
+    ].map(function (t) { return el('li', { text: t }); })));
     var preguntas = el('div', { id: 'preguntasIA' });
     PREGUNTAS_IA.forEach(function (q) {
       var x = el('textarea', { id: 'f-ia-' + q[0], rows: 2 });

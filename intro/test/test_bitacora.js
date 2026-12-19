@@ -44,7 +44,10 @@ describe('exportar e importar (§8.8, §9)', () => {
     assert.equal(r.huella_ok, true);
     const d = r.datos;
     for (const k of ['schema', 'app', 'app_version', 'modelo_version', 'curso', 'codigo', 'ciclo', 'ruta_id', 'ruta_estado', 'seccion',
-      'sesion', 'parametros', 'pasos', 'uso_ia', 'retroalimentacion_mostrada', 'tiempos', 'huella_archivo']) assert.ok(k in d, k);
+      'sesion', 'parametros', 'pasos', 'retroalimentacion_mostrada', 'tiempos', 'huella_archivo']) assert.ok(k in d, k);
+    assert.equal('uso_ia' in d, false, 'sin revisión no hay registro de IA que declarar');
+    assert.doesNotMatch(md, /abierto_en|cerrado_en/, 'solo las horas que la bitácora usa');
+    assert.ok(d.pasos.formalizacion.cerrada_en);
     assert.equal(d.schema, 'mercalab-intro-bitacora/1.0');
     assert.deepEqual(d.sesion, { codigo: 'K7P2', modo: 'en_sala' });
     assert.equal(d.parametros.texto_semilla, 'IE27-7KQM-4RTD|C04|K7P2');
@@ -79,6 +82,8 @@ describe('exportar e importar (§8.8, §9)', () => {
     assert.deepEqual(d2.pasos.prediccion, d1.pasos.prediccion);
     assert.equal(d2.pasos.narracion_primera.huella_sha256, d1.pasos.narracion_primera.huella_sha256);
     assert.equal(d2.revision.narracion_revisada, 'Otra versión de la narración.');
+    assert.equal(d2.uso_ia.declarado, '', 'con revisión, el registro sale aunque esté vacío');
+    assert.ok(d2.retroalimentacion_mostrada.includes('No encontré tu registro de uso de IA completo: marca «No usé IA» o responde las cinco preguntas.'));
     assert.notEqual(d2.huella_archivo, d1.huella_archivo);
   });
 });
@@ -104,6 +109,25 @@ describe('cómo vas (§8.7)', () => {
     assert.equal(x.brier, 0.0625);
     assert.deepEqual(x.primer_intento, { correctos: 7, total: 7 });
     assert.equal(x.palabras, T.contarPalabras(NARRACION));
+    assert.match(x.explicacion, /oferta se contrae \(a la izquierda\).*mayor precio y menor cantidad transada/);
     assert.deepEqual(B.totales([x, { acierto: 0, brier: 0.9025 }, { acierto: null, brier: null }]), { comparables: 2, acertadas: 1, brier: 0.48 });
+  });
+});
+
+describe('qué se esperaba en cada predicción', () => {
+  const Gen = require('../generador.js');
+  test('los seis ciclos explican el mecanismo; solo comparan donde la dirección es única', () => {
+    const compara = {};
+    for (const c of [1, 2, 3, 4, 5, 6]) {
+      const r = INTRO_ROUTES[c];
+      const e = B.ESPERADA[c](r.derivar(Gen.elegirParametros('0'.repeat(64), r.parametros)));
+      assert.ok(e.explicacion.length > 150, `C${c}`);
+      compara[c] = !!e.direcciones;
+      if (!e.direcciones) assert.match(e.explicacion, /^Sin dirección que comparar: /, `C${c}`);
+      if (e.direcciones) for (const [k, v] of Object.entries(e.direcciones)) {
+        assert.ok(r.prediccion.variables.find((x) => x.id === k).opciones.includes(v), `C${c}.${k}`);
+      }
+    }
+    assert.deepEqual(compara, { 1: true, 2: false, 3: false, 4: true, 5: true, 6: false });
   });
 });

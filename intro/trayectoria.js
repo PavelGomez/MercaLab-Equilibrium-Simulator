@@ -699,6 +699,7 @@
     if (habilitado(b, 'salida') && PARTES_SALIDA.some(function (p) { return textoCanonico(s[p[0]]); })) out.salida = retroSalida(b);
     if (b.revision) {
       out.revision = retroNarracion(b, b.revision.narracion_revisada);
+      if (!registroIACompleto(b.uso_ia)) out.revision.push('No encontré tu registro de uso de IA completo: marca «No usé IA» o responde las cinco preguntas.');
       if (b.revision.alerta === 'cambio_alto_sin_registro') out.revision.push(MENSAJE_ALERTA);
     }
     return out;
