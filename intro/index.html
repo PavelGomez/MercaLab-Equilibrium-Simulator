@@ -54,6 +54,9 @@ legend { font-weight:700; padding:0 4px; }
 .tabla th, .tabla td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
 .tabla th { background:#f0f4fa; }
 .item { border-top:1px solid var(--line); padding:8px 0; }
+.retro { margin:8px 0; padding-left:20px; color:var(--ink); }
+.retro:empty { display:none; }
+.desborde { overflow-x:auto; max-width:100%; }
 .item .fila { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .item .fila input, .item .fila select { flex:1 1 160px; width:auto; }
 .item .unidad { color:var(--muted); }
@@ -642,6 +645,7 @@ footer a { color:#555; }
     c4.appendChild(el('label', { for: 'f-diagnostico', text: '¿Coincide lo que calculaste con lo que muestra el laboratorio?' }));
     c4.appendChild(sel);
     c4.appendChild(campoTexto('contraste', 'explicacion', 'Explicación (obligatoria si eliges «Otro»)', { area: true, filas: 3 }));
+    c4.appendChild(el('ul', { id: 'retroContraste', class: 'retro', 'aria-live': 'polite' }));
 
     // 5 · Primera narración
     var c5 = pasosDOM.narracion_primera.cuerpo;
@@ -678,6 +682,7 @@ footer a { color:#555; }
     edicion.appendChild(avisoN);
     c5.appendChild(edicion);
     c5.appendChild(el('div', { id: 'narracionSellada', hidden: true }));
+    c5.appendChild(el('ul', { id: 'retroNarracion', class: 'retro', 'aria-live': 'polite' }));
 
     // 6 · Transferencia
     var c6 = pasosDOM.transferencia.cuerpo;
@@ -699,6 +704,134 @@ footer a { color:#555; }
     c7.appendChild(campoTexto('salida', 'dato_valor', 'Valor', {}));
     c7.appendChild(campoTexto('salida', 'dato_fuente', 'Fuente', {}));
     c7.appendChild(campoTexto('salida', 'dato_fecha', 'Fecha', {}));
+    c7.appendChild(el('ul', { id: 'retroSalida', class: 'retro', 'aria-live': 'polite' }));
+
+    construirDespues();
+  }
+
+  // ── Después de la sesión: revisión, registro de IA y autoevaluación ──
+  // (§8.5, §8.7; textos del Anexo C.2 y C.3, tal cual).
+
+  var PREGUNTAS_IA = [['herramienta', '1. ¿Qué herramienta usaste?'], ['pedido', '2. ¿Qué le pediste? (Copia tu pregunta o resúmela.)'],
+    ['respuesta', '3. ¿Qué te respondió? (Resúmelo en dos o tres líneas.)'], ['aceptado', '4. ¿Qué aceptaste y por qué?'],
+    ['rechazado', '5. ¿Qué rechazaste y por qué?']];
+  var N1_FILAS = [['1', 'Repites la fórmula o el resultado («Q baja porque la ecuación da 40»)'],
+    ['2', 'Explicas algunos términos, pero no cómo se conectan'],
+    ['3', 'Dices qué representa cada término, por qué tiene su signo y qué pasa si cambia un parámetro'],
+    ['4', 'Además, cuentas cómo ese análisis resuelve el problema de la empresa, de modo que lo entendería alguien que nunca estudió economía']];
+
+  function radios(nombre, opciones, actual, alCambiar) {
+    return opciones.map(function (o) {
+      var r = el('input', { type: 'radio', name: nombre, value: o[0] });
+      r.checked = String(actual) === o[0];
+      r.addEventListener('change', function () { alCambiar(o[0]); });
+      return el('label', { class: 'opcion' }, [r, o[1]]);
+    });
+  }
+
+  function construirDespues() {
+    var uso = b.uso_ia || {}, auto = b.autoevaluacion || {};
+    if ($('despues')) $('despues').remove();
+    var c = el('div', { class: 'cuerpo', id: 'cuerpoDespues' });
+    var s = el('section', { class: 'tarjeta paso', id: 'despues', 'aria-labelledby': 't-despues' }, [
+      el('div', { class: 'cabeza' }, [el('h2', { id: 't-despues', text: 'Después de la sesión' })]), c]);
+    $('pasos').appendChild(s);
+
+    // Revisión
+    var rev = el('div', { id: 'bloqueRevision' });
+    rev.appendChild(el('h3', { text: 'Narración revisada (opcional)' }));
+    rev.appendChild(el('p', { class: 'nota', id: 'bloqueoRevision', text: 'Se abre cuando sellas tu primera narración.' }));
+    rev.appendChild(el('p', { text: 'Tu primera narración y tu predicción no cambian. Aquí puedes escribir una versión revisada.' }));
+    var area = el('textarea', { id: 'f-revision', rows: 8 });
+    area.value = b.revision ? b.revision.narracion_revisada : '';
+    area.addEventListener('input', function () { T.escribirRevision(b, area.value); guardar(); actualizar(); });
+    var copiar = el('button', { type: 'button', id: 'btnCopiarNarracion', class: 'sec', text: 'Empezar desde mi primera narración' });
+    copiar.addEventListener('click', function () {
+      area.value = b.pasos.narracion_primera.texto || '';
+      T.escribirRevision(b, area.value); guardar(); actualizar(); area.focus();
+    });
+    rev.appendChild(el('div', { class: 'acciones' }, [copiar]));
+    rev.appendChild(el('label', { for: 'f-revision', text: 'Tu narración revisada' }));
+    rev.appendChild(area);
+    rev.appendChild(el('p', { class: 'nota', id: 'cambioRevision', 'aria-live': 'polite' }));
+    rev.appendChild(el('ul', { id: 'retroRevision', class: 'retro', 'aria-live': 'polite' }));
+    rev.appendChild(el('p', { class: 'aviso', id: 'alertaRevision', role: 'status' }));
+
+    // Registro de uso de IA (C.2)
+    rev.appendChild(el('h3', { text: 'Registro de uso de IA' }));
+    rev.appendChild(el('p', {}, [el('strong', { text: 'Cómo se registra el uso de IA en la revisión.' }),
+      ' MercaLab te muestra un formulario con estas preguntas. Respóndelas en tus palabras:']));
+    rev.appendChild(el('fieldset', {}, [el('legend', { text: '¿Usaste IA en la revisión?' })].concat(
+      radios('uso-ia', [['no_use', 'No usé IA'], ['si', 'Sí, usé IA']], uso.declarado, function (v) {
+        T.escribirUsoIA(b, 'declarado', v); guardar(); actualizar();
+      }))));
+    rev.appendChild(el('p', { class: 'nota', text: 'Si no usaste IA, marca «No usé IA».' }));
+    var preguntas = el('div', { id: 'preguntasIA' });
+    PREGUNTAS_IA.forEach(function (q) {
+      var x = el('textarea', { id: 'f-ia-' + q[0], rows: 2 });
+      x.value = uso[q[0]] || '';
+      x.addEventListener('input', function () { T.escribirUsoIA(b, q[0], x.value); guardar(); actualizar(); });
+      preguntas.appendChild(el('label', { for: x.id, text: q[1] }));
+      preguntas.appendChild(x);
+    });
+    rev.appendChild(preguntas);
+    rev.appendChild(el('p', {}, [el('strong', { text: 'La regla clave.' }),
+      ' Si usaste IA y tu registro no explica qué aceptaste, qué rechazaste y por qué, tu versión revisada no se considera tuya: se corrige tu primera narración, la que escribiste en sala.']));
+    c.appendChild(rev);
+
+    // Autoevaluación (C.3)
+    var ae = el('div', { id: 'bloqueAutoevaluacion' });
+    ae.appendChild(el('h3', { text: 'Autoevaluación' }));
+    ae.appendChild(el('p', { class: 'nota', id: 'bloqueoAutoevaluacion', text: 'Se abre cuando completas la salida.' }));
+    ae.appendChild(el('p', { text: 'Marca en qué nivel crees estar y por qué. Lo que marques se guarda como autoevaluación, no como nota.' }));
+    var niveles = [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']];
+    function nivel(id, legend) {
+      return el('fieldset', {}, [el('legend', { text: legend })].concat(radios('ae-' + id, niveles, auto[id], function (v) {
+        T.escribirAutoevaluacion(b, id, v); guardar(); actualizar();
+      })));
+    }
+    ae.appendChild(el('p', {}, [el('strong', { text: 'N1 · Narración del mecanismo.' }), ' ¿Puedes explicar lo que dice la fórmula?']));
+    ae.appendChild(el('div', { class: 'desborde' }, [el('table', { class: 'tabla', id: 'tablaN1' }, [
+      el('thead', {}, [el('tr', {}, [el('th', { text: 'Nivel' }), el('th', { text: 'Qué se ve en tu texto' })])]),
+      el('tbody', {}, N1_FILAS.map(function (f) { return el('tr', {}, [el('td', { text: f[0] }), el('td', { text: f[1] })]); }))])]));
+    ae.appendChild(nivel('N1', 'N1: ¿en qué nivel crees estar?'));
+    ae.appendChild(el('p', {}, [el('strong', { text: 'B2 · Mecanismo causal.' }),
+      ' ¿Está completa la cadena? Un nivel 3 recorre los cuatro eslabones: qué pasó (evento) → qué variable cambió → qué curva se movió y hacia dónde → qué pasó con el precio y la cantidad. Un nivel 4 agrega quién gana y quién pierde.']));
+    ae.appendChild(nivel('B2', 'B2: ¿en qué nivel crees estar?'));
+    ae.appendChild(el('p', {}, [el('strong', { text: 'C1 · Desafío organizacional.' }),
+      ' ¿Tu recomendación sirve para decidir? Un nivel 3 recomienda algo y dice qué se sacrifica. Un nivel 4 agrega bajo qué condición cambiarías tu recomendación.']));
+    ae.appendChild(nivel('C1', 'C1: ¿en qué nivel crees estar?'));
+    var com = el('textarea', { id: 'f-ae-comentario', rows: 3 });
+    com.value = auto.comentario || '';
+    com.addEventListener('input', function () { T.escribirAutoevaluacion(b, 'comentario', com.value); guardar(); });
+    ae.appendChild(el('label', { for: 'f-ae-comentario', text: '¿Por qué?' }));
+    ae.appendChild(com);
+    c.appendChild(ae);
+  }
+
+  function pintarLista(id, frases) {
+    var u = $(id);
+    u.textContent = '';
+    frases.forEach(function (f) { u.appendChild(el('li', { text: f })); });
+    u.hidden = !frases.length;
+  }
+
+  function actualizarDespues() {
+    var abierta = T.revisionAbierta(b), auto = T.autoevaluacionAbierta(b);
+    $('bloqueoRevision').hidden = abierta;
+    $('bloqueRevision').querySelectorAll('input, textarea, button').forEach(function (x) { x.disabled = !abierta; });
+    $('preguntasIA').hidden = !(b.uso_ia && b.uso_ia.declarado === 'si');
+    $('bloqueoAutoevaluacion').hidden = auto;
+    $('bloqueAutoevaluacion').querySelectorAll('input, textarea').forEach(function (x) { x.disabled = !auto; });
+    var rv = b.revision;
+    $('cambioRevision').textContent = rv ? T.contarPalabras(rv.narracion_revisada) + ' palabras · cambio respecto de tu primera narración: ' +
+      Math.round(rv.proporcion_cambio * 100) + ' %.' : '';
+    var fr = T.retroalimentacion(b);
+    pintarLista('retroContraste', fr.contraste);
+    pintarLista('retroNarracion', fr.narracion_primera);
+    pintarLista('retroSalida', fr.salida);
+    pintarLista('retroRevision', fr.revision.filter(function (f) { return f !== T.MENSAJE_ALERTA; }));
+    $('alertaRevision').textContent = rv && rv.alerta === 'cambio_alto_sin_registro' ? T.MENSAJE_ALERTA : '';
   }
 
   function sellado(titulo, texto, iso, h) {
@@ -766,6 +899,8 @@ footer a { color:#555; }
     var ns = $('narracionSellada');
     ns.hidden = !n.sellada_en;
     if (n.sellada_en && !ns.firstChild) sellado('Narración sellada', n.texto, n.sellada_en, n.huella_sha256).forEach(function (x) { ns.appendChild(x); });
+
+    actualizarDespues();
   }
 
   // ── Arranque ────────────────────────────────────────────────────────

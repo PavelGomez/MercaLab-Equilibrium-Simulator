@@ -241,6 +241,36 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
     assert.ok(T.PASOS.every((p) => b().pasos[p].abierto_en), 'cada paso registra su hora de inicio');
   });
 
+  test('retroalimentación por criterio: contraste, narración y salida, sin juzgar', () => {
+    const texto = (t, id) => [...t.$(id).children].map((li) => li.textContent).join(' ');
+    assert.match(texto(t, 'retroContraste'), /calculaste 27 y leíste 27 en el laboratorio\. Coinciden\./);
+    assert.match(texto(t, 'retroNarracion'), /^Tu narración menciona estos parámetros: b, d, m\. No encontré una unidad de medida \(por ejemplo, «toneladas» o «kilos»\)\./);
+    assert.match(texto(t, 'retroSalida'), /Tu salida dice qué se sacrifica: sí\. .*No encontré el valor, la fuente y la fecha del dato chileno que usaste\./);
+    for (const id of ['retroContraste', 'retroNarracion', 'retroSalida']) assert.doesNotMatch(texto(t, id), /No explicaste|nivel|nota/i);
+  });
+
+  test('después de la sesión: revisión, registro de IA, alerta y autoevaluación', () => {
+    assert.equal(t.$('f-revision').disabled, false);
+    t.escribir('f-revision', 'Otra explicación completamente distinta sobre por qué conviene pedir menos uva esta semana.');
+    const rv = b().revision;
+    assert.equal(rv.proporcion_cambio, 1);
+    assert.equal(rv.alerta, 'cambio_alto_sin_registro');
+    assert.equal(texto(t, 'alertaRevision'), T.MENSAJE_ALERTA);
+    assert.equal(t.visible('preguntasIA'), false);
+    t.document.querySelector('input[name=uso-ia][value=si]').click();
+    assert.equal(t.visible('preguntasIA'), true);
+    for (const c of T.USO_IA_CAMPOS) t.escribir('f-ia-' + c, 'respuesta ' + c);
+    assert.equal(b().revision.alerta, 'ninguna');
+    assert.equal(texto(t, 'alertaRevision'), '');
+    assert.equal(b().pasos.narracion_primera.texto, 'El precio sube en m porque la oferta baja en (b + d)·m.', 'la primera no cambia');
+    t.clic('btnCopiarNarracion');
+    assert.equal(b().revision.proporcion_cambio, 0);
+    t.document.querySelector('input[name=ae-N1][value="3"]').click();
+    t.escribir('f-ae-comentario', 'Explico el denominador.');
+    assert.deepEqual(JSON.parse(JSON.stringify(b().autoevaluacion)), { N1: 3, comentario: 'Explico el denominador.' });
+    assert.equal(t.document.querySelectorAll('#tablaN1 tbody tr').length, 4);
+  });
+
   test('el borrador queda en localStorage y se recupera al volver a abrir', async () => {
     const clave = T.claveBorrador(4, CODIGO);
     const guardado = t.window.localStorage.getItem(clave);
