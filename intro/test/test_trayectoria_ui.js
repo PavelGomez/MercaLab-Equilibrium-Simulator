@@ -142,6 +142,28 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
     assert.ok(t.$('textoSituacion').compareDocumentPosition(t.$('datoCaso')) & t.window.Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  test('bajo la situación, una nota dice que la letra s es un parámetro personal y dónde aparece', () => {
+    assert.equal(texto(t, 'notaParametros'),
+      'La letra s del texto es uno de tus parámetros personales. Su valor y el de los demás aparecen en el paso 3, Formalización.');
+    assert.ok(t.$('textoSituacion').compareDocumentPosition(t.$('notaParametros')) & t.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  test('los seis ciclos publicados traen la nota; cada letra que nombra está en su tabla de parámetros', () => {
+    const rutas = Object.values(INTRO_ROUTES).filter((r) => r.estado === 'publicada');
+    assert.equal(rutas.length, 6);
+    for (const r of rutas) {
+      assert.match(r.nota_parametros, /parámetros? personales?\. .*[Aa]parecen? en el paso 3, Formalización\.$/, 'ciclo ' + r.ciclo);
+      const etiquetas = r.visibles.map((x) => x.etiqueta).join(' ');
+      const letras = (r.nota_parametros.match(/^Las? letras? (?:del texto )?\(?([^)]*?)\)? (?:del texto )?(?:son|es)/) || [, ''])[1]
+        .split(/, | y /).filter(Boolean);
+      for (const l of letras) {
+        assert.ok(etiquetas.includes('(' + l + ')'), 'ciclo ' + r.ciclo + ': ' + l);
+        assert.ok(r.situacion.includes(l), 'ciclo ' + r.ciclo + ': ' + l + ' en la situación');
+      }
+      if (/^Las? letras?/.test(r.nota_parametros)) assert.ok(letras.length > 0, 'ciclo ' + r.ciclo);
+    }
+  });
+
   test('situación leída abre la predicción; la sesión se valida', () => {
     t.clic('btnLei');
     assert.equal(texto(t, 'estado-situacion'), 'Completo');

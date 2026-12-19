@@ -216,6 +216,7 @@
       },
       situacion_titulo: 'Un horno, dos productos',
       situacion: 'Camila y su hermano tienen una pyme en Maipú, «Horno de Barrio» (caso ficticio). Tienen un solo horno industrial, que pueden usar H horas a la semana. En una hora de horno salen e empanadas de pino o p panes amasados, pero no las dos cosas a la vez. Hoy venden todo lo que hornean. El almacén de la esquina les ofrece comprarles X panes amasados más por semana. Cada empanada les deja un margen de $m_E y cada pan, de $m_P (margen = precio de venta menos ingredientes). Camila no sabe si aceptar.',
+      nota_parametros: 'Las letras del texto (H, e, p, X, m_E y m_P) son tus parámetros personales. Sus valores aparecen en el paso 3, Formalización.',
       prediccion: {
         enunciado: 'Si Camila acepta el pedido de pan, ¿qué pasa con la cantidad de empanadas que puede hornear: sube, se mantiene o baja? Más o menos, ¿cuántas empanadas por cada 10 panes extra? Explica tu razonamiento en tres líneas y marca tu confianza: baja, media o alta.',
         variables: [
@@ -259,6 +260,7 @@
       },
       situacion_titulo: '¿Precio, fila virtual o sorteo?',
       situacion: '«Sonido Sur», una productora de Santiago (caso ficticio), organiza un concierto con K entradas. Al precio que vaciaría el mercado, P* miles de pesos, se venderían todas sin que nadie quede con ganas. La productora quiere un «precio popular» de p0 miles de pesos, más bajo, y duda entre venderlas por fila virtual (el primero que llega compra) o por sorteo entre los inscritos. Por cada mil pesos que baja el precio, b personas más quieren una entrada.',
+      nota_parametros: 'Las letras del texto (K, P*, p0 y b) son tus parámetros personales. Sus valores aparecen en el paso 3, Formalización.',
       prediccion: {
         enunciado: 'La productora vende a precio popular. ¿Qué crees que pasará? ¿Quiénes terminarán con las entradas: los que más las valoran, los que llegan primero o los que tienen suerte? ¿Aparecerá la reventa? Tres líneas y tu confianza.',
         variables: [
@@ -299,6 +301,7 @@
       },
       situacion_titulo: '¿Qué variable vigilar?',
       situacion: '«Digitec Sur» (caso ficticio) importa notebooks de gama media y los vende a tiendas de la Región Metropolitana. Su gerente lee tres noticias la misma semana: (1) el dólar subió; (2) el ingreso de los hogares creció; (3) bajó el precio de las tablets. Quiere saber cuál de las tres mueve la oferta, cuáles mueven la demanda y qué pasará con el precio y la cantidad de notebooks que se transan.',
+      nota_parametros: 'Los números de tu caso son tus parámetros personales. Aparecen en el paso 3, Formalización.',
       prediccion: {
         enunciado: 'Para cada noticia, ¿qué curva se mueve (demanda u oferta) y hacia dónde? ¿Qué pasa con el precio y la cantidad de notebooks? Explica la noticia 1 en tres líneas y marca tu confianza.',
         variables: [
@@ -340,6 +343,7 @@
       },
       situacion_titulo: '¿Cuánto stock pedir?',
       situacion: '«Frutas del Valle» (caso ficticio) es una distribuidora que compra uva de mesa en el mercado mayorista de Santiago y la vende a verdulerías. Compra cada semana el s % de todo lo que se transa en el mercado. Una helada temprana dañó parte de los parrones de la zona central (escenario hipotético). La gerenta debe decidir cuánta uva pedir la próxima semana y a qué precio espera comprarla.',
+      nota_parametros: 'La letra s del texto es uno de tus parámetros personales. Su valor y el de los demás aparecen en el paso 3, Formalización.',
       prediccion: {
         enunciado: 'Después de la helada, ¿qué pasa con el precio y con la cantidad de uva que se transa? ¿Debería la distribuidora pedir más o menos kilos que antes? Tres líneas y tu confianza.',
         variables: [{ id: 'precio', etiqueta: 'Precio', opciones: DIRECCION }, { id: 'cantidad', etiqueta: 'Cantidad', opciones: DIRECCION }],
@@ -379,6 +383,7 @@
       },
       situacion_titulo: '¿Quién se queda con la ganancia?',
       situacion: 'Una cadena de supermercados de la Región de Valparaíso (caso ficticio) abre un nuevo centro de distribución y baja su costo de llevar arroz a las salas. El gerente comercial afirma: «Vamos a bajar el precio exactamente en lo que ahorramos». El gerente de finanzas responde: «Bajaremos menos, y aun así ganarán los clientes». ¿Quién tiene razón y cuánto gana cada parte?',
+      nota_parametros: 'Los números de tu caso son tus parámetros personales. Aparecen en el paso 3, Formalización.',
       prediccion: {
         enunciado: 'Si los supermercados bajan su costo por kilo, ¿el precio del arroz baja en el mismo monto, en menos o en más? ¿Quién gana más con el cambio: los clientes o los supermercados? Tres líneas y tu confianza.',
         variables: [
@@ -419,6 +424,7 @@
       },
       situacion_titulo: '¿Subir o bajar la tarifa?',
       situacion: 'Una aerolínea de bajo costo (caso ficticio) opera la ruta Santiago–Calama. Su gerente quiere aumentar el ingreso semanal de la ruta y duda entre subir o bajar la tarifa en $10.000 por tramo. Sabe cuántos pasajes vende hoy y, por estudios anteriores, cuántos pasajes pierde por cada mil pesos de alza.',
+      nota_parametros: 'Los números de tu caso son tus parámetros personales. Aparecen en el paso 3, Formalización.',
       prediccion: {
         enunciado: 'Para aumentar su ingreso en la ruta, ¿le conviene a la aerolínea subir o bajar la tarifa? ¿De qué depende la respuesta? Tres líneas y tu confianza.',
         variables: [{ id: 'tarifa', etiqueta: 'Tarifa', opciones: ['subir', 'bajar', 'depende'] }],
@@ -473,7 +479,7 @@
     INTRO_ROUTES[b[0]] = {
       id: b[1], ciclo: b[0], semana: b[2], fechas: { martes: b[3], miercoles: b[4] }, disponible_desde: menosDias(b[3], 7),
       unidad: null, titulo: b[5], rasgos_foco: null, contraste: [], laboratorio: { tab: null, nombre: b[6], resuelve_primero: false },
-      situacion: b[7], prediccion: null, parametros: null, derivar: null, visibles: [], preguntas: [], url_laboratorio: null,
+      situacion: b[7], nota_parametros: null, prediccion: null, parametros: null, derivar: null, visibles: [], preguntas: [], url_laboratorio: null,
       diagnosticos: [], narracion: null, transferencia: null, salida: null, reglas_presencia: null,
       alternativa: null, situacion_titulo: null, fuente_textos: null, sin_fuente: null, estado: 'borrador',
     };

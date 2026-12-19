@@ -725,6 +725,8 @@ footer a { color:#555; }
     var c1 = seccionPaso('situacion', 0);
     if (r.situacion_titulo) c1.appendChild(el('h3', { id: 'tituloSituacion', text: r.situacion_titulo }));
     c1.appendChild(el('p', { id: 'textoSituacion', text: r.situacion }));
+    // Las letras de la situación se vuelven números en la formalización: se avisa aquí.
+    if (r.nota_parametros) c1.appendChild(el('p', { id: 'notaParametros', class: 'nota', text: r.nota_parametros }));
     var caso = window.MercaLabCasos && MercaLabCasos.visible(window.MercaLabCasosChile, b.ciclo);
     if (caso) {
       var tc = MercaLabCasos.textos(caso, MercaLabFormato.numero);

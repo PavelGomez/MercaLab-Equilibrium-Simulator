@@ -19,7 +19,7 @@ rutas 1 a 6 quedan publicadas; las 7 a 13, en borrador.
 
 | Archivo | Qué contiene |
 |:--|:--|
-| `intro/index.html` | Portal y app. Portada «Introducción a la Economía · Trayectoria 2027»: el ciclo de siete pasos, la tabla de los 13 ciclos con fecha, tema, laboratorio y estado, el ciclo de esta semana, los datos y para quién es. Registro con el consentimiento del Anexo C.1, «Ya tengo un código», «Probar un ciclo» (código `IE27-DEMO-0000`, sesión `DEMO`), los ciclos y los siete pasos. |
+| `intro/index.html` | Portal y app. Portada «Introducción a la Economía · Trayectoria 2027»: el ciclo de siete pasos, la tabla de los 13 ciclos con fecha, tema, laboratorio y estado, el ciclo de esta semana, los datos y para quién es. Registro con el consentimiento del Anexo C.1, «Ya tengo un código», «Probar un ciclo» (código `IE27-DEMO-0000`, sesión `DEMO`), los ciclos y los siete pasos. Bajo cada situación, una nota dice que las letras del texto (o los números del caso) son los parámetros personales y que sus valores aparecen en el paso 3. |
 | `intro/rutas-ciclos.js` | `INTRO_ROUTES`: las 13 rutas en un objeto. Rutas 1 a 6 con los textos del Volumen II (versión 1); 7 a 13 en borrador, con sus fechas. |
 | `intro/generador.js`, `intro/fraccion.js` | Semilla SHA-256, `u(i)`, `elegir()` y fracciones exactas. Reproducen los vectores del Anexo B. |
 | `intro/trayectoria.js` | Código de estudiante y de sesión, los siete pasos, sellos y huellas, retroalimentación por criterio (numérica y de presencia, sin «No explicaste»), revisión después de la sesión y registro de uso de IA. |
@@ -136,7 +136,7 @@ npm test
 python -m pytest tools/consolidador/tests -q
 ```
 
-Al cerrar la fase (19-12-2026, tras corregir el diagrama de L3): `509 tests, 509 pass, 0 fail` y
+Al cerrar la fase (19-12-2026, tras la revisión en Safari): `511 tests, 511 pass, 0 fail` y
 `15 passed`.
 
 El desborde se midió en Chrome, en el panel del navegador de Claude, a 360,
