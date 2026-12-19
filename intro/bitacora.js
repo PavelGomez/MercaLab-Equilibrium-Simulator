@@ -212,7 +212,8 @@
     var r = ruta(b), P = b.pasos, v = T.valores(b), out = [];
     var md = function (s) { out.push(s); };
     md('# MercaLab · Ciclo ' + b.ciclo + ' · ' + r.titulo + '\n');
-    md('Código: ' + b.codigo + ' · sesión: ' + b.sesion.codigo + ' (' + b.sesion.modo + ') · sección: ' + b.seccion + '\n');
+    var modo = { en_sala: 'en sala', falta_justificada: 'falta justificada', demostracion: 'demostración' }[b.sesion.modo] || b.sesion.modo;
+    md('Código: ' + b.codigo + ' · sesión: ' + b.sesion.codigo + ' (' + modo + ') · sección: ' + b.seccion + '\n');
     md('## 1 · Situación' + (P.situacion.leida_en ? ' (leída a las ' + hora(P.situacion.leida_en) + ')' : '') + '\n');
     var pr = P.prediccion;
     if (pr.estado === 'sellada') {
@@ -226,8 +227,8 @@
       md(titulo + '\n');
       preguntas.forEach(function (q) {
         var it = guardados[q.id] || { intentos: [], estado: 'pendiente' };
-        md('- ' + T.rellenar(q.texto, v) + (q.rasgo ? ' [' + q.rasgo + ']' : '') + ': ' +
-          (it.intentos.length ? it.intentos.map(T.mostrar).join('; ') : 'sin intentos') + ' → ' + it.estado);
+        md('- ' + T.rellenar(q.texto, v).replace(/[.:]\s*$/, '') + (q.rasgo ? ' [' + q.rasgo + ']' : '') + ': ' +
+          (it.intentos.length ? it.intentos.map(T.mostrar).join('; ') : 'sin intentos') + ' (' + it.estado + ')');
       });
       md('');
     }
@@ -249,11 +250,14 @@
     md('**Qué se sacrifica.**\n'); md(cita(s.sacrificio));
     md('**Qué me haría cambiar.**\n'); md(cita(s.condicion_de_cambio));
     if (txt(s.cambio_en_mi_forma)) { md('**Qué cambió en mi forma de verlo.**\n'); md(cita(s.cambio_en_mi_forma)); }
-    md('Dato chileno: ' + [txt(s.dato_valor), txt(s.dato_fuente), txt(s.dato_fecha)].join(' · ') + '\n');
+    var dato = [['valor', s.dato_valor], ['fuente', s.dato_fuente], ['fecha', s.dato_fecha]]
+      .filter(function (x) { return txt(x[1]); }).map(function (x) { return x[0] + ': ' + txt(x[1]); });
+    md('Dato chileno: ' + (dato.length ? dato.join('; ') : '(vacío)') + '\n');
     if (b.revision) {
       md('## Revisión después de la sesión\n');
       md(cita(b.revision.narracion_revisada));
-      md('Cambio respecto de la primera: ' + Math.round(b.revision.proporcion_cambio * 100) + ' %. Alerta: ' + b.revision.alerta + '.\n');
+      md('Cambio respecto de la primera: ' + Math.round(b.revision.proporcion_cambio * 100) + ' %. Alerta: ' +
+        (b.revision.alerta === 'cambio_alto_sin_registro' ? 'cambio alto sin registro de IA' : 'ninguna') + '.\n');
     }
     var u = b.uso_ia || {};
     if (b.revision || u.declarado) {

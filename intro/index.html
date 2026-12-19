@@ -218,6 +218,7 @@ footer a { color:#555; }
 <script src="rutas-ciclos.js"></script>
 <script src="trayectoria.js"></script>
 <script src="bitacora.js"></script>
+<script src="exportar-pdf.js"></script>
 <script src="andamiaje.js"></script>
 <script>
 (function () {
@@ -260,8 +261,8 @@ footer a { color:#555; }
   function hora(iso) { return iso ? iso.slice(11, 16) : ''; }
   function hoyISO() { return T.horaLocal().slice(0, 10); }
 
-  function descargar(nombre, texto) {
-    var blob = new Blob([texto], { type: 'text/markdown;charset=utf-8' });
+  function descargar(nombre, texto, tipo) {
+    var blob = texto instanceof Blob ? texto : new Blob([texto], { type: tipo || 'text/markdown;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var a = el('a', { href: url, download: nombre });
     document.body.appendChild(a);
@@ -824,10 +825,12 @@ footer a { color:#555; }
       el('div', { class: 'acciones' }, [el('button', { type: 'button', id: 'btnRevisarTextos', text: 'Revisar mis textos' }),
         el('button', { type: 'button', id: 'btnExportarIgual', class: 'sec', text: 'Exportar igual' })])]);
     var listo = el('p', { id: 'exportado', class: 'nota', role: 'status' });
+    var estadoPdf = el('p', { id: 'exportadoPdf', class: 'nota', role: 'status' });
     function exportar() {
       var md = B.exportarMd(b, { cargadas: cargadas() });
       descargar(B.nombreArchivo(b), md);
       listo.textContent = 'Descargaste ' + B.nombreArchivo(b) + '. Súbelo a Efinis. Puedes volver a exportar: la predicción y la primera narración salen siempre con su sello original.';
+      exportarPdf(md, estadoPdf);
     }
     bt.addEventListener('click', function () {
       if (B.tieneDatoPersonal(b)) { aviso.hidden = false; aviso.querySelector('#btnRevisarTextos').focus(); return; }
@@ -837,9 +840,38 @@ footer a { color:#555; }
     aviso.querySelector('#btnExportarIgual').addEventListener('click', function () { aviso.hidden = true; exportar(); });
     $('pasos').appendChild(el('section', { class: 'tarjeta', id: 'exportar', 'aria-labelledby': 't-exportar' }, [
       el('h2', { id: 't-exportar', text: 'Exportar bitácora' }),
-      el('p', { text: 'Descarga un archivo .md con todo lo que hiciste en este ciclo. Es el archivo que se corrige.' }),
+      el('p', { text: 'Descarga dos archivos con todo lo que hiciste en este ciclo: un .md, que es el que se corrige, y un .pdf para leerlo o imprimirlo. Sube los dos a Efinis.' }),
       el('p', { class: 'nota', text: 'La huella del archivo permite detectar si se edita después de exportarlo. No es una firma.' }),
-      el('div', { class: 'acciones' }, [bt]), aviso, listo]));
+      el('div', { class: 'acciones' }, [bt]), aviso, listo, estadoPdf]));
+  }
+
+  // ── PDF de la bitácora (§8.8): jsPDF y la fuente se cargan al exportar ──
+  // Archivos del mismo sitio (vendor/), con <script> para que funcione también
+  // desde file://. Si algo falla, el .md ya está descargado.
+  var PDF_SCRIPTS = [
+    [function () { return window.jspdf && window.jspdf.jsPDF; }, '../vendor/jspdf/jspdf.umd.min.js'],
+    [function () { return window.MercaLabFuentePDF; }, '../vendor/fuentes/NotoSans-Regular.js']];
+  var AVISO_PDF = 'No pude crear el PDF en este dispositivo. Tu .md ya se descargó y es el archivo que se corrige: súbelo a Efinis. Tu borrador sigue guardado en este navegador; para intentar de nuevo el PDF, vuelve a «Exportar bitácora» desde aquí más tarde.';
+  function cargarScript(listo, src) {
+    if (listo()) return Promise.resolve();
+    return new Promise(function (ok, mal) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { listo() ? ok() : mal(new Error('No se cargó ' + src)); };
+      s.onerror = function () { mal(new Error('No se cargó ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function exportarPdf(md, estado) {
+    var nombre = B.nombreArchivo(b).replace(/\.md$/, '.pdf');
+    estado.textContent = 'Preparando ' + nombre + '…';
+    return PDF_SCRIPTS.reduce(function (p, x) { return p.then(function () { return cargarScript(x[0], x[1]); }); }, Promise.resolve())
+      .then(function () {
+        var r = window.MercaLabPdf.construir(window.jspdf.jsPDF, window.MercaLabFuentePDF, md);
+        descargar(nombre, r.doc.output('blob'));
+        estado.textContent = 'Descargaste ' + nombre + '.' + (r.reemplazados ? ' ' + window.MercaLabPdf.NOTA_CARACTERES : '');
+      })
+      .catch(function () { estado.textContent = AVISO_PDF; });
   }
 
   // ── Después de la sesión: revisión, registro de IA y autoevaluación ──

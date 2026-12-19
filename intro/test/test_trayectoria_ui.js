@@ -274,23 +274,39 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
   test('exportar bitácora: archivo .md válido; advierte un dato personal antes de exportar', async () => {
     const B = require('../bitacora.js');
     const antes = t.descargas.length;
+    const mds = () => t.descargas.filter((x) => x.nombre.endsWith('.md')).length;
+    const mdsAntes = mds();
     t.clic('btnExportar');
     assert.equal(t.descargas.length, antes + 1);
     assert.equal(t.descargas[antes].nombre, 'MercaLab_Intro_C04_IE27-7KQM-4RTD.md');
     const md = await t.leerDescarga(antes);
+    // El PDF llega después: jsPDF y la fuente se cargan al exportar, desde vendor/.
+    for (let i = 0; i < 300 && !/^Descargaste/.test(texto(t, 'exportadoPdf')); i++) await new Promise((r) => setTimeout(r, 20));
+assert.equal(texto(t, 'exportadoPdf'), 'Descargaste MercaLab_Intro_C04_IE27-7KQM-4RTD.pdf.');
+    assert.equal(t.descargas[antes + 1].nombre, 'MercaLab_Intro_C04_IE27-7KQM-4RTD.pdf');
+    assert.equal(t.descargas[antes + 1].blob.type, 'application/pdf');
+    assert.deepEqual(t.peticionesDeRed, []);
     const r = B.importarMd(md);
     assert.equal(r.ok && r.huella_ok, true);
     assert.equal(r.datos.pasos.narracion_primera.huella_sha256, b().pasos.narracion_primera.huella_sha256);
     assert.match(texto(t, 'exportado'), /^Descargaste MercaLab_Intro_C04_IE27-7KQM-4RTD\.md\./);
     t.escribir('f-salida-cambio_en_mi_forma', 'Mi correo es alguien@ejemplo.cl');
     t.clic('btnExportar');
-    assert.equal(t.descargas.length, antes + 1, 'no exporta sin avisar');
+    assert.equal(mds(), mdsAntes + 1, 'no exporta sin avisar');
     assert.equal(t.visible('avisoDatoPersonal'), true);
     assert.match(texto(t, 'avisoDatoPersonal'), /^Parece que escribiste un dato personal; tu bitácora solo debe llevar tu código\./);
     t.clic('btnRevisarTextos');
     t.escribir('f-salida-cambio_en_mi_forma', '');
     t.clic('btnExportar');
-    assert.equal(t.descargas.length, antes + 2);
+    assert.equal(mds(), mdsAntes + 2);
+    // Si el PDF falla (por ejemplo, en un teléfono), el .md ya está descargado y la app lo explica.
+    const construir = t.window.MercaLabPdf.construir;
+    t.window.MercaLabPdf.construir = () => { throw new Error('sin memoria'); };
+    t.clic('btnExportar');
+    assert.equal(mds(), mdsAntes + 3);
+    for (let i = 0; i < 100 && !/^No pude/.test(texto(t, 'exportadoPdf')); i++) await new Promise((r) => setTimeout(r, 10));
+    assert.match(texto(t, 'exportadoPdf'), /^No pude crear el PDF en este dispositivo\. Tu \.md ya se descargó y es el archivo que se corrige: súbelo a Efinis\./);
+    t.window.MercaLabPdf.construir = construir;
     globalThis.__bitacora = md;
   });
 

@@ -62,6 +62,9 @@ async function abrirTrayectoria(o = {}) {
           static now() { return fijo; }
         };
       }
+      // jsdom no trae TextEncoder (los navegadores sí); jsPDF lo usa.
+      window.TextEncoder = TextEncoder;
+      window.TextDecoder = TextDecoder;
       window.scrollTo = () => {};
       window.Element.prototype.scrollIntoView = function () {};
       window.fetch = (r) => { peticionesDeRed.push({ via: 'fetch', recurso: String(r) }); return Promise.reject(new Error('Red bloqueada')); };

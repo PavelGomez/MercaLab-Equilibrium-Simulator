@@ -97,11 +97,11 @@ retroalimentacion_mostrada:
 tiempos:
   inicio: "2027-03-30T08:30:00-03:00"
   exportado_en: "2027-03-30T09:30:00-03:00"
-huella_archivo: "f0a3dbc0ff32cb4cf6e86ff9a00155f52e5e6a3e161b7c726a2b5af516acf5fb"
+huella_archivo: "a48395550852ffb00f5c99250f7c8e955b5f80d6fef663d0fba14719b40633c5"
 ---
 # MercaLab · Ciclo 4 · Equilibrio y cambios en el equilibrio
 
-Código: IE27-7KQM-4RTD · sesión: K7P2 (en_sala) · sección: martes
+Código: IE27-7KQM-4RTD · sesión: K7P2 (en sala) · sección: martes
 
 ## 1 · Situación (leída a las 08:31)
 
@@ -118,13 +118,13 @@ Huella: `172d71fd43288c3a384c528c8715316b8d39c5d65ecf6261127479973796466a`
 
 ## 3 · Formalización
 
-- a. Resuelve el sistema Qd = a − bP, Qo = c + dP. ¿Cuál es el precio de equilibrio, P*? [A2]: 24 → correcto
-- a. ¿Y la cantidad de equilibrio, Q*? [A2]: 300 → correcto
-- b. La helada reduce el intercepto de la oferta en (b + d)·m. Escribe la nueva oferta: ¿cuál es su intercepto, c1? [A1]: 18 → correcto
-- c. Calcula el nuevo precio de equilibrio. [A2]: 27 → correcto
-- c. Calcula la nueva cantidad de equilibrio. [A2]: 288 → correcto
-- d. ¿Cuántas toneladas debería pedir la distribuidora antes de la helada? [C1]: 12 → correcto
-- d. ¿Y después de la helada? [C1]: 11,52 → correcto
+- a. Resuelve el sistema Qd = a − bP, Qo = c + dP. ¿Cuál es el precio de equilibrio, P*? [A2]: 24 (correcto)
+- a. ¿Y la cantidad de equilibrio, Q*? [A2]: 300 (correcto)
+- b. La helada reduce el intercepto de la oferta en (b + d)·m. Escribe la nueva oferta: ¿cuál es su intercepto, c1? [A1]: 18 (correcto)
+- c. Calcula el nuevo precio de equilibrio [A2]: 27 (correcto)
+- c. Calcula la nueva cantidad de equilibrio [A2]: 288 (correcto)
+- d. ¿Cuántas toneladas debería pedir la distribuidora antes de la helada? [C1]: 12 (correcto)
+- d. ¿Y después de la helada? [C1]: 11,52 (correcto)
 
 ## 4 · Contraste
 
@@ -144,8 +144,8 @@ Huella: `172d71fd43288c3a384c528c8715316b8d39c5d65ecf6261127479973796466a`
 
 ## 6 · Transferencia
 
-- Nuevo precio.: 26 → correcto
-- Nueva cantidad.: 292 → correcto
+- Nuevo precio: 26 (correcto)
+- Nueva cantidad: 292 (correcto)
 
 > La oferta baja menos.
 
@@ -163,13 +163,13 @@ Huella: `172d71fd43288c3a384c528c8715316b8d39c5d65ecf6261127479973796466a`
 
 > Si la helada es menor.
 
-Dato chileno:  ·  · 
+Dato chileno: (vacío)
 
 ## Revisión después de la sesión
 
 > Reescribí todo: la helada contrae la oferta, sube el precio a 27 y la cantidad cae a 288 toneladas.
 
-Cambio respecto de la primera: 97 %. Alerta: cambio_alto_sin_registro.
+Cambio respecto de la primera: 97 %. Alerta: cambio alto sin registro de IA.
 
 ## Uso de IA en la revisión
 
