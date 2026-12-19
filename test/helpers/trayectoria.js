@@ -13,6 +13,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM, VirtualConsole, ResourceLoader } = require('jsdom');
 
+// La Trayectoria toma «hoy» con la zona horaria del equipo, que en clases es
+// la de Chile. Las pruebas fijan horas de Chile («…T23:59:00-03:00», un
+// minuto antes de que abra un ciclo); con la zona UTC de la CI ese minuto ya
+// es el día siguiente. Node aplica TZ aunque se cambie después de arrancar.
+process.env.TZ = 'America/Santiago';
+
 const RAIZ = path.resolve(__dirname, '..', '..');
 const BASE = 'https://mercalab.test/';
 
