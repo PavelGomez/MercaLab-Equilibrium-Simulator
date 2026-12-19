@@ -207,9 +207,13 @@ describe('navegación: ids, alias y modo de enseñanza', () => {
   before(async () => { ml = await abrirMercaLab({ silenciar: true }); });
   after(() => ml && ml.cerrar());
 
-  // Fase 1: se suma L1 Elección (§6.1). Los ids anteriores no cambian.
-  const PESTANAS = ['inicio', 'eleccion', 'asignacion', 'flujo', 'simulador', 'comparador', 'casos', 'marco-teorico',
-                    'cadenas', 'excedentes', 'intervenciones', 'comercio'];
+  // Fase 1: se suman L1, L2 y L3 (§6.1 a §6.3) y la navegación por grupos
+  // (§6). Los ids anteriores no cambian. Orden del DOM: la barra y después
+  // los menús de Fundamentos y Mercados.
+  const PESTANAS = ['inicio', 'comercio', 'marco-teorico', 'eleccion', 'asignacion', 'flujo',
+                    'simulador', 'comparador', 'excedentes', 'intervenciones', 'casos', 'cadenas'];
+  const GRUPOS = { fundamentos: ['eleccion', 'asignacion', 'flujo'],
+    mercados: ['simulador', 'comparador', 'excedentes', 'intervenciones', 'casos', 'cadenas'] };
 
   test('las pestañas existen con sus ids, también las anteriores', () => {
     const botones = [...ml.document.querySelectorAll('.tab')].map((b) => b.dataset.target);
@@ -228,6 +232,50 @@ describe('navegación: ids, alias y modo de enseñanza', () => {
         .map((b) => b.dataset.target);
       assert.deepEqual(botonesActivos, [id], `el botón de '${id}' debe quedar activo`);
     }
+  });
+
+  test('grupos (§6): cada pestaña queda a dos clics como máximo', () => {
+    const barra = [...ml.document.querySelectorAll('nav[aria-label="Secciones de MercaLab"] > button')].map((b) => b.dataset.target || 'grupo:' + b.dataset.grupo);
+    assert.deepEqual(barra, ['inicio', 'grupo:fundamentos', 'grupo:mercados', 'comercio', 'marco-teorico']);
+    for (const [grupo, ids] of Object.entries(GRUPOS)) {
+      const g = ml.document.querySelector(`.nav-grupo[data-grupo="${grupo}"]`);
+      const menu = ml.document.getElementById(g.getAttribute('aria-controls'));
+      assert.equal(menu.hidden, true, `${grupo} empieza cerrado`);
+      assert.deepEqual([...menu.querySelectorAll('.tab')].map((b) => b.dataset.target), ids);
+      for (const id of ids) {
+        g.click();
+        assert.equal(g.getAttribute('aria-expanded'), 'true');
+        assert.equal(menu.hidden, false);
+        menu.querySelector(`.tab[data-target="${id}"]`).click();
+        assert.deepEqual([...ml.document.querySelectorAll('.section.active')].map((s) => s.id), [id]);
+        assert.equal(menu.hidden, true, 'el menú se cierra al elegir');
+        assert.equal(g.getAttribute('aria-expanded'), 'false');
+        assert.equal(g.getAttribute('aria-current'), 'true', `${grupo} marcado con ${id}`);
+      }
+    }
+    ml.window.activateTab('inicio');
+    assert.equal(ml.document.querySelectorAll('.nav-grupo[aria-current]').length, 0);
+  });
+
+  test('abrir un grupo cierra el otro; Escape cierra y devuelve el foco', () => {
+    const [f, m] = ['fundamentos', 'mercados'].map((g) => ml.document.querySelector(`.nav-grupo[data-grupo="${g}"]`));
+    f.click(); m.click();
+    assert.equal(ml.document.getElementById('menu-fundamentos').hidden, true);
+    assert.equal(ml.document.getElementById('menu-mercados').hidden, false);
+    assert.equal(ml.document.activeElement.dataset.target, 'simulador', 'el foco entra al menú');
+    ml.document.dispatchEvent(new ml.window.KeyboardEvent('keydown', { key: 'Escape' }));
+    assert.equal(ml.document.getElementById('menu-mercados').hidden, true);
+    assert.equal(ml.document.activeElement, m);
+    m.click(); m.click();
+    assert.equal(ml.document.getElementById('menu-mercados').hidden, true, 'un segundo clic lo cierra');
+  });
+
+  test('activateTab y los enlaces de una ruta marcan el grupo de su pestaña', () => {
+    ml.window.activateTab('simulador');
+    assert.equal(ml.document.querySelector('.nav-grupo[data-grupo="mercados"]').getAttribute('aria-current'), 'true');
+    ml.window.goToAnchor('flujo', 'no-existe');
+    assert.equal(ml.document.querySelector('.nav-grupo[data-grupo="fundamentos"]').getAttribute('aria-current'), 'true');
+    assert.equal(ml.document.querySelector('.nav-grupo[data-grupo="mercados"]').getAttribute('aria-current'), null);
   });
 
   test('los alias antiguos redirigen a marco-teorico', () => {

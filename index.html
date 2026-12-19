@@ -106,6 +106,11 @@ nav button {
 nav button.active {
   background:var(--navy); color:#fff; border-color:var(--navy);
 }
+nav button.nav-grupo.contiene { border-color:var(--navy); box-shadow:inset 0 0 0 1px var(--navy); }
+nav button.nav-grupo[aria-expanded="true"] { background:var(--soft-blue); }
+nav button:focus-visible { outline:3px solid var(--navy-2); outline-offset:2px; }
+.nav-menu { flex-basis:100%; display:flex; flex-wrap:wrap; gap:8px; padding:8px 0 2px; border-top:1px solid var(--line); }
+.nav-menu[hidden] { display:none; }
 main {
   max-width:1440px; margin:0 auto; padding:24px;
 }
@@ -734,19 +739,30 @@ hr.sep {
 <!-- Aviso de los parámetros por URL: enlace con valores fuera de rango,
      notaciones mezcladas o claves que no deben viajar en una dirección. -->
 <div id="rutaAviso" class="warning" role="status" aria-live="polite" style="display:none;margin:12px 24px;"></div>
-<nav>
+<!-- Navegación por grupos (§6): un clic abre el grupo y otro abre la
+     pestaña. Los ids y data-target no cambian. Un grupo con una sola
+     pestaña (Comercio, hasta que llegue L4) va como pestaña directa; los
+     grupos sin laboratorios publicados (Fallas de mercado, Empresa) no se
+     muestran. -->
+<nav aria-label="Secciones de MercaLab">
   <button class="tab active" data-target="inicio">Inicio</button>
-  <button class="tab" data-target="eleccion">Elección</button>
-  <button class="tab" data-target="asignacion">Asignación</button>
-  <button class="tab" data-target="flujo">Flujo circular</button>
-  <button class="tab" data-target="simulador">Simulador</button>
-  <button class="tab" data-target="comparador">Comparador</button>
-  <button class="tab" data-target="casos">Casos</button>
-  <button class="tab" data-target="marco-teorico">Marco teórico</button>
-  <button class="tab" data-target="cadenas">Cadenas</button>
-  <button class="tab" data-target="excedentes">Excedentes</button>
-  <button class="tab" data-target="intervenciones">Intervenciones</button>
+  <button type="button" class="nav-grupo" data-grupo="fundamentos" aria-expanded="false" aria-controls="menu-fundamentos">Fundamentos <span aria-hidden="true">▾</span></button>
+  <button type="button" class="nav-grupo" data-grupo="mercados" aria-expanded="false" aria-controls="menu-mercados">Mercados <span aria-hidden="true">▾</span></button>
   <button class="tab" data-target="comercio">Comercio Internacional</button>
+  <button class="tab" data-target="marco-teorico">Marco teórico</button>
+  <div class="nav-menu" id="menu-fundamentos" role="group" aria-label="Fundamentos" hidden>
+    <button class="tab" data-target="eleccion">Elección</button>
+    <button class="tab" data-target="asignacion">Asignación</button>
+    <button class="tab" data-target="flujo">Flujo circular</button>
+  </div>
+  <div class="nav-menu" id="menu-mercados" role="group" aria-label="Mercados" hidden>
+    <button class="tab" data-target="simulador">Simulador</button>
+    <button class="tab" data-target="comparador">Comparador</button>
+    <button class="tab" data-target="excedentes">Excedentes</button>
+    <button class="tab" data-target="intervenciones">Intervenciones</button>
+    <button class="tab" data-target="casos">Casos</button>
+    <button class="tab" data-target="cadenas">Cadenas</button>
+  </div>
 </nav>
 
 <main>
@@ -2696,11 +2712,25 @@ function applyCase(caseId) {
   updateCmp();
 }
 
+// Grupos de la navegación: el botón del grupo que contiene la pestaña activa
+// queda marcado (también con aria-current), y los menús se cierran.
+function marcarGrupos(targetId) {
+  document.querySelectorAll('nav .nav-grupo').forEach(g => {
+    const menu = document.getElementById(g.getAttribute('aria-controls'));
+    const contiene = !!(menu && menu.querySelector('.tab[data-target="' + targetId + '"]'));
+    g.classList.toggle('contiene', contiene);
+    if (contiene) g.setAttribute('aria-current', 'true'); else g.removeAttribute('aria-current');
+    g.setAttribute('aria-expanded', 'false');
+    if (menu) menu.hidden = true;
+  });
+}
+
 function activateTab(targetId) {
   // Redirect legacy section IDs merged into marco-teorico
   if (targetId === 'supuestos' || targetId === 'politica' || targetId === 'uso') targetId = 'marco-teorico';
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.target === targetId));
   document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === targetId));
+  marcarGrupos(targetId);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -2708,6 +2738,7 @@ function goToAnchor(tabId, anchorId) {
   if (tabId === 'supuestos' || tabId === 'politica' || tabId === 'uso') tabId = 'marco-teorico';
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.target === tabId));
   document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === tabId));
+  marcarGrupos(tabId);
   const el = document.getElementById(anchorId);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   else window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2715,6 +2746,31 @@ function goToAnchor(tabId, anchorId) {
 
 document.querySelectorAll('.tab').forEach(btn => {
   btn.addEventListener('click', () => activateTab(btn.dataset.target));
+});
+document.querySelectorAll('nav .nav-grupo').forEach(g => {
+  g.addEventListener('click', () => {
+    const abrir = g.getAttribute('aria-expanded') !== 'true';
+    document.querySelectorAll('nav .nav-grupo').forEach(o => {
+      o.setAttribute('aria-expanded', String(abrir && o === g));
+      const m = document.getElementById(o.getAttribute('aria-controls'));
+      if (m) m.hidden = !(abrir && o === g);
+    });
+    if (abrir) {
+      const menu = document.getElementById(g.getAttribute('aria-controls'));
+      const primero = menu && (menu.querySelector('.tab.active') || menu.querySelector('.tab'));
+      if (primero) primero.focus();
+    }
+  });
+});
+// Escape cierra el menú abierto y devuelve el foco a su grupo.
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape') return;
+  const g = document.querySelector('nav .nav-grupo[aria-expanded="true"]');
+  if (!g) return;
+  g.setAttribute('aria-expanded', 'false');
+  const m = document.getElementById(g.getAttribute('aria-controls'));
+  if (m) m.hidden = true;
+  g.focus();
 });
 
 // ── Núcleo económico ──────────────────────────────────────────────
