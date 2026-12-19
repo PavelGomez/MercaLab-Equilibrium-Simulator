@@ -37,6 +37,7 @@
   var INTERCEPTO = { min: -1e9, max: 1e9 };      // a, c
   var PRECIO = { min: 0, max: 1e9 };
   var MONTO = { min: 1e-9, max: 1e9 };           // impuesto o subsidio, > 0
+  var CAMBIO = { min: -1e9, max: 1e9 };          // ΔP de la elasticidad por tramos
   var COEF = { min: -1e6, max: 1e6 };            // coeficientes del Simulador
   var EXOGENA = { min: -1e9, max: 1e9 };
   // L1 Elección (§6.1). Horas por semana: a lo más 168.
@@ -90,7 +91,8 @@
     simulador: {
       curso: CURSO,
       nativos: NATIVOS,
-      propios: { P: num(PRECIO), resuelve: bandera() }
+      // dP y panel=tramos: elasticidad por tramos (§7.2).
+      propios: { P: num(PRECIO), dP: num(CAMBIO), panel: opcion(['tramos']), resuelve: bandera() }
     },
     comparador: {
       curso: mezclar(CURSO, { c1: num(INTERCEPTO), a1post: num(INTERCEPTO) }),
@@ -99,7 +101,7 @@
     },
     excedentes: {
       curso: CURSO,
-      propios: { resuelve: bandera() }
+      propios: { P: num(PRECIO), dP: num(CAMBIO), panel: opcion(['tramos']), resuelve: bandera() }
     },
     intervenciones: {
       curso: mezclar(CURSO, {

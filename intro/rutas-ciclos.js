@@ -417,7 +417,6 @@
       url_laboratorio: function (v) {
         return '#/simulador?a=' + n(v.a) + '&b=' + n(v.b) + '&P=' + n(v.P0) + '&dP=' + n(v.dP) + '&panel=tramos';
       },
-      alternativa: 'Mientras la extensión «elasticidad por tramos» no esté en MercaLab, el enlace abre el Simulador con tu demanda y tu tarifa en «Precio de evaluación (P)». El Simulador muestra la elasticidad Epd en ese precio.',
       situacion_titulo: '¿Subir o bajar la tarifa?',
       situacion: 'Una aerolínea de bajo costo (caso ficticio) opera la ruta Santiago–Calama. Su gerente quiere aumentar el ingreso semanal de la ruta y duda entre subir o bajar la tarifa en $10.000 por tramo. Sabe cuántos pasajes vende hoy y, por estudios anteriores, cuántos pasajes pierde por cada mil pesos de alza.',
       prediccion: {
