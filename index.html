@@ -358,6 +358,7 @@ hr.sep {
 @media (max-width: 640px) { .flujo-cuentas { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
 .flujo-barra { display:flex; height:18px; border-radius:6px; overflow:hidden; background:#eef2f8; margin:10px 0; }
 .flujo-barra span { display:block; height:100%; }
+.flujo-barra:empty, #flujoSueldoLectura:empty { display:none; }
 #asigTabla th, #flujoIdentidades th, #flujoSueldoTabla th { text-align:left; font-weight:600; }
 #asigTabla td, #asigTabla th { white-space:normal; min-width:9em; }
 #asigLectura p { margin:.3em 0; }
@@ -1140,7 +1141,7 @@ hr.sep {
       </div>
       <div id="flujoSueldoEstado" class="output" role="status" aria-live="polite" style="margin-top:10px;"></div>
       <div id="flujoSueldoBarra" class="flujo-barra" role="img" aria-label="Reparto del sueldo"></div>
-      <div class="elec-tabla">
+      <div class="elec-tabla" id="flujoSueldoTablaCaja" hidden>
         <table>
           <caption class="elec-oculto">Adónde llega cada parte del sueldo</caption>
           <thead><tr><th scope="col">Parte</th><th scope="col">Monto</th><th scope="col">Del sueldo</th><th scope="col">Llega a</th></tr></thead>
@@ -5638,6 +5639,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       comprasNacionales: leer('flujo_nacionales'), comprasImportadas: leer('flujo_importadas') };
     var tb = $('flujoSueldoTabla'), barra = $('flujoSueldoBarra');
     tb.innerHTML = ''; barra.innerHTML = '';
+    $('flujoSueldoTablaCaja').hidden = true;
     texto('flujoSueldoLectura', '');
     if (e.sueldo === null) { texto('flujoSueldoEstado', 'Escribe un sueldo para seguir su recorrido.'); return null; }
     Object.keys(e).forEach(function (k) { if (e[k] === null) delete e[k]; });
@@ -5656,6 +5658,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
         tr.appendChild(td);
       });
       tb.appendChild(tr);
+      $('flujoSueldoTablaCaja').hidden = false;
       if (p.monto > 0) {
         var s = document.createElement('span');
         s.style.width = (p.monto / base * 100) + '%';
@@ -5696,17 +5699,20 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     var H = Math.round(Math.max(340, Math.min(440, Wd * 0.58)));
     svg.setAttribute('viewBox', '0 0 ' + Wd + ' ' + H);
     anchoDibujado = Wd;
-    var bw = Math.min(124, Math.max(96, Wd * 0.16)), bh = 40;
+    // 96 px caben «financiero» y «Resto del» en negrita de 13 px; los nombres
+    // largos van en dos líneas para no salirse del recuadro en ningún ancho.
+    var bw = Math.min(124, Math.max(96, Wd * 0.16)), bh = 40, bh2 = 54;
     var xi = Math.max(bw / 2 + 4, Wd * 0.14), xd = Math.min(Wd - bw / 2 - 4, Wd * 0.86);
     var N = {
       hogares: { x: xi, y: H * 0.5, t: 'Hogares' },
       empresas: { x: xd, y: H * 0.5, t: 'Empresas' },
       gobierno: { x: Wd / 2, y: 30, t: 'Gobierno' },
-      financiero: { x: Math.min(Wd * 0.4, xd - bw - 8), y: H - 30, t: 'Sistema financiero' },
-      'resto del mundo': { x: xd, y: H - 30, t: 'Resto del mundo' }
+      financiero: { x: Math.min(Wd * 0.4, xd - bw - 8), y: H - bh2 / 2 - 4, t: 'Sistema financiero', l: ['Sistema', 'financiero'] },
+      'resto del mundo': { x: xd, y: H - bh2 / 2 - 4, t: 'Resto del mundo', l: ['Resto del', 'mundo'] }
     };
     // Puntos de salida y llegada de cada cuenta, para que no se crucen.
-    var lado = function (n, dx, dy) { return [N[n].x + dx * bw / 2, N[n].y + dy * bh / 2]; };
+    var alto = function (n) { return N[n].l ? bh2 : bh; };
+    var lado = function (n, dx, dy) { return [N[n].x + dx * bw / 2, N[n].y + dy * alto(n) / 2]; };
     var RUTA = {
       Y: [lado('empresas', -1, -0.5), lado('hogares', 1, -0.5)],
       C: [lado('hogares', 1, 0.5), lado('empresas', -1, 0.5)],
@@ -5718,10 +5724,9 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       X: [lado('resto del mundo', -0.25, -1), lado('empresas', -0.25, 1)]
     };
     var maximo = Math.max.apply(null, r.flujos.map(function (f) { return Math.abs(f.monto); })) || 1;
+    // Una punta por flecha, en píxeles: crece con el grosor pero no pasa de
+    // 22 px. La línea se acorta hasta la base de la punta, que llega al borde.
     var defs = el('defs');
-    var mk = el('marker', { id: 'flujoPunta', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '5', markerHeight: '5', orient: 'auto-start-reverse' });
-    mk.appendChild(el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#244a7b' }));
-    defs.appendChild(mk);
     svg.appendChild(defs);
 
     var flechas = el('g', { id: 'flujoFlechas' });
@@ -5732,11 +5737,19 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       var p = RUTA[f.cuenta], a = p[0], b = p[1];
       if (f.monto < 0) { var tmp = a; a = b; b = tmp; }
       var ancho = 2 + 12 * Math.abs(f.monto) / maximo;
-      flechas.appendChild(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#244a7b', 'stroke-opacity': '0.85',
-        'stroke-width': ancho.toFixed(1), 'marker-end': 'url(#flujoPunta)', 'data-cuenta': f.cuenta, 'class': 'flujo-flecha' }));
-      var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-      var desp = { Y: [0, -12], C: [0, 22], T: [-14, -4], G: [14, -4], S: [-14, 6], I: [14, 6], M: [10, 4], X: [-10, 4] }[f.cuenta];
-      var anchor = { T: 'end', S: 'end', X: 'end', G: 'start', I: 'start', M: 'start' }[f.cuenta] || 'middle';
+      var punta = Math.min(22, 8 + ancho), largo = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      var fin = [b[0] - (b[0] - a[0]) / largo * punta, b[1] - (b[1] - a[1]) / largo * punta];
+      var mk = el('marker', { id: 'flujoPunta' + f.cuenta, viewBox: '0 0 10 10', refX: '0', refY: '5', markerUnits: 'userSpaceOnUse',
+        markerWidth: punta.toFixed(1), markerHeight: punta.toFixed(1), orient: 'auto' });
+      mk.appendChild(el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#244a7b' }));
+      defs.appendChild(mk);
+      flechas.appendChild(el('line', { x1: a[0], y1: a[1], x2: fin[0].toFixed(1), y2: fin[1].toFixed(1), stroke: '#244a7b', 'stroke-opacity': '0.85',
+        'stroke-width': ancho.toFixed(1), 'marker-end': 'url(#flujoPunta' + f.cuenta + ')', 'data-cuenta': f.cuenta, 'class': 'flujo-flecha' }));
+      // X y M se rotulan cerca de «Resto del mundo», lejos de la flecha de I.
+      var fr = { X: 0.22, M: 0.78 }[f.cuenta] || 0.5;
+      var mx = p[0][0] + fr * (p[1][0] - p[0][0]), my = p[0][1] + fr * (p[1][1] - p[0][1]);
+      var desp = { Y: [0, -12], C: [0, 22], T: [-14, -4], G: [14, -4], S: [-14, 6], I: [-10, -12], M: [10, 4], X: [-10, 4] }[f.cuenta];
+      var anchor = { T: 'end', S: 'end', X: 'end', I: 'end', G: 'start', M: 'start' }[f.cuenta] || 'middle';
       rotulos.appendChild(el('text', { x: mx + desp[0], y: my + desp[1], 'text-anchor': anchor, 'class': 'flujo-rotulo' }, f.cuenta + ' = ' + fmt(f.monto)));
     });
     svg.appendChild(flechas);
@@ -5745,12 +5758,22 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     Object.keys(N).forEach(function (k) {
       var n = N[k];
       var activo = r.flujos.some(function (f) { return f.monto && (f.de === k || f.a === k); });
-      nodos.appendChild(el('rect', { x: n.x - bw / 2, y: n.y - bh / 2, width: bw, height: bh, rx: 10,
+      var h = alto(k);
+      nodos.appendChild(el('rect', { x: n.x - bw / 2, y: n.y - h / 2, width: bw, height: h, rx: 10,
         fill: activo ? '#e8eef8' : '#f4f6f9', stroke: activo ? '#183153' : '#9aa6b5', 'stroke-dasharray': activo ? '' : '4 3' }));
-      nodos.appendChild(el('text', { x: n.x, y: n.y + 5, fill: activo ? '#183153' : '#5d6b7c' }, n.t));
+      var tx = el('text', { x: n.x, y: n.y + 5, fill: activo ? '#183153' : '#5d6b7c' }, n.l ? undefined : n.t);
+      if (n.l) n.l.forEach(function (linea, i) { tx.appendChild(el('tspan', { x: n.x, y: n.y - 3 + i * 16 }, linea)); });
+      nodos.appendChild(tx);
     });
     svg.appendChild(nodos);
     svg.appendChild(rotulos);
+    // Ningún rótulo se sale del dibujo en pantallas angostas.
+    Array.prototype.forEach.call(rotulos.childNodes, function (t) {
+      if (typeof t.getBBox !== 'function') return;
+      var c = t.getBBox(), dx = 0;
+      if (c.x < 2) dx = 2 - c.x; else if (c.x + c.width > Wd - 2) dx = Wd - 2 - c.x - c.width;
+      if (dx) t.setAttribute('x', (parseFloat(t.getAttribute('x')) + dx).toFixed(1));
+    });
 
     $('flujoChartTitulo').textContent = 'Flujo circular: ' + r.flujos.filter(function (f) { return f.monto; }).map(function (f) {
       return f.cuenta + ' = ' + fmt(f.monto) + ' de ' + f.de + ' a ' + f.a;

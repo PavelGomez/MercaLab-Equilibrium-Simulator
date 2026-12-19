@@ -41,7 +41,10 @@ metadatos Open Graph y entrada en `sitemap.xml`.
   unidades con un precio fijo, con P\*, exceso de demanda, horas de fila y
   prima de reventa.
 - **L3 Flujo circular** (`#flujo`): las ocho cuentas, las dos identidades con
-  «¿cuadra?» y el reparto de un sueldo.
+  «¿cuadra?» y el reparto de un sueldo. En el diagrama, «Sistema financiero» y
+  «Resto del mundo» van en dos líneas dentro de su recuadro, y las puntas de
+  flecha miden como máximo 22 px. Sin sueldo escrito no se muestran la barra,
+  la tabla ni la lectura vacías.
 - Las cuentas están en `shared/mercalab-model.js` (`fpp`, `asignacion` y
   `flujoCircular`).
 - La navegación agrupa las pestañas en Fundamentos (L1 a L3) y Mercados.
@@ -133,7 +136,7 @@ npm test
 python -m pytest tools/consolidador/tests -q
 ```
 
-Al cerrar la fase (etapa 4, 19-12-2026): `507 tests, 507 pass, 0 fail` y
+Al cerrar la fase (19-12-2026, tras corregir el diagrama de L3): `509 tests, 509 pass, 0 fail` y
 `15 passed`.
 
 El desborde se midió en Chrome, en el panel del navegador de Claude, a 360,

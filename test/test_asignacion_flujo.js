@@ -192,6 +192,32 @@ describe('L3 Flujo circular', () => {
     rotulosDe12(svg);
   });
 
+  test('nombres largos en dos líneas y puntas de flecha de 22 px como máximo', () => {
+    const svg = ml.document.getElementById('flujoChart');
+    const lineas = (n) => [...[...svg.querySelectorAll('text')].find((t) => t.textContent.replace(/\s/g, '') === n).querySelectorAll('tspan')]
+      .map((x) => x.textContent);
+    assert.deepEqual(lineas('Sistemafinanciero'), ['Sistema', 'financiero']);
+    assert.deepEqual(lineas('Restodelmundo'), ['Resto del', 'mundo']);
+    const puntas = [...svg.querySelectorAll('marker')];
+    assert.equal(puntas.length, 8);
+    for (const m of puntas) {
+      assert.equal(m.getAttribute('markerUnits'), 'userSpaceOnUse');
+      assert.ok(Number(m.getAttribute('markerWidth')) <= 22, m.id);
+    }
+    // La punta de Y (la flecha más gruesa) mide 22: con el tamaño anterior, 5 veces el grosor, medía 70.
+    assert.equal(svg.querySelector('#flujoPuntaY').getAttribute('markerWidth'), '22.0');
+  });
+
+  test('sin sueldo escrito no quedan a la vista la barra, la tabla ni la lectura vacías', () => {
+    ml.document.getElementById('flujo_reset').click();
+    assert.equal(texto(ml, 'flujoSueldoEstado'), 'Escribe un sueldo para seguir su recorrido.');
+    assert.equal(ml.document.getElementById('flujoSueldoTablaCaja').hidden, true);
+    assert.equal(ml.document.getElementById('flujoSueldoBarra').childNodes.length, 0);
+    assert.equal(texto(ml, 'flujoSueldoLectura'), '');
+    const css = [...ml.document.querySelectorAll('style')].map((x) => x.textContent).join('\n');
+    assert.match(css, /\.flujo-barra:empty, #flujoSueldoLectura:empty \{ display:none; \}/);
+  });
+
   test('si no cuadran, el aviso dice cuánto falta', () => {
     escribir(ml, 'flujo_C', 55);
     const a = texto(ml, 'flujoAviso');
@@ -227,6 +253,7 @@ describe('L3 Flujo circular', () => {
       ['$100.000', '12,5 %', 'El gobierno (T)'], ['$50.000', '6,3 %', 'El sistema financiero (S)'],
       ['$500.000', '62,5 %', 'Las empresas del país (C)'], ['$150.000', '18,8 %', 'El resto del mundo (M)']]);
     assert.equal(ml.document.querySelectorAll('#flujoSueldoBarra span').length, 4);
+    assert.equal(ml.document.getElementById('flujoSueldoTablaCaja').hidden, false);
     assert.match(texto(ml, 'flujoSueldoLectura'), /^De tu sueldo de \$800\.000, \$500\.000 \(62,5 %\) vuelven a las empresas del país/);
   });
 
