@@ -163,8 +163,8 @@
       "disponible_desde": "2027-06-08",
       "titulo": "Producción y costos",
       "laboratorio": "L7 · Empresa y costos",
-      "tab": null,
-      "estado": "borrador"
+      "tab": "empresa",
+      "estado": "publicada"
     },
     {
       "ciclo": 13,
@@ -175,8 +175,8 @@
       "disponible_desde": "2027-06-15",
       "titulo": "Costo económico, cierre y salida",
       "laboratorio": "L7 · Empresa y costos",
-      "tab": null,
-      "estado": "borrador"
+      "tab": "empresa",
+      "estado": "publicada"
     }
   ],
   "tests": [
@@ -197,6 +197,7 @@
     "test/test_comercio.js",
     "test/test_desborde.js",
     "test/test_eleccion.js",
+    "test/test_empresa.js",
     "test/test_externalidades.js",
     "test/test_formato.js",
     "test/test_hash_y_carga.js",

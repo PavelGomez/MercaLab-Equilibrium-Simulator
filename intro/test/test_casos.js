@@ -34,6 +34,8 @@ const FUENTES_CONTEXTO = {
   9: /^https:\/\/www\.bcn\.cl\/leychile\/.*idNorma=1202817/,
   10: /^https:\/\/www\.dt\.gob\.cl\//,
   11: /^https:\/\/mma\.gob\.cl\//,
+  12: /^https:\/\/www\.sag\.gob\.cl\//,
+  13: /^https:\/\/www\.ine\.gob\.cl\//,
 };
 
 test('un registro por ciclo; 1 a 6 verificados, 7 a 13 por verificar y sin valor ni cifra', () => {

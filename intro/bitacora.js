@@ -392,6 +392,14 @@
       return { direcciones: { produccion: 'baja', bienestar: 'sube', vigilancia_voluntaria: 'ninguno la pagaría solo' },
         explicacion: 'Sin medida, las últimas unidades cuestan más de lo que valen cuando se cuenta el daño a los vecinos. Un impuesto igual a ese daño hace que dejen de producirse, y por eso, ceteris paribus, menos producción puede significar más bienestar. La recaudación no es la mejora: solo cambia de manos. Con la vigilancia pasa lo contrario. La hora vale para los tres a la vez, pero cada local compara el costo completo con lo que vale solo para él. Ninguno la pagaría por su cuenta, aunque entre todos convenga contratar varias.' };
     },
+    12: function () {
+      return { direcciones: { producto_total: 'sube', seguir_contratando: 'falta un dato' },
+        explicacion: 'Que una jornada aporte menos que la anterior no significa que reste: mientras aporte algo, el total de cajas sigue creciendo, solo que más lento. Para saber si conviene contratarla falta comparar lo que agrega, valorado al precio de la caja, con lo que se paga por ella. Ceteris paribus, se sigue contratando mientras lo primero supere a lo segundo. Ni el mayor promedio ni el máximo de cajas responden esa pregunta, porque ninguno de los dos mira el pago por jornada.' };
+    },
+    13: function () {
+      return { direcciones: { abrir: 'depende', renovar: 'depende' },
+        explicacion: 'Cada plazo tiene su cuenta. Mañana el arriendo se paga igual, se prenda o no el horno: conviene abrir si las ventas cubren las jornadas, aunque la factura final muestre una pérdida. Al vencer el contrato, en cambio, el arriendo se puede evitar y aparece otro costo que no está en ninguna factura: lo que la hermana dejaría de ganar en otra parte. Por eso una ganancia contable puede no bastar para renovar. Ceteris paribus, falta conocer esos montos antes de responder que sí o que no.' };
+    },
   };
 
   /** Lo que «cómo vas» muestra de una bitácora cargada. Recalcula los valores desde parametros.valores. */

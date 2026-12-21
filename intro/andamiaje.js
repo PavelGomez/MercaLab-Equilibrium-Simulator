@@ -1072,6 +1072,140 @@
         ],
       },
     },
+    12: {
+      competencia: 'Al terminar este ciclo deberías poder distinguir el total, el promedio y lo que aporta la última jornada, y decidir cuántas contratar comparando lo que agrega con lo que cuesta.',
+      lectura: {
+        observa: 'El administrador mira el total de cajas. La jefa de cuadrilla mira cuánto rinde cada jornada que se suma. El dueño paga las jornadas y vende las cajas.',
+        modelo: 'Una curva de producción con el resto de la viña fijo. La elegimos porque separa tres preguntas que se confunden: cuánto se cosecha, cuánto rinde cada persona en promedio y cuánto agrega una más.',
+        preguntas: [
+          '¿Qué cambia cuando se suma una jornada y qué queda fijo esta noche?',
+          '¿Puede crecer el total mientras cada jornada agrega menos?',
+          '¿Qué le dice el promedio al dueño y qué no le dice?',
+          '¿Con qué hay que comparar lo que aporta la última jornada?',
+          '¿Qué pasa si no se contrata a nadie?',
+        ],
+      },
+      contextos: {
+        L_pmg_max: 'Busca el punto donde sumar una jornada agrega más que en cualquier otro. Después de ese punto se sigue ganando, pero menos cada vez.',
+        L_pme_max: 'El promedio crece mientras la última jornada agrega más que él. Deja de crecer cuando los dos se encuentran.',
+        L_q_max: 'El total deja de crecer cuando la última jornada ya no agrega nada.',
+        L_opt: 'Aquí entra el dinero: cuánto vale lo que agrega una jornada y cuánto se paga por ella. Compara también con no contratar.',
+        aporte: 'Este monto todavía no paga el costo fijo.',
+        resultado: 'El costo fijo ya está comprometido: se paga con cosecha o sin ella.',
+      },
+      mini_caso: {
+        titulo: 'La oficina San Antonio',
+        epoca: 'Norte salitrero, 1876',
+        estado: 'por_verificar',
+        desplazamiento: null,
+        fuentes: {
+          MCS: {
+            autor: 'Biblioteca Nacional de Chile',
+            fecha: 's. f.',
+            titulo: 'Explotación del salitre',
+            url: 'https://www.memoriachilena.gob.cl/602/w3-article-93821.html',
+            apa: 'Biblioteca Nacional de Chile. (s. f.). Explotación del salitre. Memoria Chilena.',
+            localizador: 'Texto principal de la página.',
+          },
+        },
+        verificar: [
+          { afirmacion: 'En 1876 se aplicó en la oficina San Antonio el sistema Shanks, adaptado por Santiago Humberstone.', respaldo: 'confirma', fuentes: ['MCS'] },
+          { afirmacion: 'La cantidad de trabajadores de la oficina cambió al mismo tiempo.', respaldo: 'sin_fuente', fuentes: [], nota: 'Es un supuesto del ejercicio. La página no trae cuántas personas trabajaban antes y después.' },
+          { afirmacion: 'El cambio aumentó lo que agregaba cada trabajador adicional en esa oficina.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente describe un cambio de proceso. No trae producción por cantidad de trabajadores.' },
+        ],
+        abiertas: [
+          'Cuántas personas trabajaban en la oficina antes y después del cambio, y cuánto se producía en cada caso.',
+        ],
+        relato: [
+          'Oficina San Antonio, 1876. Santiago Humberstone introduce el sistema Shanks. El mismo terreno, otro proceso, otra manera de trabajar.',
+          'Supón que con el proceso cambió también la cuadrilla. Quien mire solo el total de salitre verá una cifra distinta y querrá explicarla con una sola causa.',
+          'Imagina que administras la oficina y te preguntan si contratas a una persona más. Tienes el total de antes y el total de ahora. ¿Te alcanza para responder?',
+        ],
+        analisis: {
+          observa: 'La fuente documenta un cambio de proceso en una oficina y una fecha. La pregunta sobre contratar es un ejercicio.',
+          modelo: 'Una curva de producción que se mueve entera cuando cambia la técnica. Lo elegimos para no confundir ese movimiento con avanzar sobre la misma curva.',
+          lectura: {
+            cambio: 'Se instala una técnica nueva.',
+            componente: 'La relación completa entre personas y producción, no un punto de ella.',
+            direccion: 'Con la misma cantidad de personas podría producirse más. Cuánto agrega una más es otra pregunta.',
+            supuestos: 'Para comparar habría que mantener igual el mineral, las horas y la cuadrilla (ceteris paribus). En el ejercicio no se mantuvieron.',
+          },
+          efectos: 'Si cambian a la vez la técnica y la cantidad de personas, la diferencia entre dos totales mezcla las dos cosas.',
+          narracion: 'Si con el proceso nuevo sale más salitre, es fácil decir que cada persona rinde más. Pero en este ejercicio también cambió cuánta gente había y qué hacía cada una. Para saber si conviene contratar a alguien más hace falta otra comparación: la misma oficina, el mismo día, con una persona menos y con una persona más. Eso no está en los dos totales. El administrador que los usa para decidir está respondiendo otra pregunta.',
+          limites: 'Un caso con una fecha no mide cuánto agrega un trabajador. Tampoco permite calcular cuántos convenía contratar.',
+        },
+        docente: [
+          { titulo: 'Técnica y cantidad de trabajo', texto: 'El sistema Shanks es un cambio de proceso. Leerlo como producto marginal del trabajo confunde un desplazamiento de la curva con un movimiento sobre ella.', fuentes: ['MCS'] },
+          { titulo: 'Uso en clase', texto: 'Pedir qué dato faltaría para dibujar una sola curva. No usar el caso para estimar rendimientos de la viña.', fuentes: ['MCS'] },
+        ],
+      },
+    },
+    13: {
+      competencia: 'Al terminar este ciclo deberías poder separar lo que se puede evitar de lo que ya está comprometido y dar una respuesta distinta para mañana y para cuando venza un contrato.',
+      lectura: {
+        observa: 'La contadora muestra facturas. En ellas está el arriendo, pero no está lo que la hermana ganaría en otra parte.',
+        modelo: 'Dos cuentas con la misma panadería: la de mañana y la del vencimiento. Las elegimos porque un mismo costo puede ser inevitable en una y evitable en la otra.',
+        preguntas: [
+          '¿Qué se paga mañana aunque el horno quede apagado?',
+          '¿Qué se deja de pagar si el contrato no se renueva?',
+          '¿Desde cuándo la hermana tendría que dejar la otra oferta?',
+          '¿Qué costo no aparece en ninguna factura?',
+          '¿Puede convenir abrir con pérdida y, aun así, no renovar?',
+        ],
+      },
+      contextos: {
+        resultado_parar: 'No prender el horno también tiene un resultado. Mira qué se paga de todos modos.',
+        resultado_abrir: 'Resta a las ventas las jornadas y el arriendo. Los insumos ya vienen descontados del precio.',
+        resultado_renovar: 'Al renovar empieza a contar lo que la hermana deja en otra parte. Compáralo con salir.',
+        arriendo_umbral: 'Busca el arriendo que deja la cuenta de renovar justo en cero.',
+      },
+      mini_caso: {
+        titulo: 'Las que cerraron y las que siguieron',
+        epoca: 'Norte salitrero, después de 1929',
+        estado: 'por_verificar',
+        desplazamiento: null,
+        fuentes: {
+          MCC: {
+            autor: 'Biblioteca Nacional de Chile',
+            fecha: 's. f.',
+            titulo: 'Crecimiento de la cesantía',
+            url: 'https://www.memoriachilena.gob.cl/602/w3-article-644261.html',
+            apa: 'Biblioteca Nacional de Chile. (s. f.). Crecimiento de la cesantía. Memoria Chilena.',
+            localizador: 'Texto principal de la página.',
+          },
+        },
+        verificar: [
+          { afirmacion: 'Después de la crisis de 1929 algunas oficinas salitreras cerraron.', respaldo: 'confirma', fuentes: ['MCC'] },
+          { afirmacion: 'Otras oficinas siguieron funcionando.', respaldo: 'confirma', fuentes: ['MCC'] },
+          { afirmacion: 'Las oficinas que cerraron eran las que no cubrían sus costos variables.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente no trae las cuentas de cada oficina. Es una hipótesis que habría que probar con sus libros.' },
+        ],
+        abiertas: [
+          'Qué costos podía evitar cada oficina al detenerse y qué contratos seguían corriendo.',
+        ],
+        relato: [
+          'Norte de Chile, después de la crisis de 1929. Algunas oficinas salitreras cierran. Otras siguen.',
+          'Desde afuera parece una decisión única: cerrar o no cerrar. Adentro puede haber contratos firmados, producto sin vender y familias que viven en el campamento.',
+          'Imagina que administras una de esas oficinas. Supón que cada mes termina con pérdida. ¿Apagas mañana, esperas al vencimiento de los contratos o son dos preguntas distintas?',
+        ],
+        analisis: {
+          observa: 'La fuente documenta que unas oficinas cerraron y otras siguieron. La oficina que administras es un ejercicio.',
+          modelo: 'Dos plazos para una misma empresa. Lo elegimos porque una pérdida mensual no responde por sí sola ninguna de las dos preguntas.',
+          lectura: {
+            cambio: 'En el ejercicio, las ventas dejan de cubrir todos los costos.',
+            componente: 'Los ingresos de cada oficina. Los contratos firmados no cambian ese mismo día.',
+            direccion: 'Si las ventas no cubren lo que se paga por producir, conviene detenerse. Si lo cubren, seguir reduce la pérdida mientras duren los contratos.',
+            supuestos: 'Se puede detener y volver a partir sin costo, y nada más cambia (ceteris paribus). En una faena minera eso habría que probarlo.',
+          },
+          efectos: 'Una oficina puede seguir con pérdida por un tiempo y cerrar cuando venzan sus compromisos. Otra puede detenerse de inmediato. Las dos decisiones pueden ser razonables.',
+          narracion: 'Quien ve pérdidas todos los meses suele pensar que ya es hora de apagar. Falta una pregunta: qué se deja de pagar si se apaga. Lo que corre igual no ayuda a decidir hoy. Cuando venza el contrato, ese mismo monto sí se puede evitar y la respuesta puede cambiar. Que una oficina haya seguido no prueba que ganara dinero, y que otra haya cerrado no prueba que la administraran mal.',
+          limites: 'Sin las cuentas de cada oficina no se puede decir por qué cerró una y siguió otra. Tampoco se cuenta aquí el costo para quienes perdieron el trabajo.',
+        },
+        docente: [
+          { titulo: 'No atribuir causas', texto: 'La fuente muestra cierres y continuidad. No permite asignar a cada oficina una razón de costos.', fuentes: ['MCC'] },
+          { titulo: 'Uso en clase', texto: 'Sirve para separar una pérdida corriente de la conveniencia de suspender. Las cifras de la panadería no vienen de este caso.', fuentes: ['MCC'] },
+        ],
+      },
+    },
   };
 
   return { FUENTE: FUENTE, FUENTES_CONSULTA: FUENTES_CONSULTA, METODO: METODO, PAUTA_NARRACION: PAUTA_NARRACION, AHORA_TU: AHORA_TU,

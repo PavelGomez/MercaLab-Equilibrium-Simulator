@@ -29,6 +29,8 @@ const LISTAS = {
   9: ['t', [6, 10, 14]],
   10: ['magnitud', [2, 4, 6]],
   11: ['e', [8, 12, 16]],
+  12: ['jornal_pesos', [38400, 30600, 21600]],
+  13: ['fijo_miles', [50, 150, 300]],
 };
 
 // Otra manera de llegar a cada número. Cada función recibe el parámetro.
@@ -66,6 +68,16 @@ const CUENTA = {
     return { qm: 40, qs, pc: 100 - qs, pv: 20 + qs, fisco: e * qs, dano_final: e * qs, mejora: bs(qs) - bs(40), horas: 4, aporte1: 5, aporte2: 3, aporte3: 1,
       qs_beneficio: 46, gasto_subsidio: 552, perdida_con_impuesto: con12(46) - con12(34) };
   },
+  12: (w) => {
+    // En centésimas de caja y pesos enteros, para no arrastrar decimales.
+    const q100 = (L) => 300 * L * L - 5 * L * L * L, L = [...Array(41).keys()];
+    const mayor = (f) => L.slice(1).reduce((m, x) => (f(x) > f(m) ? x : m), 1);
+    const aporte = (x) => 10 * q100(x) - w * x, conTope = (x) => 10 * Math.min(q100(x), 135000) - w * x;
+    const o = mayor(aporte), t = mayor(conTope);
+    return { L_pmg_max: mayor((x) => 600 * x - 15 * x * x), L_pme_max: mayor((x) => q100(x) / x), L_q_max: mayor(q100), L_opt: o, q_opt: q100(o) / 100, cv: w * o / 1000,
+      aporte: aporte(o) / 1000, resultado: aporte(o) / 1000 - 400, L_cupo: t, resultado_cupo: conTope(t) / 1000 - 400 };
+  },
+  13: (f) => ({ resultado_parar: -f, resultado_abrir: 204.8 - f, resultado_renovar: 84.8 - f, arriendo_umbral: 84.8, min_cvme_pesos: 38400 / 45, decision_800: 'suspender' }),
 };
 
 const num = (v) => (v && typeof v === 'object' ? v.valor() : v);

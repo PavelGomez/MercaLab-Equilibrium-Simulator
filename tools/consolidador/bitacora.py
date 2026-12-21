@@ -51,6 +51,8 @@ VARIABLES_PREDICCION = {
     9: ('precio', 'fisco', 'bienestar_nacional'),
     10: ('contrataciones', 'precio_bolsillo'),
     11: ('produccion', 'bienestar', 'vigilancia_voluntaria'),
+    12: ('producto_total', 'seguir_contratando'),
+    13: ('abrir', 'renovar'),
 }
 
 COLUMNAS = ('codigo', 'ciclo', 'seccion', 'archivo', 'huella_archivo_ok', 'prediccion_sellada',

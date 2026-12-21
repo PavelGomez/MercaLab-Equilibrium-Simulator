@@ -12,6 +12,7 @@ Si el estudiante no tiene código de sesión (falta justificada), sesion = "SIN-
 """
 import hashlib
 from fractions import Fraction as F
+from math import isqrt
 
 import re
 
@@ -196,8 +197,36 @@ def ciclo11(h):
                 horas=horas, aporte1=9 - horas, aporte2=7 - horas, aporte3=5 - horas,
                 qs_beneficio=40 + F(12, 2), gasto_subsidio=12 * (40 + F(12, 2)), perdida_con_impuesto=F(12) ** 2)
 
-CICLOS = {1: ciclo1, 2: ciclo2, 3: ciclo3, 4: ciclo4, 5: ciclo5, 6: ciclo6, 7: ciclo7, 8: ciclo8, 9: ciclo9, 10: ciclo10, 11: ciclo11}
-SETS = {1: C1, 2: C2, 3: C3, 4: C4, 5: C5, 6: C6, 7: C7, 8: C8, 9: C9, 10: C10, 11: C11}
+# ------------------------------------------------------------------ Ciclo 12
+C12 = dict(jornal_pesos=[38400, 30600, 21600])
+def _q(jornadas):
+    return F(jornadas ** 2 * (60 - jornadas), 20)            # 3L² − 0,05L³ factorizado
+
+
+def ciclo12(h):
+    w = elegir(h, C12['jornal_pesos'], 0)
+    # La tasa 6L − 0,15L² iguala w/1000 en L = 20 ± 20·raíz(1 − w/60.000); sirve la mayor.
+    r = 1 - F(w, 60000)
+    raiz = F(isqrt(r.numerator * r.denominator), r.denominator)
+    if raiz ** 2 != r:
+        raise ValueError('la calibración debe dar una jornada entera')
+    jornadas = 20 + 20 * raiz
+    q, cv = _q(jornadas), F(w, 1000) * jornadas
+    return dict(jornal_pesos=w, L_pmg_max=20, L_pme_max=30, L_q_max=40, L_opt=jornadas, q_opt=q, cv=cv, aporte=q - cv, resultado=q - cv - 400,
+                L_cupo=30, resultado_cupo=1350 - 30 * F(w, 1000) - 400)
+
+# ------------------------------------------------------------------ Ciclo 13
+C13 = dict(fijo_miles=[50, 150, 300])
+def ciclo13(h):
+    f = elegir(h, C13['fijo_miles'], 0)
+    contribucion = _q(32) - 32 * F(38400, 1000)
+    minimo = min(F(38400 * j) / _q(j) for j in range(1, 41))        # sin fórmula: jornada por jornada
+    return dict(fijo_miles=f, resultado_parar=-f, resultado_abrir=contribucion - f, resultado_renovar=contribucion - f - 120,
+                arriendo_umbral=contribucion - 120, min_cvme_pesos=minimo,
+                decision_800='abrir' if 800 > minimo else 'suspender' if 800 < minimo else 'da lo mismo')
+
+CICLOS = {1: ciclo1, 2: ciclo2, 3: ciclo3, 4: ciclo4, 5: ciclo5, 6: ciclo6, 7: ciclo7, 8: ciclo8, 9: ciclo9, 10: ciclo10, 11: ciclo11, 12: ciclo12, 13: ciclo13}
+SETS = {1: C1, 2: C2, 3: C3, 4: C4, 5: C5, 6: C6, 7: C7, 8: C8, 9: C9, 10: C10, 11: C11, 12: C12, 13: C13}
 
 def params(codigo, ciclo, sesion):
     return CICLOS[ciclo](semilla(codigo, ciclo, sesion))

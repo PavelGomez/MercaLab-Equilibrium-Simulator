@@ -219,38 +219,38 @@
     {
       "ciclo": 12,
       "titulo": "Producción y costos",
-      "organizacion": "",
+      "organizacion": "Viña El Parrón (caso ficticio)",
       "dato": {
-        "descripcion": "",
+        "descripcion": "Producción de vino declarada en la cosecha 2024, según el informe del SAG. Es un total del país en litros: no dice cuánto agrega una jornada de cosecha.",
         "valor": null,
         "unidad": "",
-        "fuente": "",
-        "url": "",
+        "fuente": "Servicio Agrícola y Ganadero (SAG), Informe Final Cosecha 2024",
+        "url": "https://www.sag.gob.cl/sites/default/files/Informe%20Final%20Cosecha%202024.pdf#page=3",
         "fecha_dato": null,
         "publicado_en": null,
         "verificado_en": null
       },
-      "actualizar": "El profesor entrega el dato verificado.",
-      "laboratorio": null,
+      "actualizar": "Registrar los litros declarados, el año y la variación anual con su base. No usar el dato como producto marginal ni como rendimiento por jornada.",
+      "laboratorio": "empresa",
       "calibracion": null,
       "estado": "por_verificar"
     },
     {
       "ciclo": 13,
       "titulo": "Costo económico, cierre y salida",
-      "organizacion": "",
+      "organizacion": "Una panadería familiar (caso ficticio)",
       "dato": {
-        "descripcion": "",
+        "descripcion": "Hogares que informaron gasto en pan en la IX Encuesta de Presupuestos Familiares, octubre de 2021 a septiembre de 2022. Mide cuántos hogares compran, no cuánto gana una panadería.",
         "valor": null,
         "unidad": "",
-        "fuente": "",
-        "url": "",
+        "fuente": "INE, IX Encuesta de Presupuestos Familiares",
+        "url": "https://www.ine.gob.cl/docs/default-source/encuesta-de-presupuestos-familiares/publicaciones-y-anuarios/ix-epf-%28octubre-2021---septiembre-2022%29/presentacion-de-resultados-ix-epf.pdf#page=24",
         "fecha_dato": null,
         "publicado_en": null,
         "verificado_en": null
       },
-      "actualizar": "El profesor entrega el dato verificado.",
-      "laboratorio": null,
+      "actualizar": "Registrar la proporción de hogares, el período y la población estudiada. No leerla como participación en el gasto ni como resultado de un negocio.",
+      "laboratorio": "empresa",
       "calibracion": null,
       "estado": "por_verificar"
     }

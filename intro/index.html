@@ -1090,11 +1090,11 @@ footer a { color:#555; }
     c7.appendChild(el('ul', { id: 'retroSalida', class: 'retro', 'aria-live': 'polite' }));
 
     construirDespues();
-    construirExportar();
+    construirExportar(r);
   }
 
   // ── Exportar bitácora (§8.8, §12) ─────────────────────────────────────
-  function construirExportar() {
+  function construirExportar(r) {
     if ($('exportar')) $('exportar').remove();
     var bt = el('button', { type: 'button', id: 'btnExportar', text: 'Exportar bitácora' });
     var aviso = el('div', { id: 'avisoDatoPersonal', class: 'aviso', hidden: true }, [
@@ -1103,11 +1103,14 @@ footer a { color:#555; }
         el('button', { type: 'button', id: 'btnExportarIgual', class: 'sec', text: 'Exportar igual' })])]);
     var listo = el('p', { id: 'exportado', class: 'nota', role: 'status' });
     var estadoPdf = el('p', { id: 'exportadoPdf', class: 'nota', role: 'status' });
+    // Solo el Ciclo 13 lo trae. Se escribe al exportar, nunca antes.
+    var salida = r.recordatorio_salida ? el('p', { id: 'recordatorioSalida', class: 'aviso', role: 'status', hidden: true }) : null;
     function exportar() {
       var md = B.exportarMd(b, { cargadas: cargadas() });
       descargar(B.nombreArchivo(b), md);
       listo.textContent = 'Descargaste ' + B.nombreArchivo(b) + '. Súbelo a Efinis. Puedes volver a exportar: la predicción y la primera narración salen siempre con su sello original.';
       exportarPdf(md, estadoPdf);
+      if (salida) { salida.textContent = r.recordatorio_salida; salida.hidden = false; }
     }
     bt.addEventListener('click', function () {
       if (B.tieneDatoPersonal(b)) { aviso.hidden = false; aviso.querySelector('#btnRevisarTextos').focus(); return; }
@@ -1121,7 +1124,7 @@ footer a { color:#555; }
       el('p', { class: 'nota', text: 'La huella del archivo permite detectar si se edita después de exportarlo. No es una firma.' }),
       el('div', { class: 'acciones' }, [bt]),
       el('p', { class: 'nota', id: 'bloqueoExportar', text: 'Se activa cuando sellas tu predicción (o eliges seguir sin sellar).' }),
-      aviso, listo, estadoPdf]));
+      aviso, listo, estadoPdf].concat(salida ? [salida] : [])));
   }
 
   // ── PDF de la bitácora (§8.8): jsPDF y la fuente se cargan al exportar ──
