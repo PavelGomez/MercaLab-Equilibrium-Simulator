@@ -671,6 +671,93 @@
     return out;
   }
 
+  // ── L5 · Comercio con distintos instrumentos ───────────────────────
+  /**
+   * Economía pequeña con precio mundial Pw (notación del curso).
+   * inst: { tipo, valor, titular }
+   *   arancel, impuesto_exp          valor = monto por unidad
+   *   arancel_pct, impuesto_exp_pct  valor = tasa en puntos porcentuales
+   *   cuota, cuota_exp               valor = unidades autorizadas
+   *   titular de los permisos: 'estado' (los subasta y cobra la renta),
+   *   'nacional' (se la queda quien los recibe dentro del país) o 'extranjero'
+   *
+   * El precio interno nunca cruza el de autarquía. `perdidaMundial` son los
+   * dos triángulos; `perdidaNacional` les suma la renta que sale del país.
+   */
+  var INSTRUMENTOS = { arancel: 'importar', arancel_pct: 'importar', cuota: 'importar',
+    impuesto_exp: 'exportar', impuesto_exp_pct: 'exportar', cuota_exp: 'exportar' };
+
+  function comercio(r, Pw, inst) {
+    var eq = equilibrio(r);
+    if (!eq.ok) return eq;
+    if (eq.P <= 0 || eq.Q <= 0) return mal('Sin comercio, el mercado interno debe tener un precio y una cantidad mayores que cero.');
+    if (!esFinito(Pw) || Pw < 0) return mal('El precio mundial debe ser un número mayor o igual que cero.');
+    inst = inst || {};
+    var sentidoInst = INSTRUMENTOS[inst.tipo];
+    if (inst.tipo && !sentidoInst) return mal('Ese instrumento no existe.');
+    var valor = inst.valor === null || inst.valor === undefined ? 0 : inst.valor;
+    if (!esFinito(valor) || valor < 0) return mal('El valor del instrumento debe ser un número mayor o igual que cero.');
+
+    var Qd = function (P) { return Math.max(0, cantidadDemandada(r, P)); };
+    var Qo = function (P) { return Math.max(0, cantidadOfrecida(r, P)); };
+    function foto(P) {
+      var d = Qd(P), o = Qo(P);
+      return { P: P, Qd: d, Qo: o,
+        EC: d > 0 ? excedenteConsumidor(r, P, d).EC : 0, EP: o > 0 ? excedenteProductor(r, P, o).EP : 0,
+        poligonoEC: d > 0 ? poligonoEC(r, P, d) : [], poligonoEP: o > 0 ? poligonoEP(r, P, o) : [] };
+    }
+    var aut = foto(eq.P); aut.flujo = 0; aut.BS = aut.EC + aut.EP;
+    var sentido = cerca(Pw, eq.P) ? 'ninguno' : Pw < eq.P ? 'importar' : 'exportar';
+    var s = sentido === 'exportar' ? -1 : 1;                      // signo de la brecha compras − producción
+    var libre = foto(sentido === 'ninguno' ? eq.P : Pw);
+    libre.flujo = sentido === 'ninguno' ? 0 : s * (libre.Qd - libre.Qo); libre.BS = libre.EC + libre.EP;
+
+    var esCuota = /^cuota/.test(inst.tipo || ''), porTasa = /_pct$/.test(inst.tipo || '');
+    var efecto = 'limita', P = libre.P, monto = porTasa ? Pw * valor / 100 : valor;
+    if (!inst.tipo || sentido === 'ninguno') efecto = 'ninguno';
+    else if (sentidoInst !== sentido) efecto = 'otro_sentido';
+    else if (esCuota) {
+      if (valor >= libre.flujo * (1 - EPS)) efecto = 'holgada';
+      else {
+        // Precio al que la brecha es igual a la cuota. Si en ese precio una de
+        // las dos cantidades ya es cero, la brecha la pone la otra sola.
+        P = (r.a - r.c - s * valor) / (r.b + r.d);
+        if (sentido === 'importar' && cantidadOfrecida(r, P) < 0) P = (r.a - valor) / r.b;
+        if (sentido === 'exportar' && cantidadDemandada(r, P) < 0) P = (valor - r.c) / r.d;
+        if (valor <= EPS) { P = eq.P; efecto = 'cierra'; }
+      }
+    } else if (monto <= EPS) efecto = 'ninguno';
+    else {
+      P = Pw + s * monto;
+      if (s * (P - eq.P) >= -EPS * Math.max(1, eq.P)) { P = eq.P; efecto = 'cierra'; }
+    }
+
+    var fin = foto(P);
+    fin.flujo = efecto === 'cierra' ? 0 : s * (fin.Qd - fin.Qo);
+    if (sentido === 'ninguno') fin.flujo = 0;
+    var cobra = efecto === 'limita' ? Math.abs(P - Pw) * fin.flujo : 0;
+    var titular = !esCuota ? 'estado' : ['nacional', 'extranjero'].indexOf(inst.titular) >= 0 ? inst.titular : 'estado';
+    // La misma suma entra en una sola cuenta: fisco, titular local o no residente.
+    fin.G = titular === 'estado' ? cobra : 0;
+    fin.rentaNacional = titular === 'nacional' ? cobra : 0;
+    fin.rentaExterior = titular === 'extranjero' ? cobra : 0;
+    fin.BS = fin.EC + fin.EP + fin.G + fin.rentaNacional;
+
+    // Áreas entre el precio mundial y las curvas, en el tramo que se pierde.
+    var triProd = [], triCons = [], base = [];
+    if (efecto === 'limita' || efecto === 'cierra') {
+      triProd = Areas.limpiar([[libre.Qo, Pw], [libre.Qo, precioOferta(r, libre.Qo)], [fin.Qo, P], [fin.Qo, Pw]]);
+      triCons = Areas.limpiar([[libre.Qd, Pw], [libre.Qd, precioDemanda(r, libre.Qd)], [fin.Qd, P], [fin.Qd, Pw]]);
+      if (cobra > 0) base = [[fin.Qo, Pw], [fin.Qd, Pw], [fin.Qd, P], [fin.Qo, P]];
+    }
+    var pProd = triProd.length ? Areas.shoelace(triProd) : 0, pCons = triCons.length ? Areas.shoelace(triCons) : 0;
+    return { ok: true, sentido: sentido, instrumento: inst.tipo || null, esCuota: esCuota, titular: titular, efecto: efecto, Pw: Pw,
+      monto: esCuota ? null : monto, porUnidad: efecto === 'limita' ? Math.abs(P - Pw) : 0, cobra: cobra,
+      autarquia: aut, libre: libre, final: fin,
+      perdidaProduccion: pProd, perdidaConsumo: pCons, perdidaMundial: pProd + pCons, perdidaNacional: libre.BS - fin.BS,
+      triProduccion: triProd, triConsumo: triCons, rectangulo: base };
+  }
+
   return {
     VERSION: VERSION,
     validarRectas: validarRectas,
@@ -695,6 +782,7 @@
     asignacion: asignacion,
     flujoCircular: flujoCircular,
     recorridoSueldo: recorridoSueldo,
+    comercio: comercio,
     ventajaComparativa: ventajaComparativa
   };
 }));

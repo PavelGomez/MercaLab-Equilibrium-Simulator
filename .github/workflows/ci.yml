@@ -81,7 +81,7 @@ jobs:
 
       - name: Comprobar que shared/ está completo
         run: |
-          for f in shared/mercalab-areas.js shared/mercalab-model.js shared/mercalab-routes.js shared/mercalab-formato.js shared/mercalab-resuelve.js shared/mercalab-lab.js shared/mercalab-ventaja.js; do
+          for f in shared/mercalab-areas.js shared/mercalab-model.js shared/mercalab-routes.js shared/mercalab-formato.js shared/mercalab-resuelve.js shared/mercalab-lab.js shared/mercalab-ventaja.js shared/mercalab-comercio.js; do
             test -f "$f" || { echo "::error::Falta $f"; exit 1; }
           done
           echo "shared/ completo."
