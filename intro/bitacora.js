@@ -384,6 +384,10 @@
       return { direcciones: { precio: 'no cambia', fisco: 'baja', bienestar_nacional: 'baja' },
         explicacion: 'Si entra la misma cantidad, la distancia entre compras y producción es la misma y el precio interno no cambia. Por eso la minera paga igual. Lo que cambia es quién cobra la diferencia con el precio mundial. Con la sobretasa la recibe el Estado. Con permisos gratuitos para el proveedor extranjero, ese dinero sale del país. Ceteris paribus, el fisco y el bienestar nacional caen en ese monto. La pérdida de eficiencia, en cambio, no depende del titular.' };
     },
+    10: function () {
+      return { direcciones: { contrataciones: 'baja', precio_bolsillo: 'no cambia' },
+        explicacion: 'Con un pago mínimo sobre el de equilibrio, más personas se ofrecen a trabajar, pero se contratan las jornadas que las empresas piden, y piden menos. Ceteris paribus, el lado corto del mercado decide. Con el impuesto pasa otra cosa: la diferencia entre lo que paga el comprador y lo que recibe el vendedor es la misma sin importar quién haga el trámite. Por eso el precio de bolsillo no cambia. La carga se reparte según cuánto reacciona cada lado al precio, no según el nombre que aparece en el formulario. En otro modelo del mercado laboral, por ejemplo con pocos empleadores, la primera respuesta podría ser distinta.' };
+    },
   };
 
   /** Lo que «cómo vas» muestra de una bitácora cargada. Recalcula los valores desde parametros.valores. */

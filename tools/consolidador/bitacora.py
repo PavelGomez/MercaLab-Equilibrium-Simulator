@@ -49,6 +49,7 @@ VARIABLES_PREDICCION = {
     7: ('intercambio',),
     8: ('compras', 'produccion', 'importaciones'),
     9: ('precio', 'fisco', 'bienestar_nacional'),
+    10: ('contrataciones', 'precio_bolsillo'),
 }
 
 COLUMNAS = ('codigo', 'ciclo', 'seccion', 'archivo', 'huella_archivo_ok', 'prediccion_sellada',

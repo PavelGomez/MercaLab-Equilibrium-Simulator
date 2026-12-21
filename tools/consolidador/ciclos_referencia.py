@@ -171,8 +171,22 @@ def ciclo9(h):
                 perdida_renta_nacional=bs(pw) - bs(p) - renta, perdida_renta_extranjera=bs(pw) - bs(p),
                 p_exportacion=px, exportaciones=x, fisco_exportacion=10 * x, perdida_exportacion=bs(pwx) - bs(px) - 10 * x)
 
-CICLOS = {1: ciclo1, 2: ciclo2, 3: ciclo3, 4: ciclo4, 5: ciclo5, 6: ciclo6, 7: ciclo7, 8: ciclo8, 9: ciclo9}
-SETS = {1: C1, 2: C2, 3: C3, 4: C4, 5: C5, 6: C6, 7: C7, 8: C8, 9: C9}
+# ------------------------------------------------------------------ Ciclo 10
+C10 = dict(magnitud=[2, 4, 6])
+def ciclo10(h):
+    m = elegir(h, C10['magnitud'], 0)
+    def con(t):                                  # EC = EP = Q²/6 en este mercado simétrico
+        q = 42 - F(3 * t, 2)
+        return 16 + F(t, 2), 16 - F(t, 2), q, t * q, 2 * q ** 2 / 6 + t * q
+    (pc, pv, q, g, bs), (pcs, pvs, qs, gs, bss) = con(m), con(-m)
+    qo = -6 + 3 * 14
+    pn = F(90 - qo, 3)
+    return dict(magnitud=m, contratos=100 - 2 * 24, sin_contrato=(20 + 2 * 24) - (100 - 2 * 24),
+                pc_imp=pc, pv_imp=pv, q_imp=q, g_imp=g, bs_imp=bs, pc_sub=pcs, pv_sub=pvs, q_sub=qs, g_sub=gs, bs_sub=bss,
+                precio_reventa=pn, renta_reventa=(pn - 14) * qo, bs_reventa=2 * F(qo ** 2, 6) + (pn - 14) * qo)
+
+CICLOS = {1: ciclo1, 2: ciclo2, 3: ciclo3, 4: ciclo4, 5: ciclo5, 6: ciclo6, 7: ciclo7, 8: ciclo8, 9: ciclo9, 10: ciclo10}
+SETS = {1: C1, 2: C2, 3: C3, 4: C4, 5: C5, 6: C6, 7: C7, 8: C8, 9: C9, 10: C10}
 
 def params(codigo, ciclo, sesion):
     return CICLOS[ciclo](semilla(codigo, ciclo, sesion))
