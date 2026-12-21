@@ -778,6 +778,147 @@
         ],
       },
     },
+    8: {
+      competencia: 'Al terminar este ciclo deberías poder decir a qué unidades se aplica un arancel, seguir el dinero hasta quien lo recibe y separar un gasto de una pérdida para el país. No todo lo que paga el comprador desaparece: una parte cambia de manos.',
+      lectura: {
+        observa: 'Dos ofertas llegan al puerto con el mismo costo. Una podría entrar sin arancel si acredita su origen. Alguien calcula el ahorro de la empresa con las ventas de todo el país.',
+        modelo: 'Demanda y oferta internas, con un precio mundial dado. Lo elegimos porque el país es pequeño: lo que compra no mueve el precio de afuera, y la diferencia entre comprar y producir cruza la frontera.',
+        preguntas: [
+          '¿Qué unidades pagan el arancel y cuáles no?',
+          '¿Quién recibe cada peso que gasta el comprador?',
+          '¿Qué fabricantes entran o salen cuando cambia el precio interno?',
+          '¿Hacia dónde cruzarían las bicicletas si el precio de afuera fuera mayor que el de adentro sin comercio?',
+          '¿Qué documento pedirías antes de dar por hecha la preferencia?',
+        ],
+      },
+      contextos: {
+        p_autarquia: 'Es el punto de comparación: el precio al que el país se arreglaría solo. Si el precio mundial es distinto, alguien tiene motivos para comerciar.',
+        m_libre: 'Las importaciones no son un nivel de compras. Son la distancia entre lo que se quiere comprar y lo que se fabrica a ese precio.',
+        importaciones: 'El arancel mueve los dos lados de esa distancia. Mira qué pasa con las compras y qué pasa con la producción.',
+        fisco: 'Pregúntate qué bicicletas pasan por la aduana. Las que se fabrican en el país se venden al mismo precio, pero no pagan arancel.',
+        bs: 'La recaudación también es del país. Suma cada cuenta una sola vez y compara después con la entrada libre.',
+      },
+      mini_caso: {
+        titulo: '¿Por qué le importaría la frontera a quien vende carne chilena?',
+        epoca: 'Santiago, 1905',
+        estado: 'por_verificar',
+        desplazamiento: 'demanda',
+        fuentes: {
+          GRE: {
+            autor: 'Grez Toso, S.',
+            fecha: '1999',
+            titulo: 'Una mirada al movimiento popular desde dos asonadas callejeras (Santiago, 1888-1905)',
+            url: 'https://www.memoriachilena.gob.cl/602/articles-122335_recurso_2.pdf#page=7',
+            apa: 'Grez Toso, S. (1999). Una mirada al movimiento popular desde dos asonadas callejeras (Santiago, 1888-1905). Cuadernos de Historia, (19), 157-193.',
+            localizador: 'Páginas 7 y 8 del archivo.',
+          },
+          BNC: {
+            autor: 'Biblioteca Nacional de Chile',
+            fecha: 's. f.',
+            titulo: 'Huelga de la carne',
+            url: 'https://www.memoriachilena.gob.cl/602/w3-article-96190.html',
+            apa: 'Biblioteca Nacional de Chile. (s. f.). Huelga de la carne. Memoria Chilena.',
+            localizador: 'Presentación, párrafos 1 a 3.',
+          },
+        },
+        verificar: [
+          { afirmacion: 'El 22 de octubre de 1905 los manifestantes querían entregar una petición al presidente contra un gravamen al ganado que llegaba desde Argentina.', respaldo: 'confirma', fuentes: ['GRE', 'BNC'] },
+          { afirmacion: 'La movilización terminó en violencia y represión.', respaldo: 'confirma', fuentes: ['BNC'] },
+          { afirmacion: 'El gravamen encareció el kilo de carne en una cantidad conocida.', respaldo: 'sin_fuente', fuentes: [], nota: 'El traspaso del precio del animal al precio del corte es una hipótesis del ejercicio. Las fuentes revisadas no lo miden.' },
+        ],
+        abiertas: [
+          'Cuánto del gravamen al animal llegó al precio de cada corte, y qué otras causas tuvo la protesta.',
+        ],
+        relato: [
+          'Santiago, octubre de 1905. Una multitud quiere entregarle una petición al presidente. Reclama contra el cobro que paga el ganado que llega desde Argentina.',
+          'Imagina una carnicería que compra solo animales criados en Chile. Ningún animal suyo pasó por la frontera. Una clienta pregunta por qué el dueño habla del cobro como si fuera asunto suyo. ¿Qué tendría que pasar entre la frontera y el mesón para que lo fuera?',
+          'La jornada terminó en violencia y represión. Este ejercicio mira una sola pieza de esa historia: cómo viaja un precio.',
+        ],
+        analisis: {
+          observa: 'Las fuentes documentan el gravamen, la petición y la protesta. La carnicería y la clienta son un ejercicio.',
+          modelo: 'El mercado del ganado con dos orígenes que se pueden reemplazar. Lo elegimos porque un cobro a uno puede mover los pedidos hacia el otro.',
+          lectura: {
+            cambio: 'Se encarece traer un animal desde afuera.',
+            componente: 'La demanda por animales criados en Chile, porque algunos compradores buscan reemplazo.',
+            direccion: 'A cada precio, los criadores del país encuentran más pedidos: su demanda se expande.',
+            supuestos: 'Los animales son reemplazables entre sí y nada más cambia (ceteris paribus).',
+          },
+          efectos: 'Si los criadores no pueden entregar mucho más, el precio del animal nacional sube. De ahí al kilo hay otro paso: faena, transporte, conservación y margen de venta. El cobro por animal no dice cuánto cambia el corte.',
+          narracion: 'El dueño no importa ganado, pero compite por los mismos animales con quienes sí lo hacían. Cuando traer uno de afuera cuesta más, varios de esos compradores tocan la puerta de los criadores del país. Ahí se encarece el suyo. Entre ese animal y el mesón quedan la faena, el flete y el rendimiento de cada animal. Por eso el cobro en la frontera puede llegar a la clienta, aunque nadie pueda decir cuánto sin esos datos.',
+          limites: 'Un precio más alto no explica por sí solo una protesta. Las fuentes hablan también de organización y de respuesta del Estado. Este análisis no mide el traspaso ni reduce el episodio a una curva.',
+        },
+        docente: [
+          { titulo: 'Control histórico', texto: 'Se documentan el gravamen, la petición y la represión. No se entrega una cifra de víctimas ni una causa única. El traspaso del animal al corte es una hipótesis.', fuentes: ['GRE', 'BNC'] },
+          { titulo: 'Uso en clase', texto: 'El episodio separa dos mercados con unidades distintas: animales y kilos. No reproduce las cuentas de las bicicletas.', fuentes: [] },
+        ],
+      },
+    },
+    9: {
+      competencia: 'Al terminar este ciclo deberías poder comparar una sobretasa, una cuota y un impuesto a la exportación, decir quién se queda con la diferencia de precios y separar esa cuenta de un juicio sobre a quién proteger.',
+      lectura: {
+        observa: 'Una siderúrgica pide protección y una minera defiende su costo. Hablan de dos productos distintos. Unos son insumo de los otros.',
+        modelo: 'Un mercado interno con un precio mundial dado y una regla que limita o encarece el comercio. Lo elegimos porque deja ver tres cosas por separado: el precio, la cantidad y quién cobra.',
+        preguntas: [
+          '¿De qué producto está hablando cada empresa: del insumo o del producto terminado?',
+          '¿Qué tienen en común una sobretasa y una cuota que dejan entrar la misma cantidad?',
+          '¿Quién recibe la diferencia entre el precio interno y el mundial en cada caso?',
+          '¿Qué parte de tu respuesta es una medición y qué parte es un criterio de justicia?',
+          '¿Qué dato falta para hablar de empleo?',
+        ],
+      },
+      contextos: {
+        cuota: 'La cuota y la sobretasa llegan al mismo lugar por caminos distintos: una fija la cantidad y la otra fija la diferencia de precio.',
+        renta: 'Un permiso vale lo que se gana al comprar afuera y vender adentro. Piensa en cuántos permisos se usan de verdad.',
+        perdida_renta_nacional: 'Si el dinero solo cambia de manos dentro del país, no es una pérdida. Busca las unidades que dejaron de comprarse o que costó más producir.',
+        perdida_renta_extranjera: 'Pregunta en qué país vive quien cobra. Esa respuesta cambia la cuenta nacional sin mover el precio.',
+      },
+      mini_caso: {
+        titulo: '¿Quién alcanza a comprar cuando la regla reserva la harina?',
+        epoca: 'Puente Alto, 1972',
+        estado: 'por_verificar',
+        desplazamiento: null,
+        fuentes: {
+          COF: {
+            autor: 'Cofré, B.',
+            fecha: '2018',
+            titulo: 'La lucha por «el pan» y la defensa del «gobierno popular»: las Juntas de Abastecimiento y Control de Precios en la vía chilena al socialismo',
+            url: 'https://www.scielo.cl/pdf/izquierdas/n41/0718-5049-izquierdas-41-00224.pdf#page=10',
+            apa: 'Cofré, B. (2018). La lucha por «el pan» y la defensa del «gobierno popular»: las Juntas de Abastecimiento y Control de Precios en la vía chilena al socialismo. Izquierdas, (41), 224-249.',
+            localizador: 'Página 10 del archivo, caso de Puente Alto y nota 35.',
+          },
+        },
+        verificar: [
+          { afirmacion: 'En agosto de 1972, en Puente Alto, compradores que esperaban harina supieron que el molino no les vendería al detalle, porque debía reservarla para panaderías.', respaldo: 'confirma', fuentes: ['COF'] },
+          { afirmacion: 'Los compradores protestaron, consiguieron una venta parcial y se les indicó organizarse para las entregas siguientes.', respaldo: 'confirma', fuentes: ['COF'] },
+          { afirmacion: 'La reserva dejó a los hogares de la zona con menos pan.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente relata el destino de la harina, no cuánto pan consiguió cada hogar.' },
+        ],
+        abiertas: [
+          'Cuánto pan llegó a los hogares por cada saco que recibieron las panaderías.',
+        ],
+        relato: [
+          'Puente Alto, agosto de 1972. La gente lleva horas esperando harina frente al molino. Entonces se entera: el molino no venderá al detalle. Debe reservar la harina para las panaderías.',
+          'Quienes esperaban protestan y consiguen una venta parcial. Para las entregas siguientes les indican organizarse.',
+          'Imagina que eres una de esas personas. No cambió la cantidad de harina que hay en la bodega. Cambió la regla que decide quién la recibe. ¿Qué cuenta harías para saber si la regla te perjudica?',
+        ],
+        analisis: {
+          observa: 'La fuente relata la espera, la reserva para panaderías y la venta parcial. No dice cuánto pan consiguió cada hogar.',
+          modelo: 'Una cantidad dada y una regla de acceso. Lo elegimos porque, igual que con los permisos, importa a quién autoriza la regla y no solo cuánto hay.',
+          lectura: {
+            cambio: 'Se reserva la harina para un tipo de comprador.',
+            componente: 'La regla de asignación. Ni la demanda ni la oferta de harina cambian por ella.',
+            direccion: 'La harina pasa de los hogares a las panaderías. La cantidad total es la misma.',
+            supuestos: 'La harina disponible y lo que quiere cada hogar no cambian (ceteris paribus).',
+          },
+          efectos: 'Los hogares pierden la harina y las horas de espera. Las panaderías reciben un insumo. Que la familia termine con más o con menos pan depende de cuánto se hornea, a qué precio se vende y a quién.',
+          narracion: 'La bodega tiene la misma harina que en la mañana. Lo que cambió es quién puede llevársela. Para la familia que esperaba, el costo ya incluye horas que nadie le devuelve. Para saber si además pierde pan hay que seguir el saco: del molino a la panadería, de ahí al horno y del horno al mostrador. Una regla puede ordenar el reparto y también dejar afuera a quien no pertenece al grupo autorizado.',
+          limites: 'Es un episodio local. No explica por sí solo el desabastecimiento del país ni prueba si la regla era justa. Lo segundo pide un criterio, no solo una cuenta.',
+        },
+        docente: [
+          { titulo: 'Control histórico', texto: 'La instrucción a los molinos, la protesta y la venta parcial vienen de la reconstrucción de Cofré. El relato no usa cantidades de harina.', fuentes: ['COF'] },
+          { titulo: 'Uso en clase', texto: 'Compara una regla de acceso con un permiso de importación: en los dos casos importa quién queda autorizado. No reproduce las cuentas del acero.', fuentes: [] },
+        ],
+      },
+    },
   };
 
   return { FUENTE: FUENTE, FUENTES_CONSULTA: FUENTES_CONSULTA, METODO: METODO, PAUTA_NARRACION: PAUTA_NARRACION, AHORA_TU: AHORA_TU,

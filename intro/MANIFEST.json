@@ -115,8 +115,8 @@
       "disponible_desde": "2027-04-27",
       "titulo": "Comercio internacional y aranceles",
       "laboratorio": "Comercio Internacional",
-      "tab": null,
-      "estado": "borrador"
+      "tab": "comercio",
+      "estado": "publicada"
     },
     {
       "ciclo": 9,
@@ -127,8 +127,8 @@
       "disponible_desde": "2027-05-04",
       "titulo": "Impuestos a la exportación, cuotas, sobretasas",
       "laboratorio": "L5 · Comercio ampliado",
-      "tab": null,
-      "estado": "borrador"
+      "tab": "comercio",
+      "estado": "publicada"
     },
     {
       "ciclo": 10,
@@ -194,6 +194,7 @@
     "test/test_areas.js",
     "test/test_asignacion_flujo.js",
     "test/test_caracterizacion.js",
+    "test/test_comercio.js",
     "test/test_desborde.js",
     "test/test_eleccion.js",
     "test/test_formato.js",

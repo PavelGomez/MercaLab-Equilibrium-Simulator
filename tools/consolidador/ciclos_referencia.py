@@ -142,8 +142,37 @@ def ciclo7(h):
                 extra_norte=uva_n - solo_n, extra_sur=uva_s - solo_s,
                 saldo_norte_flete=uva_n - flete * x - solo_n, limite_inferior=co_n + flete, limite_superior=co_s)
 
-CICLOS = {1: ciclo1, 2: ciclo2, 3: ciclo3, 4: ciclo4, 5: ciclo5, 6: ciclo6, 7: ciclo7}
-SETS = {1: C1, 2: C2, 3: C3, 4: C4, 5: C5, 6: C6, 7: C7}
+# ------------------------------------------------------------------ Ciclo 8
+C8 = dict(arancel_pct=[4, 6, 10])
+def ciclo8(h):
+    tasa = elegir(h, C8['arancel_pct'], 0)
+    pw, qd, qo = 100, (lambda p: 400 - 2 * p), (lambda p: -80 + 2 * p)
+    p = pw * (1 + F(tasa, 100))
+    m = qd(p) - qo(p)
+    # triángulos: precio máximo de la demanda (200) y precio mínimo de la oferta (40)
+    ec, ep = (200 - p) * qd(p) / 2, (p - 40) * qo(p) / 2
+    g = (p - pw) * m
+    return dict(arancel_pct=tasa, t=p - pw, p_autarquia=F(480, 4), m_libre=qd(pw) - qo(pw), precio=p, qd=qd(p), qo=qo(p),
+                importaciones=m, ec=ec, ep=ep, fisco=g, bs=ec + ep + g, ahorro_neto=10 * (p - pw) - 45)
+
+# ------------------------------------------------------------------ Ciclo 9
+C9 = dict(t=[6, 10, 14])
+def ciclo9(h):
+    t = elegir(h, C9['t'], 0)
+    dem, ofe = (lambda p: 100 - p), (lambda p: p - 20)
+    def bs(p):                                   # EC + EP a un precio interno p
+        return F(dem(p) ** 2, 2) + F(ofe(p) ** 2, 2)
+    pw, p = 40, 40 + t
+    k = dem(p) - ofe(p)
+    renta = t * k
+    pwx, px = 80, 80 - 10
+    x = ofe(px) - dem(px)
+    return dict(t=t, precio=p, qd=dem(p), qo=ofe(p), cuota=k, renta=renta,
+                perdida_renta_nacional=bs(pw) - bs(p) - renta, perdida_renta_extranjera=bs(pw) - bs(p),
+                p_exportacion=px, exportaciones=x, fisco_exportacion=10 * x, perdida_exportacion=bs(pwx) - bs(px) - 10 * x)
+
+CICLOS = {1: ciclo1, 2: ciclo2, 3: ciclo3, 4: ciclo4, 5: ciclo5, 6: ciclo6, 7: ciclo7, 8: ciclo8, 9: ciclo9}
+SETS = {1: C1, 2: C2, 3: C3, 4: C4, 5: C5, 6: C6, 7: C7, 8: C8, 9: C9}
 
 def params(codigo, ciclo, sesion):
     return CICLOS[ciclo](semilla(codigo, ciclo, sesion))
