@@ -584,7 +584,6 @@ hr.sep {
 .ml-cadenas__rep-table thead th { background: #f1f4f8; font-weight: 700; }
 .ml-cadenas__rep-table td:first-child { font-weight: 600; }
 .ml-cadenas__rep-nota { margin: .5rem 0 0; font-size: .82rem; opacity: .75; line-height: 1.5; }
-.top-strip { background: #0f172a; color: #fff; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; padding: 7px 24px; }
 
 /* ── Sticky first-timer banner ────────────────────────────────── */
 .first-time-banner {
@@ -774,7 +773,11 @@ hr.sep {
 </script>
 </head>
 <body>
-<div class="top-strip">MercaLab · Laboratorio de razonamiento económico aplicado 2026</div>
+<nav class="ml-barra" aria-label="Navegación general" data-ml-barra data-ml-aqui="inicio">
+  <a class="ml-barra__inicio" href="./">Inicio MercaLab</a>
+  <a class="ml-barra__trayectoria" href="intro/index.html">Trayectoria 2027</a>
+</nav>
+<script src="shared/mercalab-nav.js"></script>
 <header>
   <div class="header-wrap" style="padding:10px 24px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
@@ -797,7 +800,7 @@ hr.sep {
   <code>shared/mercalab-model.js</code>, <code>shared/mercalab-routes.js</code> y
   <code>shared/mercalab-formato.js</code>, que van junto a
   <code>index.html</code>. Si descargaste solo el archivo HTML, vuelve a descargar la carpeta completa
-  desde <a href="https://github.com/PavelGomez/MercaLab-Equilibrium-Simulator">el repositorio</a>.
+  desde <a href="https://github.com/PavelGomez/MercaLab-Equilibrium-Simulator" target="_blank" rel="noopener">el repositorio</a>.
   Mientras falten, no se muestra ningún resultado: preferimos no mostrar nada antes que mostrar una cifra equivocada.
 </div>
 <!-- Aviso de los parámetros por URL: enlace con valores fuera de rango,
@@ -839,7 +842,7 @@ hr.sep {
     </div>
     <p id="enlaceTrayectoria" style="margin:14px 0 0;font-size:15px;">
       <strong>¿Eres estudiante de Introducción a la Economía 2027-1?</strong>
-      <a href="intro/index.html">Introducción a la Economía · Trayectoria 2027</a>: el ciclo de cada semana, tu código y tu bitácora.
+      <a href="intro/index.html" data-ml-flujo="principal">Introducción a la Economía · Trayectoria 2027</a>: el ciclo de cada semana, tu código y tu bitácora.
     </p>
     <hr class="sep" style="margin-top:18px;">
     <details>
@@ -6680,11 +6683,22 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
   .ml-cierre p { margin: 0; }
   .ml-cierre a { color: inherit; }
 </style>
+<script>
+// Barra común: en esta página «Inicio MercaLab» abre la pestaña Inicio sin
+// recargar, para no perder los parámetros que viajan en el hash.
+if (window.MercaLabNav) MercaLabNav.configurar({ inicio: function () {
+  if (typeof activateTab !== 'function') return false;
+  activateTab('inicio');
+  var t = document.querySelector('.tab[data-target="inicio"]');
+  if (t) t.focus();
+  return true;
+} });
+</script>
 <footer style="text-align:center;padding:16px;font-size:.85rem;color:#666;border-top:1px solid #eee;margin-top:32px">
   © 2026 Pável Gómez · Universidad Finis Terrae ·
-  <a href="LICENSE_MercaLab.pdf" style="color:#666" target="_blank">CC BY-NC-SA 4.0</a><br>
+  <a href="LICENSE_MercaLab.pdf" style="color:#666" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a><br>
   MercaLab Equilibrium Simulator® · marca registrada en Chile (INAPI, registro 1509494, clase 41) ·
-  <a href="marca/" style="color:#666">Ver registro</a>
+  <a href="marca/" style="color:#666" target="_blank" rel="noopener">Ver registro</a>
 </footer>
 </body>
 </html>

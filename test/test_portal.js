@@ -45,6 +45,8 @@ describe('portal · portada', () => {
       t.clic('btnDemo');
       assert.equal(t.$('portada').hidden, true);
       t.clic('btnCambiarCodigo');
+      assert.equal(t.$('portada').hidden, true, '«Usar otro código» pide confirmación');
+      t.clic('btnCambiarSi');
       assert.equal(t.$('portada').hidden, false);
     } finally { t.cerrar(); }
   });

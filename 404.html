@@ -13,24 +13,31 @@
 body {
   font-family:Arial,Helvetica,sans-serif;
   background:var(--bg); color:var(--ink);
-  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  min-height:100vh; display:flex; flex-direction:column;
 }
+.wrap { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; }
 .wrap { text-align:center; padding:40px 24px; }
-.code { font-size:80px; font-weight:700; color:var(--navy); line-height:1; }
+.code { font-size:80px; margin:0; font-weight:700; color:var(--navy); line-height:1; }
 .msg { font-size:20px; color:var(--muted); margin:12px 0 28px; }
-a {
+.wrap a {
   display:inline-block; padding:12px 28px;
   background:var(--navy); color:#fff;
   border-radius:10px; text-decoration:none; font-size:15px;
 }
-a:hover { background:var(--navy-2); }
+.wrap a:hover { background:var(--navy-2); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="code">404</div>
-  <p class="msg">Página no encontrada.</p>
-  <a href="/MercaLab-Equilibrium-Simulator/">Volver al simulador</a>
-</div>
+<nav class="ml-barra" aria-label="Navegación general" data-ml-barra data-ml-aqui="404" data-ml-migas="Página no encontrada">
+  <a class="ml-barra__inicio" href="/MercaLab-Equilibrium-Simulator/">Inicio MercaLab</a>
+  <a class="ml-barra__trayectoria" href="/MercaLab-Equilibrium-Simulator/intro/">Trayectoria 2027</a>
+</nav>
+<script src="/MercaLab-Equilibrium-Simulator/shared/mercalab-nav.js"></script>
+<main class="wrap">
+  <h1 class="code">404</h1>
+  <p class="msg">Página no encontrada. Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+  <p><a href="/MercaLab-Equilibrium-Simulator/" data-ml-flujo="principal">Ir a Inicio MercaLab</a></p>
+  <p style="margin-top:12px"><a href="/MercaLab-Equilibrium-Simulator/intro/" data-ml-flujo="principal">Ir a la Trayectoria 2027</a></p>
+</main>
 </body>
 </html>

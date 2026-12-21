@@ -198,6 +198,7 @@
     "test/test_hash_y_carga.js",
     "test/test_modelo.js",
     "test/test_modelo_fundamentos.js",
+    "test/test_navegacion.js",
     "test/test_portal.js",
     "test/test_resuelve_primero.js",
     "test/test_rutas_url.js",
