@@ -708,6 +708,8 @@ footer a { color:#555; }
   // de salir cuando lo escrito no queda guardado (demostración, ventana privada).
   var hayCambios = false;
   function guardar() { if (b) { almacen.escribir(T.claveBorrador(b.ciclo, b.codigo), b); hayCambios = true; } }
+  $('pantCiclo').addEventListener('input', function () { hayCambios = true; });
+  $('pantCiclo').addEventListener('change', function () { hayCambios = true; });
 
   function abrirCiclo(c) {
     var r = R[c];
