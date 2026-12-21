@@ -185,8 +185,19 @@ def ciclo10(h):
                 pc_imp=pc, pv_imp=pv, q_imp=q, g_imp=g, bs_imp=bs, pc_sub=pcs, pv_sub=pvs, q_sub=qs, g_sub=gs, bs_sub=bss,
                 precio_reventa=pn, renta_reventa=(pn - 14) * qo, bs_reventa=2 * F(qo ** 2, 6) + (pn - 14) * qo)
 
-CICLOS = {1: ciclo1, 2: ciclo2, 3: ciclo3, 4: ciclo4, 5: ciclo5, 6: ciclo6, 7: ciclo7, 8: ciclo8, 9: ciclo9, 10: ciclo10}
-SETS = {1: C1, 2: C2, 3: C3, 4: C4, 5: C5, 6: C6, 7: C7, 8: C8, 9: C9, 10: C10}
+# ------------------------------------------------------------------ Ciclo 11
+C11 = dict(e=[8, 12, 16])
+def ciclo11(h):
+    e = elegir(h, C11['e'], 0)
+    cede = F(e, 4)                               # cada lado cede la mitad de la cuña; la cantidad baja e/2
+    qs = 40 - 2 * cede
+    horas = max(q for q in range(0, 10) if sum(max(v - q, 0) for v in (9, 7, 5)) >= 9)
+    return dict(e=e, qm=F(40), qs=qs, pc=60 + 2 * cede, pv=60 - 2 * cede, fisco=e * qs, dano_final=e * qs, mejora=4 * cede ** 2,
+                horas=horas, aporte1=9 - horas, aporte2=7 - horas, aporte3=5 - horas,
+                qs_beneficio=40 + F(12, 2), gasto_subsidio=12 * (40 + F(12, 2)), perdida_con_impuesto=F(12) ** 2)
+
+CICLOS = {1: ciclo1, 2: ciclo2, 3: ciclo3, 4: ciclo4, 5: ciclo5, 6: ciclo6, 7: ciclo7, 8: ciclo8, 9: ciclo9, 10: ciclo10, 11: ciclo11}
+SETS = {1: C1, 2: C2, 3: C3, 4: C4, 5: C5, 6: C6, 7: C7, 8: C8, 9: C9, 10: C10, 11: C11}
 
 def params(codigo, ciclo, sesion):
     return CICLOS[ciclo](semilla(codigo, ciclo, sesion))

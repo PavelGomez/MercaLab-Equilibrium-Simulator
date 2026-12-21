@@ -28,6 +28,7 @@ const LISTAS = {
   8: ['arancel_pct', [4, 6, 10]],
   9: ['t', [6, 10, 14]],
   10: ['magnitud', [2, 4, 6]],
+  11: ['e', [8, 12, 16]],
 };
 
 // Otra manera de llegar a cada número. Cada función recibe el parámetro.
@@ -56,6 +57,14 @@ const CUENTA = {
     const bs = 588 - 0.75 * m * m, imp = 42 - 1.5 * m, sub = 42 + 1.5 * m;
     return { contratos: 52, sin_contrato: 16, pc_imp: 16 + m / 2, pv_imp: 16 - m / 2, q_imp: imp, g_imp: m * imp, bs_imp: bs,
       pc_sub: 16 - m / 2, pv_sub: 16 + m / 2, q_sub: sub, g_sub: -m * sub, bs_sub: bs, precio_reventa: 18, renta_reventa: 144, bs_reventa: 576 };
+  },
+  11: (e) => {
+    // La mejora se obtiene restando bienestares completos, no con el triángulo.
+    const bs = (q) => (100 * q - q * q / 2) - (20 * q + q * q / 2) - e * q;
+    let qs = 0; for (let q = 0; q <= 60; q += 0.5) if (bs(q) > bs(qs)) qs = q;
+    const con12 = (q) => 80 * q - q * q + 12 * q;
+    return { qm: 40, qs, pc: 100 - qs, pv: 20 + qs, fisco: e * qs, dano_final: e * qs, mejora: bs(qs) - bs(40), horas: 4, aporte1: 5, aporte2: 3, aporte3: 1,
+      qs_beneficio: 46, gasto_subsidio: 552, perdida_con_impuesto: con12(46) - con12(34) };
   },
 };
 

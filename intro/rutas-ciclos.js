@@ -200,6 +200,20 @@
     };
   }
 
+  // ── Ciclo 11 · Un daño por unidad y una ronda compartida ──────────────
+  function ciclo11(p) {
+    var e = F(p.e), bm = F(100), cm = F(20), dos = F(2), qm = bm.menos(cm).entre(dos), qs = bm.menos(cm).menos(e).entre(dos);
+    var pc = bm.menos(qs), pv = pc.menos(e);
+    // Vigilancia: suma vertical de 9 − h, 7 − h y 5 − h; las cuatro horas caen donde los tres la valoran.
+    var valora = [9, 7, 5].map(function (x) { return F(x); }), k = F(9), horas = valora[0].mas(valora[1]).mas(valora[2]).menos(k).entre(F(3));
+    var qb = bm.menos(cm).mas(F(12)).entre(dos), qi = bm.menos(cm).menos(F(12)).entre(dos), falta = qb.menos(qi);
+    return {
+      e: e, qm: qm, qs: qs, pc: pc, pv: pv, fisco: e.por(qs), dano_final: e.por(qs), mejora: e.por(qm.menos(qs)).entre(dos),
+      horas: horas, aporte1: valora[0].menos(horas), aporte2: valora[1].menos(horas), aporte3: valora[2].menos(horas),
+      qs_beneficio: qb, gasto_subsidio: F(12).por(qb), perdida_con_impuesto: falta.por(F(24)).entre(dos),
+    };
+  }
+
   // Listas y orden de los índices: Anexo A. r = 5/2 se escribe 2.5 y F() lo
   // lee exacto.
   var INTRO_ROUTES = {
@@ -213,6 +227,7 @@
     8: { ciclo: 8, parametros: { listas: { arancel_pct: [4, 6, 10] }, orden: ['arancel_pct'] }, derivar: ciclo8 },
     9: { ciclo: 9, parametros: { listas: { t: [6, 10, 14] }, orden: ['t'] }, derivar: ciclo9 },
     10: { ciclo: 10, parametros: { listas: { magnitud: [2, 4, 6] }, orden: ['magnitud'] }, derivar: ciclo10 },
+    11: { ciclo: 11, parametros: { listas: { e: [8, 12, 16] }, orden: ['e'] }, derivar: ciclo11 },
   };
 
   // ── Contenido de las rutas (§8.11, Anexos A y A2, Volumen II) ─────────
@@ -713,11 +728,63 @@
       reglas_presencia: { parametros: ['impuesto', 'subsidio', 'precio mínimo', 'cuña', 'contratos'], unidades: ['caja', 'jornada', 'peso', 'mil'] },
       alternativa: 'Haz el mismo ejercicio dos veces. Primero mueve la oferta y calcula Pp = Pc − t. Después mueve la demanda y calcula Pc = Pp + t. Los dos caminos deben dar la misma cantidad. Para el piso, dibuja las dos curvas del mercado laboral, traza la horizontal del pago mínimo y marca el lado corto. Para repartir unidades con un techo, escribe primero la regla de asignación y después suma las cuentas.',
     },
+    11: {
+      id: 'c11-externalidades', semana: 12, fechas: { martes: '2027-05-25', miercoles: '2027-05-26' },
+      unidad: 4, rasgos_foco: ['B3', 'B4', 'C1'], fuente_textos: fuente(12, 'U4-2'),
+      titulo: 'Externalidades y bienes públicos',
+      laboratorio: { tab: 'externalidades', nombre: 'L6 · Externalidades y bienes públicos', resuelve_primero: false },
+      url_laboratorio: function (v) { return '#/externalidades?a=100&b=1&c=-20&d=1&efecto=dano&e=' + n(v.e) + '&medida=corrige'; },
+      url_laboratorio_2: function () { return '#/externalidades?panel=publico&h=7'; },
+      laboratorio_2_texto: 'Abrir la ronda de vigilancia',
+      situacion_titulo: 'La chimenea y la calle iluminada',
+      situacion: 'Una generadora (caso ficticio) compara dos cuentas: cuánto gastaría en descontaminar y cuánto pagaría de tributo. En la misma comuna, tres comerciantes dicen que necesitan vigilancia, pero cada uno espera que la pague el vecino. ¿Qué cambia si el guardia recorre una calle o si controla el acceso a una sola bodega?',
+      nota_parametros: 'El daño que causa cada unidad producida es tu parámetro personal. Su valor, las curvas de la generadora y las valoraciones de los tres locales aparecen en el paso 3, Formalización.',
+      prediccion: {
+        enunciado: '¿Puede un impuesto cambiar la producción y dejar a la comuna mejor que antes? ¿Pueden los tres comerciantes valorar la vigilancia sin que ninguno quiera pagar solo la primera hora? Anota tu hipótesis, da dos razones, en tres líneas, y marca tu confianza.',
+        variables: [{ id: 'produccion', etiqueta: 'Producción de la generadora con un impuesto igual al daño', opciones: DIRECCION },
+          { id: 'bienestar', etiqueta: 'Bienestar de todos, contando el daño a los vecinos', opciones: DIRECCION },
+          { id: 'vigilancia_voluntaria', etiqueta: 'La primera hora de vigilancia', opciones: ['alguno la pagaría solo', 'ninguno la pagaría solo', 'no sé'] }],
+      },
+      visibles: [vis('e', 'Daño a los vecinos por unidad producida', 'miles de pesos por unidad')],
+      fijos: [{ clave: 'bm0', etiqueta: 'Generadora: beneficio marginal privado = 100 − Q; valor en Q = 0', valor: 100, unidad: 'miles de pesos por unidad' },
+        { clave: 'cm0', etiqueta: 'Generadora: costo marginal privado = 20 + Q; valor en Q = 0', valor: 20, unidad: 'miles de pesos por unidad' },
+        { clave: 'v1', etiqueta: 'Local 1: la hora h vale 9 − h, nunca menos de cero; valor en h = 0', valor: 9, unidad: 'miles de pesos por hora' },
+        { clave: 'v2', etiqueta: 'Local 2: la hora h vale 7 − h, nunca menos de cero; valor en h = 0', valor: 7, unidad: 'miles de pesos por hora' },
+        { clave: 'v3', etiqueta: 'Local 3: la hora h vale 5 − h, nunca menos de cero; valor en h = 0', valor: 5, unidad: 'miles de pesos por hora' },
+        { clave: 'k', etiqueta: 'Costo de cada hora de vigilancia', valor: 9, unidad: 'miles de pesos por hora' }],
+      preguntas: [
+        num('qm', 'a. La generadora: sin ninguna medida, ¿cuántas unidades se producen?', 'unidades por día'),
+        num('qs', 'a. Si se cuenta el daño, ¿cuántas unidades conviene producir?', 'unidades por día'),
+        num('pc', 'b. Con un impuesto igual al daño por unidad, ¿cuánto paga el comprador?', 'miles de pesos por unidad'),
+        num('pv', 'b. ¿Cuánto recibe la generadora por unidad, después del impuesto?', 'miles de pesos por unidad'),
+        num('fisco', 'b. ¿Cuánto recauda el Estado?', 'miles de pesos por día'),
+        num('dano_final', 'b. ¿Cuánto daño a los vecinos queda?', 'miles de pesos por día'),
+        num('mejora', 'b. ¿Cuánto mejora el bienestar frente a no hacer nada?', 'miles de pesos por día'),
+        num('horas', 'c. La vigilancia: ¿cuántas horas conviene contratar entre los tres?', 'horas por día'),
+        num('aporte1', 'c. Si cada local aporta lo que vale para él la última hora, ¿cuánto pone el local 1?', 'miles de pesos por hora'),
+        num('aporte2', 'c. ¿Cuánto pone el local 2?', 'miles de pesos por hora'),
+        num('aporte3', 'c. ¿Cuánto pone el local 3?', 'miles de pesos por hora'),
+      ],
+      contraste: ['qs', 'fisco', 'mejora', 'horas'],
+      diagnosticos: ['Coincide.', 'Dejé fuera el daño a los vecinos.', 'Confundí la recaudación con la mejora.', 'Sumé horas en vez de valoraciones.',
+        'Resté valoraciones negativas.', 'Error aritmético.', 'Otro (explica).'],
+      narracion: { consigna: 'Explícale al concejo por qué el mismo triángulo que antes llamaste pérdida puede representar hoy una ganancia. Separa lo que calculas de lo que te parece justo.', preguntas_guia: GUIA },
+      transferencia: {
+        texto: 'En lugar de un daño, cada unidad deja a los vecinos un beneficio constante de 12 mil pesos. Las curvas de la generadora son las mismas. En la explicación, di hacia dónde se mueve la cantidad eficiente y qué pasa si el municipio insiste en cobrar 12.',
+        preguntas: [
+          num('qs_beneficio', '¿Cuántas unidades conviene producir ahora?', 'unidades por día'),
+          num('gasto_subsidio', '¿Cuánto gasta el Estado con un subsidio igual al beneficio por unidad?', 'miles de pesos por día'),
+          num('perdida_con_impuesto', 'Si en su lugar cobra un impuesto de 12, ¿cuánto se pierde frente a la cantidad eficiente?', 'miles de pesos por día'),
+        ],
+      },
+      salida: { consigna: 'Propón un convenio para la calle y una señal que obligaría a revisarlo. Distingue cuánto vale otra hora y cuánto paga cada vecino en total.' },
+      reglas_presencia: { parametros: ['daño', 'beneficio', 'impuesto', 'subsidio', 'vigilancia'], unidades: ['unidad', 'hora', 'peso', 'mil'] },
+      alternativa: 'Para la generadora, dibuja las dos rectas privadas y una tercera, paralela al costo, corrida hacia arriba en tu daño. Marca los dos cruces y sombrea el triángulo entre ellos. Para la vigilancia, haz una tabla con h = 0, 4, 5 y 7, una columna por local y otra con la suma; donde una valoración daría negativa, escribe cero. Después ubica la calle, la bodega con llave y un estacionamiento lleno en una matriz de rivalidad y exclusión.',
+    },
   };
 
   // Anexo A2: estructura completa, contenido pendiente. Se crean en borrador.
   var BORRADORES = [
-    [11, 'c11-externalidades', 12, '2027-05-25', '2027-05-26', 'Externalidades y bienes públicos', 'L6 · Externalidades y bienes públicos', 'Generadora ante el impuesto verde; comerciantes de un barrio que financian su seguridad.'],
     [12, 'c12-produccion-costos', 15, '2027-06-15', '2027-06-16', 'Producción y costos', 'L7 · Empresa y costos', 'Viña en vendimia: cuántos temporeros contratar.'],
     [13, 'c13-cierre-salida', 16, '2027-06-22', '2027-06-23', 'Costo económico, cierre y salida', 'L7 · Empresa y costos', 'Panadería familiar: ¿sigue o cierra? Incluye la salida espejo del diagnóstico de entrada (Forma B).'],
   ];
