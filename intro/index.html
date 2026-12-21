@@ -282,7 +282,7 @@ footer a { color:#555; }
   © 2026 Pável Gómez · Universidad Finis Terrae ·
   <a href="../LICENSE_MercaLab.pdf" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a><br>
   MercaLab Equilibrium Simulator® · marca registrada en Chile (INAPI, registro 1509494, clase 41) ·
-  <a href="../marca/">Ver registro</a>
+  <a href="../marca/" target="_blank" rel="noopener">Ver registro</a>
 </footer>
 
 <script src="../shared/mercalab-formato.js"></script>
@@ -737,7 +737,7 @@ footer a { color:#555; }
         el('h3', { id: 'tituloDatoCaso', text: 'Dato chileno' }),
         el('p', { text: tc.descripcion }),
         el('p', { class: 'cifra', text: tc.cifra }),
-        el('p', { class: 'nota', text: tc.fuente })].concat(tc.url ? [el('p', { class: 'nota' }, [el('a', { href: tc.url, rel: 'noopener', text: 'Ver la fuente' })])] : [])));
+        el('p', { class: 'nota', text: tc.fuente })].concat(tc.url ? [el('p', { class: 'nota' }, [el('a', { href: tc.url, target: '_blank', rel: 'noopener', text: 'Ver la fuente' })])] : [])));
     }
     if (A.CICLOS[b.ciclo]) c1.appendChild(lecturaSituacion(A.CICLOS[b.ciclo]));
     var bLei = el('button', { type: 'button', id: 'btnLei', text: 'Leí la situación' });
