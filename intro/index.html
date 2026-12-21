@@ -22,7 +22,6 @@
 }
 * { box-sizing:border-box; }
 body { margin:0; font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
-.banda { background:#0f1b2e; color:#fff; font-size:13px; font-weight:700; letter-spacing:.08em; padding:8px 16px; text-transform:uppercase; }
 main { max-width:860px; margin:0 auto; padding:16px; }
 h1 { font-size:1.5rem; margin:.2em 0 .4em; color:var(--navy); }
 h2 { font-size:1.15rem; margin:0; color:var(--navy); }
@@ -100,7 +99,11 @@ footer a { color:#555; }
 </style>
 </head>
 <body>
-<div class="banda">MercaLab · Trayectoria · Introducción a la Economía 2027-1</div>
+<nav class="ml-barra" aria-label="Navegación general" data-ml-barra data-ml-aqui="trayectoria">
+  <a class="ml-barra__inicio" href="../">Inicio MercaLab</a>
+  <a class="ml-barra__trayectoria" href="./">Trayectoria 2027</a>
+</nav>
+<script src="../shared/mercalab-nav.js"></script>
 <main>
   <p id="avisoAlmacen" class="aviso" role="status" hidden>Este navegador no permite guardar borradores (por ejemplo, en una ventana privada). Lo que escribas se pierde si cierras o recargas la página.</p>
   <p id="bandaDemo" class="demo" hidden>Modo demostración: nada de lo que hagas se guarda. Para trabajar de verdad, recarga la página.</p>

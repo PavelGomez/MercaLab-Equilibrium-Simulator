@@ -47,7 +47,8 @@
 
   var ESTILO = [
     '.ml-barra{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:#0f1b2e;color:#fff;',
-    'font:700 13px/1.5 Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:8px 16px;margin:0}',
+    'font:700 13px/1.5 Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:8px 16px;margin:0;',
+    'position:static;border:0;backdrop-filter:none;border-radius:0}',
     'nav.ml-barra a{color:#fff;text-decoration:underline;text-underline-offset:3px;background:none;padding:0;border-radius:2px}',
     'nav.ml-barra a[aria-current]{text-decoration:none}',
     'nav.ml-barra a:focus-visible,nav.ml-barra button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}',

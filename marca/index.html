@@ -22,7 +22,6 @@ body { margin:0; font-family:Arial, Helvetica, sans-serif; background:var(--bg);
 a { color:var(--accent); text-underline-offset:3px; }
 a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; border-radius:3px; }
 .wrap { max-width:960px; margin:0 auto; padding:20px 20px 48px; }
-.back { display:inline-block; padding:8px 0; font-size:.95rem; }
 header.hero { background:var(--navy); color:#fff; border-radius:18px; padding:28px 28px 24px; margin:8px 0 24px; }
 .eyebrow { margin:0; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; opacity:.85; }
 h1 { font-size:clamp(1.6rem, 4.6vw, 2.4rem); line-height:1.15; margin:.35em 0 .45em; }
@@ -70,13 +69,17 @@ footer p { margin:.3em 0; }
   header.hero { background:#fff; color:#000; border:1px solid #000; }
   .status { border:1px solid #000; }
   section, .doc { break-inside:avoid; }
-  .back, details { display:none; }
+  .ml-barra, details { display:none; }
 }
 </style>
 </head>
 <body>
+<nav class="ml-barra" aria-label="Navegación general" data-ml-barra data-ml-aqui="marca" data-ml-migas="Registro de marca">
+  <a class="ml-barra__inicio" href="../">Inicio MercaLab</a>
+  <a class="ml-barra__trayectoria" href="../intro/">Trayectoria 2027</a>
+</nav>
+<script src="../shared/mercalab-nav.js"></script>
 <div class="wrap">
-  <a class="back" href="../">← Volver a MercaLab</a>
 
   <header class="hero">
     <p class="eyebrow">Marca registrada · Chile</p>
