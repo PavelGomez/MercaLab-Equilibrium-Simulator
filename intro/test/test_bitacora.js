@@ -32,6 +32,23 @@ function ciclo4() {
   return b;
 }
 
+// Recorrido completo del Ciclo 13 con arriendo de 50, 150 o 300, según la semilla.
+function ciclo13() {
+  const h = (m) => `2027-06-22T10:${m}:00-04:00`;
+  const b = T.nuevoBorrador('IE27-7KQM-4RTD', 13, h('00'));
+  T.leerSituacion(b, h('01'));
+  T.fijarSesion(b, 'martes', 'K7P2');
+  T.sellarPrediccion(b, { direcciones: { abrir: 'depende', renovar: 'depende' }, confianza: 'media', texto: 'Falta saber qué se paga igual.' }, h('10'));
+  const F = { 50: ['-50', '154,8', '34,8'], 150: ['-150', '54,8', '-65,2'], 300: ['-300', '-95,2', '-215,2'] }[b.parametros.valores.fijo_miles];
+  ['resultado_parar', 'resultado_abrir', 'resultado_renovar'].forEach((id, i) => T.intentar(b, 'formalizacion', id, F[i], h('15')));
+  T.intentar(b, 'formalizacion', 'arriendo_umbral', '84,8', h('15'));
+  T.escribir(b, 'contraste', 'diagnostico', 'Coincide.');
+  T.escribir(b, 'narracion_primera', 'texto', 'Mañana el arriendo se paga igual.');
+  T.sellarNarracion(b, h('30'));
+  T.intentar(b, 'transferencia', 'min_cvme_pesos', '853,33'); T.intentar(b, 'transferencia', 'decision_800', 'suspender');
+  return b;
+}
+
 describe('exportar e importar (§8.8, §9)', () => {
   test('la versión del modelo es la de shared/mercalab-model.js', () => {
     assert.equal(B.MODELO_VERSION, M.VERSION);
@@ -146,6 +163,8 @@ describe('bitácoras de referencia del consolidador (etapa 10b)', () => {
       T.escribirRevision(b, 'Reescribí todo: la helada contrae la oferta, sube el precio a 27 y la cantidad cae a 288 toneladas.', '2027-03-31T20:00:00-03:00');
       return b;
     },
+    // Un ciclo de las fases 3 a 7, con una decisión de texto en la transferencia.
+    'C13_completa.md': () => ciclo13(),
   };
   for (const [nombre, hacer] of Object.entries(casos)) {
     test(`${nombre} está al día con la exportación`, () => {

@@ -1,0 +1,73 @@
+# CHANGELOG · MercaLab Equilibrium Simulator v1.3.0
+
+**Fases 3 a 7 · Unidades 3 a 5** del encargo «MercaLab para Introducción a la
+Economía 2027-1» (encargo complementario C07–C13, versión 1.0).
+
+Ramas: `fase-3-ventaja-comparativa`, `fase-4-comercio`,
+`fase-5-intervenciones`, `fase-6-externalidades` y `fase-7-empresa`, cada una
+con base en la anterior. Versión anterior: v1.2.0.
+
+Los 13 ciclos de la Trayectoria tienen contenido. No queda ninguno en borrador.
+
+---
+
+## Qué cambió
+
+### Nuevo · laboratorios
+
+- **L4 Ventaja comparativa** (`#/ventaja`): dos productores, dos bienes, costo
+  de oportunidad, frontera conjunta, precio de intercambio y flete.
+- **L5 Comercio ampliado** (`#/comercio?panel=instrumentos`): arancel
+  específico o porcentual, cuota según quién recibe la licencia, impuesto a la
+  exportación y sobretasa. El panel de arancel que ya existía no cambia.
+- **Intervenciones ampliadas**: con un techo, quién se queda con las unidades
+  (precio, fila, sorteo) y qué cambia la reventa; con un piso, cuánto se
+  prepara; y un impuesto cobrado a quien vende o a quien compra.
+- **L6 Externalidades y bienes públicos** (`#/externalidades`): daño o
+  beneficio a terceros, impuesto o subsidio corrector, negociación, y la suma
+  vertical de lo que paga cada persona por un servicio común.
+- **L7 Empresa y costos** (`#/empresa`): producto total, medio y marginal,
+  costos por unidad, contratación en jornadas enteras o divisibles, tope de
+  ventas, y dos decisiones separadas: abrir mañana y renovar al vencimiento.
+
+### Nuevo · Ciclos 7 a 13
+
+Situación, predicción, formalización, contraste, narración, transferencia y
+salida, con parámetros personales, andamiaje, mini caso histórico y una
+alternativa sin laboratorio. Los textos salen del Volumen II v2.0 y de las
+notas III-B v1.1.
+
+- La lista de parámetros se elige con una sola selección y no se muestra la
+  variante que tocó.
+- La comprobación manual permite completar el contraste sin abrir el
+  laboratorio.
+- Al exportar el Ciclo 13, un aviso recuerda el diagnóstico de salida en
+  papel. Sus ítems no están en el sitio.
+
+### Consolidador
+
+- Rehace las respuestas de los Ciclos 7 a 13, también las que son una decisión
+  y no un número. Los 24 vectores de los Ciclos 1 a 6 no cambiaron; los nuevos
+  van en su propio archivo.
+
+---
+
+## Qué quedó pendiente
+
+- **Revisión manual del profesor** en Safari. No se ha hecho.
+- **Datos chilenos de los Ciclos 7 a 13**: aparecen como «dato por
+  actualizar», con la página donde buscarlos y sin cifra.
+- **Mini casos 7 a 13**: marcados «por verificar» contra su página.
+- **Pago de referencia por jornada**: sin fuente. L7 lo pide y no lo supone.
+- **`CITATION.cff` y `sitemap.xml`**: se actualizan con la fecha real al
+  publicar.
+
+---
+
+## Cómo se probó
+
+```
+npm test
+python -m pytest tools/consolidador/tests -q
+python3 tools/consolidador/generar_vectores.py --comprobar
+```

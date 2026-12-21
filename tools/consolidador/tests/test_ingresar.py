@@ -160,6 +160,19 @@ def test_linea_de_comandos(tmp_path):
     assert filas[1].startswith('IE27-7KQM-4RTD,4,martes,MercaLab_Intro_C04_IE27-7KQM-4RTD.md,si,si,si,si,si,si,si,9,9,')
 
 
+def test_ciclo_13_recalcula_numeros_y_decision(tmp_path):
+    s = tmp_path / 'sesiones.csv'
+    s.write_text('ciclo,seccion,codigo_sesion,inicio,fin\n13,martes,K7P2,2027-06-22T10:00:00-04:00,2027-06-22T11:20:00-04:00\n', encoding='utf-8')
+    sesiones, t = bit.leer_sesiones(s), leer('C13_completa.md')
+    f = bit.verificar(t, 'MercaLab_Intro_C13_IE27-7KQM-4RTD.md', sesiones)
+    assert bit.todas_correctas(f), f
+    assert f['items_correctos_primer_intento'] == f['items_correctos_final'] == 6
+    # La decisión de texto también se rehace: cambiarla baja la cuenta.
+    assert t.count('["suspender"]') == 1
+    otra = bit.verificar(con_huella(t.replace('["suspender"]', '["abrir"]')), 'MercaLab_Intro_C13_IE27-7KQM-4RTD.md', sesiones)
+    assert otra['items_correctos_final'] == 5
+
+
 def test_vectores_del_anexo_b():
     subprocess.run([sys.executable, str(AQUI.parent / 'generar_vectores.py'), '--comprobar'], check=True,
                    capture_output=True)

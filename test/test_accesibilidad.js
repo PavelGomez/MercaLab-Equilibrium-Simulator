@@ -65,8 +65,8 @@ describe('accesibilidad · MercaLab', () => {
     try {
       const RESULTADOS = ['simP', 'simQ', 'cmpDeltaP', 'excEC', 'excEP', 'pregResults', 'impResults', 'ci_kFlow', 'ci_verdict',
         'elecXmax', 'elecLectura', 'asigPstar', 'asigLectura', 'flujoFiltraciones', 'flujoLectura', 'simTramosDIT', 'simTramosLectura',
-        'excTramosArco'];
-      const fuera = RESULTADOS.filter((id) => !enRegionViva(ml.document.getElementById(id)));
+        'excTramosArco', 'vcLectura', 'insLectura', 'asgLectura', 'apuRes', 'ladoLectura', 'extLectura', 'bpLectura', 'empLectura'];
+      const fuera = RESULTADOS.filter((id) => !ml.document.getElementById(id) || !enRegionViva(ml.document.getElementById(id)));
       assert.deepEqual(fuera, []);
       // Todo aviso que la página escribe (.warning con id) se anuncia. La
       // «Sugerencia de uso» del Comparador es texto fijo.
