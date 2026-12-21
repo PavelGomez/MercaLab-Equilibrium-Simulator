@@ -6,7 +6,7 @@
   "artifact": "intro/index.html",
   "title": "Introducción a la Economía · Trayectoria 2027",
   "identity_line": "Introducción a la Economía · Profesor Pável Gómez Valera · 2027",
-  "content_version": "Volumen II, versión 1 (17-12-2026)",
+  "content_version": "Ciclos 1 a 6: Volumen II, versión 1 (17-12-2026); Ciclos 7 en adelante: Volumen II v2.0 y notas III-B v1.1",
   "schemas": {
     "bitacora": "mercalab-intro-bitacora/1.0",
     "registro": "mercalab-intro-registro/1.0",
@@ -103,8 +103,8 @@
       "disponible_desde": "2027-04-20",
       "titulo": "Ventaja absoluta y comparativa",
       "laboratorio": "L4 · Ventaja comparativa",
-      "tab": null,
-      "estado": "borrador"
+      "tab": "ventaja",
+      "estado": "publicada"
     },
     {
       "ciclo": 8,
@@ -183,8 +183,10 @@
     "intro/test/test_andamiaje.js",
     "intro/test/test_bitacora.js",
     "intro/test/test_casos.js",
+    "intro/test/test_ciclos_c07_c13.js",
     "intro/test/test_exportar_pdf.js",
     "intro/test/test_generador.js",
+    "intro/test/test_recorrido_c07_c13.js",
     "intro/test/test_rutas_contenido.js",
     "intro/test/test_trayectoria.js",
     "intro/test/test_trayectoria_ui.js",
@@ -203,7 +205,8 @@
     "test/test_resuelve_primero.js",
     "test/test_rutas_url.js",
     "test/test_textos_ep.js",
-    "test/test_tramos.js"
+    "test/test_tramos.js",
+    "test/test_ventaja.js"
   ],
   "generated_at": "2026-12-19"
 }

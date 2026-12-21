@@ -2,7 +2,7 @@
 (function (r) { r.MercaLabCasosChile = {
   "schema": "mercalab-intro-casos/1.0",
   "actualizado_en": "2026-12-19",
-  "nota": "Datos de los Ciclos 1 a 6 tomados del Anexo A del encargo v1.1 (17-12-2026), que trae cada cifra con su fuente y fecha; verificado_en es la fecha de ese encargo. fecha_dato: a qué fecha o período corresponde la cifra. url: se completa con la página oficial cuando el profesor la entregue; nunca se inventa. Solo se muestran en la Trayectoria los registros con estado «verificado» y un valor.",
+  "nota": "Datos de los Ciclos 1 a 6 tomados del Anexo A del encargo v1.1 (17-12-2026), que trae cada cifra con su fuente y fecha; verificado_en es la fecha de ese encargo. fecha_dato: a qué fecha o período corresponde la cifra. url: se completa con la página oficial cuando el profesor la entregue; nunca se inventa. Los registros por verificar pueden traer descripción, fuente y url: la Trayectoria los muestra como «dato por actualizar», con el enlace y sin cifra. Solo se muestran en la Trayectoria los registros con estado «verificado» y un valor.",
   "ciclos": [
     {
       "ciclo": 1,
@@ -124,19 +124,19 @@
     {
       "ciclo": 7,
       "titulo": "Ventaja absoluta y comparativa",
-      "organizacion": "",
+      "organizacion": "«Dos Valles», exportadora de fruta (caso ficticio)",
       "dato": {
-        "descripcion": "",
+        "descripcion": "Boletín de fruta de ODEPA de abril de 2025: parte de las cerezas exportadas entre septiembre de 2024 y marzo de 2025 que tuvo como destino China.",
         "valor": null,
         "unidad": "",
-        "fuente": "",
-        "url": "",
+        "fuente": "ODEPA, Boletín de fruta, abril de 2025",
+        "url": "https://www.odepa.gob.cl/publicaciones/boletines/boletin-de-fruta-abril-2025",
         "fecha_dato": null,
         "publicado_en": null,
         "verificado_en": null
       },
-      "actualizar": "El profesor entrega el dato verificado.",
-      "laboratorio": null,
+      "actualizar": "Revisar el boletín y registrar por separado la participación en valor y en volumen, con su período. Son dos medidas distintas.",
+      "laboratorio": "ventaja",
       "calibracion": null,
       "estado": "por_verificar"
     },

@@ -27,7 +27,12 @@ test('la copia .js que lee la página es la del JSON (si falla: npm run casos)',
   assert.deepEqual(JSON.parse(JSON.stringify(caja.MercaLabCasosChile)), json);
 });
 
-test('un registro por ciclo; 1 a 6 verificados, 7 a 13 por verificar y sin valor', () => {
+const { PUBLICADAS } = require('../../test/helpers/publicadas.js');
+const FUENTES_CONTEXTO = {
+  7: /^https:\/\/www\.odepa\.gob\.cl\//,
+};
+
+test('un registro por ciclo; 1 a 6 verificados, 7 a 13 por verificar y sin valor ni cifra', () => {
   assert.deepEqual(json.ciclos.map((c) => c.ciclo), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
   for (const c of json.ciclos) {
     assert.equal(c.titulo, INTRO_ROUTES[c.ciclo].titulo, 'título del Ciclo ' + c.ciclo);
@@ -35,12 +40,21 @@ test('un registro por ciclo; 1 a 6 verificados, 7 a 13 por verificar y sin valor
       assert.equal(c.estado, 'verificado');
       assert.equal(c.laboratorio, INTRO_ROUTES[c.ciclo].laboratorio.tab);
       assert.ok(C.visible(json, c.ciclo));
+      assert.equal(c.dato.url, '', 'ningún enlace inventado: se completa cuando el profesor lo entregue');
     } else {
       assert.equal(c.estado, 'por_verificar');
       assert.equal(c.dato.valor, null);
       assert.equal(C.visible(json, c.ciclo), null);
+      // Publicado: muestra la fuente que cita el Volumen II v2.0, sin cifra.
+      const p = C.pendiente(json, c.ciclo);
+      assert.equal(!!p, PUBLICADAS.includes(c.ciclo), 'Ciclo ' + c.ciclo);
+      if (p) {
+        assert.equal(c.laboratorio, INTRO_ROUTES[c.ciclo].laboratorio.tab);
+        assert.match(p.dato.url, FUENTES_CONTEXTO[c.ciclo]);
+        assert.doesNotMatch(p.dato.descripcion, /%|\$|\d[.,]\d/, 'una cifra sin verificar no se publica');
+        assert.equal(p.dato.verificado_en, null);
+      }
     }
-    assert.equal(c.dato.url, '', 'ningún enlace inventado: se completa cuando el profesor lo entregue');
   }
 });
 

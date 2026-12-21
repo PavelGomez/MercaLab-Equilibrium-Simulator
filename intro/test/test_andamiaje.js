@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const A = require('../andamiaje.js');
 const { INTRO_ROUTES } = require('../rutas-ciclos.js');
 
-const PUBLICADAS = [1, 2, 3, 4, 5, 6];
+const { PUBLICADAS } = require('../../test/helpers/publicadas.js');
 
 // Lo que el caso propio pide mover (respuesta de la predicción y de la
 // formalización). El mini caso de esas rutas debe usar otro desplazamiento,
@@ -28,7 +28,7 @@ function textos(x) {
 }
 
 describe('andamiaje · estructura', () => {
-  test('solo los Ciclos 1 a 6, que son los publicados', () => {
+  test('solo los ciclos publicados', () => {
     assert.deepEqual(Object.keys(A.CICLOS).map(Number), PUBLICADAS);
     for (const k of PUBLICADAS) assert.equal(INTRO_ROUTES[k].estado, 'publicada');
   });
@@ -86,8 +86,8 @@ describe('andamiaje · reglas', () => {
     }
   });
 
-  test('antes del sello no se adelanta la dirección de los efectos (Rutas 3 a 6)', () => {
-    for (const k of [3, 4, 5, 6]) {
+  test('antes del sello no se adelanta la dirección de los efectos (Ruta 3 en adelante)', () => {
+    for (const k of PUBLICADAS.filter((x) => x >= 3)) {
       const a = A.CICLOS[k];
       const afirmaciones = [a.competencia, a.lectura.observa, a.lectura.modelo];
       for (const t of afirmaciones) {

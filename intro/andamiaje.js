@@ -711,6 +711,73 @@
         ],
       },
     },
+    7: {
+      competencia: 'Al terminar este ciclo deberías poder explicar qué sacrifica cada parte al producir un bien, distinguir la ventaja absoluta de la comparativa y proponer un precio que le convenga a las dos. La pregunta no es quién trabaja más rápido: es a qué renuncia cada quien.',
+      lectura: {
+        observa: 'Dos predios pueden cosechar cereza o uva con las mismas horas. Uno rinde más que el otro en las dos frutas. El otro ofrece encargarse de una de ellas y cambiar cajas.',
+        modelo: 'Una frontera de posibilidades por predio y el costo de oportunidad de cada fruta. Lo elegimos porque las horas son limitadas: usarlas en una fruta es quitárselas a la otra.',
+        preguntas: [
+          '¿Qué deja de hacer cada predio cuando pasa una hora en la otra fruta?',
+          '¿Por qué rendir más por hora no responde quién debería producir cada fruta?',
+          '¿Desde qué precio le convendría a cada parte aceptar el cambio?',
+          '¿Qué estás suponiendo sobre la calidad de la fruta, el traslado y el cumplimiento del trato?',
+          '¿Qué datos del destino pedirías antes de firmar?',
+        ],
+      },
+      contextos: {
+        co_norte: 'El costo de oportunidad mide lo que se deja de cosechar. Piensa en una hora de Norte: qué obtiene con una fruta y qué obtendría con la otra.',
+        co_sur: 'Es la misma cuenta, con los rendimientos de Sur. Cuida el orden: la pregunta pide uva por cada caja de cereza.',
+        quiebre_x: 'La frontera conjunta suma lo que hacen los dos. Tiene un quiebre donde un predio ya usó todas sus horas en una fruta y el otro todavía no empieza.',
+        extra_norte: 'Compara dos maneras de tener la misma cereza: con el trato y produciendo solo. La diferencia está en la uva.',
+        extra_sur: 'Sur recibe cereza sin cosecharla. Pregúntate cuánta uva habría perdido para producir esa misma cereza en su predio.',
+      },
+      mini_caso: {
+        titulo: '¿Hasta dónde llega un flete más barato?',
+        epoca: 'Caldera, 1851',
+        estado: 'por_verificar',
+        desplazamiento: null,
+        fuentes: {
+          MCH: {
+            autor: 'Biblioteca Nacional de Chile',
+            fecha: 's. f.',
+            titulo: 'Ferrocarril Caldera-Copiapó',
+            url: 'https://www.memoriachilena.gob.cl/602/w3-article-3401.html',
+            apa: 'Biblioteca Nacional de Chile. (s. f.). Ferrocarril Caldera-Copiapó. Memoria Chilena.',
+            localizador: 'Presentación, párrafo sobre julio de 1851, y cronología de 1851.',
+          },
+        },
+        verificar: [
+          { afirmacion: 'En julio de 1851, el primer tramo del ferrocarril que salía de Caldera llegaba a Monte Amargo.', respaldo: 'confirma', fuentes: ['MCH'] },
+          { afirmacion: 'La vía se extendió después hacia Copiapó: el primer tramo y el recorrido completo son hechos distintos.', respaldo: 'confirma', fuentes: ['MCH'] },
+          { afirmacion: 'El flete bajó para la carga que usó el primer tramo.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente documenta el tramo y la fecha, no una tarifa. El relato lo plantea como pregunta.' },
+        ],
+        abiertas: [
+          'Cuánto costaba mover una carga antes y después del primer tramo, y quién se quedó con la diferencia.',
+        ],
+        relato: [
+          'Caldera, julio de 1851. El ferrocarril ya llega a Monte Amargo. Todavía queda camino hasta Copiapó.',
+          'Imagina que cotizas el traslado de una carga hacia el interior. Una parte del viaje puede ir en tren. El resto sigue como antes, por el camino. Un cliente te pide garantizar hoy mismo una rebaja para todo el trayecto. ¿Qué le prometerías?',
+          'Antes de responder necesitas dos datos: cuánto cuesta cada parte del recorrido y qué carga deja de moverse si ocupas ese viaje en la suya.',
+        ],
+        analisis: {
+          observa: 'La fuente documenta que en julio de 1851 el tren llegaba hasta un punto intermedio. No trae tarifas. La cotización y el cliente son un ejercicio.',
+          modelo: 'El costo de llevar una carga, separado por tramos, y lo que se deja de transportar al ocupar un viaje. Lo elegimos porque la promesa depende de qué parte del costo cambió de verdad.',
+          lectura: {
+            cambio: 'Se abre un medio de transporte nuevo para una parte del recorrido.',
+            componente: 'El costo de ese tramo. El resto del camino sigue igual.',
+            direccion: 'Si el tren cuesta menos que el camino, baja el costo total, pero solo por la parte que cubre.',
+            supuestos: 'La carga, el camino restante y los viajes disponibles no cambian (ceteris paribus).',
+          },
+          efectos: 'Un tramo más barato abarata el viaje completo en ese monto, no en más. Si además los viajes en tren se llenan, ocupar uno tiene un costo que no aparece en la tarifa: la otra carga que se queda abajo.',
+          narracion: 'El cliente ve llegar el tren y pide una rebaja para todo el trayecto. La respuesta útil separa los tramos. Lo que cambió es el costo hasta Monte Amargo. De ahí en adelante, la carga sigue por el mismo camino. Prometer una rebaja total sería cobrar por un tren que todavía no llega. Y si hay más carga que viajes, conviene preguntar qué se desplaza para hacerle espacio a la suya.',
+          limites: 'La fuente acredita el tramo y la fecha. No dice cuánto costaba el flete ni si bajó. Tampoco permite saber quién ganó con el cambio: el cliente, el transportista o ambos. Eso se respondería con tarifas y tiempos comparables.',
+        },
+        docente: [
+          { titulo: 'Control histórico', texto: 'El primer trayecto llega a Monte Amargo y es anterior a la conexión con Copiapó. La restricción de capacidad y la rebaja del flete son preguntas del ejercicio, no datos de la fuente.', fuentes: ['MCH'] },
+          { titulo: 'Uso en clase', texto: 'El mini caso separa el costo de cada tramo y el costo de oportunidad de un viaje. No reproduce los predios ni sus rendimientos.', fuentes: [] },
+        ],
+      },
+    },
   };
 
   return { FUENTE: FUENTE, FUENTES_CONSULTA: FUENTES_CONSULTA, METODO: METODO, PAUTA_NARRACION: PAUTA_NARRACION, AHORA_TU: AHORA_TU,

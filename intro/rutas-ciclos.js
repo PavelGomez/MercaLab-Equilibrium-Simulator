@@ -4,9 +4,10 @@
  * Cada ruta declara sus listas de parámetros, el orden de los índices y
  * derivar(), que calcula las respuestas esperadas con aritmética exacta, y
  * además sus textos, preguntas, laboratorio y diagnósticos (más abajo,
- * «Contenido de las rutas», tomados del Volumen II y del Anexo A). Las rutas 7 a 13 van en borrador.
+ * «Contenido de las rutas», tomados del Volumen II y del Anexo A). Las rutas
+ * que aún no tienen contenido van en borrador (BORRADORES, al final).
  *
- * derivar() replica ciclo1()…ciclo6() de tools/consolidador/ciclos_referencia.py
+ * derivar() replica ciclo1()…ciclo13() de tools/consolidador/ciclos_referencia.py
  * línea por línea, con los mismos nombres de claves. Las pruebas comparan cada
  * combinación posible de parámetros con la versión de Python.
  *
@@ -139,6 +140,19 @@
     };
   }
 
+  // ── Ciclo 7 · Ventaja comparativa (dos predios) ───────────────────────
+  // Rendimientos y horas fijos del caso; x son las cajas de cereza que entrega
+  // Norte por igual número de cajas de uva.
+  function ciclo7(p) {
+    var x = F(p.x), H = F(400), nx = F(10), ny = F(8), sx = F(4), sy = F(6), flete = F(1, 4);
+    var coN = ny.entre(nx), coS = sy.entre(sx);
+    return {
+      x: x, co_norte: coN, co_sur: coS, quiebre_x: nx.por(H), quiebre_y: sy.por(H),
+      extra_norte: x.por(F(1).menos(coN)), extra_sur: x.por(coS.menos(1)),
+      saldo_norte_flete: x.por(F(1).menos(flete).menos(coN)), limite_inferior: coN.mas(flete), limite_superior: coS,
+    };
+  }
+
   // Listas y orden de los índices: Anexo A. r = 5/2 se escribe 2.5 y F() lo
   // lee exacto.
   var INTRO_ROUTES = {
@@ -148,6 +162,7 @@
     4: { ciclo: 4, parametros: { listas: { Ps: [20, 22, 24, 25], Qs: [300, 360, 400, 480], b: [4, 5, 6, 8], d: [6, 8, 10, 12], m: [2, 3, 4], s: [2, 3, 4, 5] }, orden: ['Ps', 'Qs', 'b', 'd', 'm', 's'] }, derivar: ciclo4 },
     5: { ciclo: 5, parametros: { listas: { Ps: [14, 15, 16, 18], Qs: [240, 480], gs: [6, 8, 10], gd: [12, 16, 20, 24], m: [1, 2] }, orden: ['Ps', 'Qs', 'gs', 'gd', 'm'] }, derivar: ciclo5 },
     6: { ciclo: 6, parametros: { listas: { Pm: [45, 50, 55, 60], b: [20, 30, 40, 50], delta: [-20, -10, 10, 20] }, orden: ['Pm', 'b', 'delta'] }, derivar: ciclo6 },
+    7: { ciclo: 7, parametros: { listas: { x: [600, 800, 1000] }, orden: ['x'] }, derivar: ciclo7 },
   };
 
   // ── Contenido de las rutas (§8.11, Anexos A y A2, Volumen II) ─────────
@@ -177,6 +192,14 @@
   // El dato chileno de cada problema llega con los casos (etapa 15).
   //
   // En los textos, {clave} se reemplaza por el valor personal del estudiante.
+
+  // Ciclos 7 a 13 (encargo complementario v1.0): la fuente es la segunda
+  // edición de la guía (Volumen II v2.0) y la nota de estudio de cada sesión
+  // (III-B v1.1). Esa edición no asigna un rasgo a cada actividad, así que sus
+  // preguntas van sin rasgo. Cada ruta tiene un solo parámetro personal, el
+  // del selector de la guía, con su lista en el orden A, B, C. La letra no se
+  // guarda. Llevan además una alternativa manual por si el laboratorio no abre.
+  function fuente(semana, nota) { return 'Volumen II v2.0, semana ' + semana + '; nota ' + nota + ' (III-B v1.1)'; }
 
   var DIRECCION = ['sube', 'baja', 'no cambia', 'no sé'];
   var GUIA = ['¿Qué representa?', '¿Por qué tiene ese signo o ese tamaño?', '¿Qué pasa si cambia?'];
@@ -453,11 +476,50 @@
       salida: { consigna: 'En dos líneas: ¿qué tarifa recomiendas y por qué? Di qué sacrifica la aerolínea y qué haría cambiar tu recomendación.' },
       reglas_presencia: { parametros: ['a', 'b', 'ε', 'P0', 'Q0'], unidades: ['pasajero', 'pasaje', 'peso'] },
     },
+    7: {
+      id: 'c07-ventaja-comparativa', semana: 8, fechas: { martes: '2027-04-27', miercoles: '2027-04-28' },
+      unidad: 3, rasgos_foco: ['A1', 'B3'], fuente_textos: fuente(8, 'U3-1'),
+      titulo: 'Ventaja absoluta y comparativa',
+      laboratorio: { tab: 'ventaja', nombre: 'L4 · Ventaja comparativa', resuelve_primero: false },
+      url_laboratorio: function (v) { return '#/ventaja?envio=' + n(v.x) + '&precio=1'; },
+      situacion_titulo: 'Dos predios y un embarque',
+      situacion: 'La exportadora «Dos Valles» (caso ficticio) negocia cerezas para China y uva para el comercio interno. La fruta sale de dos predios. En una hora, el predio Norte cosecha más cajas que el predio Sur, tanto de cereza como de uva. Por eso la jefa de Norte propone que le reserven los dos pedidos. Sur hace otra oferta: encargarse de la uva y recibir cajas de cereza a cambio. ¿Qué trato firmarían los dos?',
+      nota_parametros: 'La cantidad de cajas que se intercambia (x) es tu parámetro personal. Su valor y los rendimientos de cada predio aparecen en el paso 3, Formalización.',
+      prediccion: {
+        enunciado: 'Si Norte es más rápido en ambas frutas, ¿le puede convenir comprarle uva a Sur? Anticipa en tres líneas qué sacrificará cada predio y marca tu confianza.',
+        variables: [{ id: 'intercambio', etiqueta: '¿Puede ganar Norte si le compra uva a Sur?', opciones: ['sí', 'no', 'no sé'] }],
+      },
+      visibles: [vis('x', 'Cajas de cereza que entrega Norte, por igual número de cajas de uva (x)', 'cajas')],
+      fijos: [{ clave: 'horas', etiqueta: 'Horas de cosecha de cada predio', valor: 400, unidad: 'horas' },
+        { clave: 'nx', etiqueta: 'Norte, cereza', valor: 10, unidad: 'cajas por hora' }, { clave: 'ny', etiqueta: 'Norte, uva', valor: 8, unidad: 'cajas por hora' },
+        { clave: 'sx', etiqueta: 'Sur, cereza', valor: 4, unidad: 'cajas por hora' }, { clave: 'sy', etiqueta: 'Sur, uva', valor: 6, unidad: 'cajas por hora' }],
+      preguntas: [
+        num('co_norte', 'a. ¿Cuántas cajas de uva sacrifica Norte por cada caja de cereza?', 'cajas de uva por caja de cereza'),
+        num('co_sur', 'a. ¿Y cuántas sacrifica Sur?', 'cajas de uva por caja de cereza'),
+        num('quiebre_x', 'b. Dibuja las fronteras con la cereza en el eje horizontal. Si cada predio hace solo la fruta en que sacrifica menos, ¿cuántas cajas de cereza hay en total?', 'cajas de cereza'),
+        num('quiebre_y', 'b. ¿Y cuántas cajas de uva?', 'cajas de uva'),
+        num('extra_norte', 'c. Con esa especialización, Norte entrega {x} cajas de cereza y recibe {x} de uva. ¿Cuánta uva más tiene que si produjera solo y consumiera la misma cereza?', 'cajas de uva'),
+        num('extra_sur', 'c. ¿Y cuánta uva más tiene Sur, con la misma cereza que recibe?', 'cajas de uva'),
+      ],
+      contraste: ['co_norte', 'co_sur', 'extra_norte', 'extra_sur'],
+      diagnosticos: ['Coincide.', 'Invertí el costo: escribí cerezas por uva en vez de uvas por cereza.', 'Sumé el envío en los dos predios, sin restárselo a quien lo entrega.',
+        'Comparé con la cosecha total y no con el mismo consumo de cereza.', 'Error aritmético.', 'Otro (explica).'],
+      narracion: { consigna: 'Explícale a la jefa de Norte por qué puede convenirle cambiar una caja de cereza por una de uva, si en una hora cosecha más uva que Sur. Usa tus números, di qué representa el costo de una caja de cereza en cada predio y menciona qué falta saber del destino de la fruta.', preguntas_guia: GUIA },
+      transferencia: {
+        texto: 'Aparece un flete: cada caja de cereza que se envía consume el equivalente de 0,25 cajas de uva, a cargo de Norte. ¿Sigue sirviendo el cambio de una por una? ¿Hay otro trato posible? En la explicación, formula una contraoferta y di quién paga el flete.',
+        preguntas: [
+          num('saldo_norte_flete', 'Con el cambio de una por una y el flete a su cargo, ¿con cuánta uva más o menos queda Norte que si produjera solo? Usa signo negativo si pierde.', 'cajas de uva'),
+          num('limite_inferior', '¿Sobre qué precio, en cajas de uva por caja de cereza, vuelve a ganar Norte?', 'cajas de uva por caja de cereza'),
+        ],
+      },
+      salida: { consigna: 'Redacta la oferta a Sur en dos líneas: incluye quién paga el transporte, qué sacrifica cada predio y una condición para retirarla.' },
+      reglas_presencia: { parametros: ['x', 'costo de oportunidad', 'frontera', 'precio'], unidades: ['caja', 'uva', 'cereza', 'hora'] },
+      alternativa: 'Haz una tabla con una fila por predio: lo que produce, lo que entrega, lo que recibe y lo que consume. Dibuja la frontera de cada predio con la cereza en el eje horizontal y marca el consumo después del cambio. Compara, a la misma altura de cereza, la uva que tiene con la que le permitiría su propia frontera. Verifica que lo consumido por los dos sume lo producido.',
+    },
   };
 
   // Anexo A2: estructura completa, contenido pendiente. Se crean en borrador.
   var BORRADORES = [
-    [7, 'c07-ventaja-comparativa', 8, '2027-04-27', '2027-04-28', 'Ventaja absoluta y comparativa', 'L4 · Ventaja comparativa', 'Exportadora frutícola: cerezas para China o fruta para el mercado interno.'],
     [8, 'c08-comercio-aranceles', 9, '2027-05-04', '2027-05-05', 'Comercio internacional y aranceles', 'Comercio Internacional', 'Importador de bicicletas ante el arancel general y la preferencia de un tratado.'],
     [9, 'c09-sobretasas', 10, '2027-05-11', '2027-05-12', 'Impuestos a la exportación, cuotas, sobretasas', 'L5 · Comercio ampliado', 'Sobretasas de 2024 a barras y bolas de acero chinas: qué piden la siderúrgica y la minera compradora.'],
     [10, 'c10-precios-regulados', 11, '2027-05-18', '2027-05-19', 'Precios regulados, mercado negro, impuestos y subsidios', 'Intervenciones', 'Pyme ante el alza del ingreso mínimo; embotelladora ante el impuesto a las bebidas azucaradas.'],
@@ -471,7 +533,8 @@
     for (var campo in c) r[campo] = c[campo];
     if (!('alternativa' in r)) r.alternativa = null;
     r.disponible_desde = menosDias(r.fechas.martes, 7);
-    r.fuente_textos = 'Volumen II, versión 1 (17-12-2026)';
+    // C01 a C06 conservan su procedencia; las rutas nuevas declaran la suya.
+    if (!r.fuente_textos) r.fuente_textos = 'Volumen II, versión 1 (17-12-2026)';
     r.sin_fuente = SIN_FUENTE.slice();
     r.estado = 'publicada';
   });

@@ -65,6 +65,17 @@
     return e;
   }
 
+  /**
+   * El registro de un ciclo cuyo dato espera revisión, si ya trae su fuente:
+   * se muestra como contexto, con el enlace y sin ninguna cifra.
+   */
+  function pendiente(casos, ciclo) {
+    var c = casos && Array.isArray(casos.ciclos) && casos.ciclos.filter(function (x) { return x.ciclo === ciclo; })[0];
+    if (!c || c.estado !== 'por_verificar') return null;
+    var d = c.dato || {};
+    return d.valor == null && lleno(d.fuente) && lleno(d.descripcion) && lleno(d.url) ? c : null;
+  }
+
   /** El registro del ciclo si se puede mostrar; si no, null. */
   function visible(casos, ciclo) {
     if (!casos || !Array.isArray(casos.ciclos)) return null;
@@ -96,5 +107,5 @@
       '(function (r) { r.MercaLabCasosChile = ' + JSON.stringify(j, null, 2) + '; }(typeof self !== \'undefined\' ? self : this));\n';
   }
 
-  return { SCHEMA: SCHEMA, fecha: fecha, validar: validar, visible: visible, textos: textos, comoScript: comoScript };
+  return { SCHEMA: SCHEMA, fecha: fecha, validar: validar, visible: visible, pendiente: pendiente, textos: textos, comoScript: comoScript };
 }));

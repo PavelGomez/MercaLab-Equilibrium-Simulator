@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 
 const { abrirTrayectoria } = require('../../test/helpers/trayectoria.js');
+const { PUBLICADAS, BORRADORES } = require('../../test/helpers/publicadas.js');
 const { cifrasMalEscritas } = require('../../test/helpers/cifras.js');
 const T = require('../trayectoria.js');
 const { INTRO_ROUTES } = require('../rutas-ciclos.js');
@@ -89,12 +90,13 @@ describe('lista de ciclos', () => {
     assert.equal(texto(t, 'codigoActual'), CODIGO);
   });
 
-  test('en la semana 4: ciclos 1 a 5 abiertos, 6 con fecha, 7 a 13 en borrador', () => {
+  test('en la semana 4: ciclos 1 a 5 abiertos, los demás publicados con fecha y el resto en borrador', () => {
     const botones = [...t.document.querySelectorAll('#listaCiclos button')];
     assert.equal(botones.length, 13);
     assert.deepEqual(botones.map((b) => b.disabled), [false, false, false, false, false, true, true, true, true, true, true, true, true]);
     assert.match(botones[5].textContent, /Disponible desde el 6 de abril/);
-    for (const b of botones.slice(6)) assert.match(b.textContent, /Contenido pendiente/);
+    for (const k of PUBLICADAS.filter((x) => x > 6)) assert.match(botones[k - 1].textContent, /Disponible desde el \d+ de (abril|mayo|junio)/);
+    for (const k of BORRADORES) assert.match(botones[k - 1].textContent, /Contenido pendiente/);
     assert.match(botones[3].textContent, /Ciclo 4 · Equilibrio y cambios en el equilibrio.*martes 30 de marzo y miércoles 31 de marzo.*Sin empezar/);
   });
 
@@ -148,11 +150,11 @@ describe('los siete pasos · ejemplo resuelto de la Ruta 4', () => {
     assert.ok(t.$('textoSituacion').compareDocumentPosition(t.$('notaParametros')) & t.window.Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  test('los seis ciclos publicados traen la nota; cada letra que nombra está en su tabla de parámetros', () => {
+  test('los ciclos publicados traen la nota; cada letra que nombra está en su tabla de parámetros', () => {
     const rutas = Object.values(INTRO_ROUTES).filter((r) => r.estado === 'publicada');
-    assert.equal(rutas.length, 6);
+    assert.deepEqual(rutas.map((r) => r.ciclo), PUBLICADAS);
     for (const r of rutas) {
-      assert.match(r.nota_parametros, /parámetros? personales?\. .*[Aa]parecen? en el paso 3, Formalización\.$/, 'ciclo ' + r.ciclo);
+      assert.match(r.nota_parametros, /parámetros? personal(es)?\. .*[Aa]parecen? en el paso 3, Formalización\.$/, 'ciclo ' + r.ciclo);
       const etiquetas = r.visibles.map((x) => x.etiqueta).join(' ');
       const letras = (r.nota_parametros.match(/^Las? letras? (?:del texto )?\(?([^)]*?)\)? (?:del texto )?(?:son|es)/) || [, ''])[1]
         .split(/, | y /).filter(Boolean);
@@ -455,6 +457,7 @@ describe('casos especiales', () => {
 
   test('modo demostración: abre todo, no guarda nada, y las rutas en borrador lo dicen', async () => {
     const t = await abrirTrayectoria({ silenciar: true });
+    t.window.MercaLabRutasCiclos.INTRO_ROUTES[9].estado = 'borrador';
     try {
       t.clic('btnDemo');
       assert.equal(t.visible('bandaDemo'), true);
@@ -554,6 +557,7 @@ describe('andamiaje: explicar, no solo calcular', () => {
 
   test('una ruta en borrador no muestra andamiaje', async () => {
     const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4 });
+    t.window.MercaLabRutasCiclos.INTRO_ROUTES[7].estado = 'borrador';
     try {
       t.clic('btnDemo');
       ciclo(t, 7).click();
