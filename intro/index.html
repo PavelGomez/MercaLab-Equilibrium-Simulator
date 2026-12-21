@@ -256,6 +256,13 @@ footer a { color:#555; }
         <button type="button" id="btnCambiarCodigo" class="sec">Usar otro código</button>
         <button type="button" id="btnBorrar" class="sec">Borrar mis borradores de este equipo</button>
       </div>
+      <div id="confirmarCambiar" class="aviso" hidden>
+        <p id="textoConfirmarCambiar"></p>
+        <div class="acciones">
+          <button type="button" id="btnCambiarSi">Sí, usar otro código</button>
+          <button type="button" id="btnCambiarNo" class="sec">Cancelar</button>
+        </div>
+      </div>
       <div id="confirmarBorrar" class="aviso" hidden>
         <p>Se borran tu código y todo lo que escribiste en este navegador. Lo que ya exportaste no se toca. No se puede deshacer.</p>
         <div class="acciones">
@@ -328,6 +335,7 @@ footer a { color:#555; }
     (hijos || []).forEach(function (h) { if (h) n.appendChild(typeof h === 'string' ? document.createTextNode(h) : h); });
     return n;
   }
+  function irA(id) { mostrarPantalla(id); }
   function mostrarPantalla(id) {
     ['pantRegistro', 'pantCiclos', 'pantCiclo'].forEach(function (p) { $(p).hidden = p !== id; });
     $('portada').hidden = id !== 'pantRegistro';
@@ -411,6 +419,7 @@ footer a { color:#555; }
     var marcada = document.querySelector('input[name=investigacion]:checked');
     if (!marcada || !nuevo) return;
     descargar(T.nombreRegistro(nuevo), T.registroMd({ codigo: nuevo, generado_en: T.horaLocal(), investigacion: marcada.value }));
+    salirDeDemo();
     almacenReal.escribir(T.CLAVE_CODIGO, nuevo);
     codigo = nuevo;
     $('codigoListo').textContent = nuevo;
@@ -432,6 +441,7 @@ footer a { color:#555; }
     var v = T.validarCodigo(texto);
     if (!v.ok) { $('avisoCodigo').textContent = v.aviso; return; }
     $('avisoCodigo').textContent = '';
+    salirDeDemo();
     almacenReal.escribir(T.CLAVE_CODIGO, v.codigo);
     codigo = v.codigo;
     irACiclos();
@@ -447,6 +457,16 @@ footer a { color:#555; }
       usarCodigo(c);
     });
   });
+
+  // Un código real nunca trabaja sobre el almacén vacío de la demostración.
+  function salirDeDemo() {
+    if (!demo) return;
+    demo = false;
+    almacen = almacenReal;
+    hayCambios = false;
+    $('bandaDemo').hidden = true;
+    $('avisoAlmacen').hidden = almacenReal.persistente;
+  }
 
   $('btnDemo').addEventListener('click', function () {
     demo = true;
@@ -571,9 +591,26 @@ footer a { color:#555; }
     });
     mostrarPantalla('pantCiclos');
   }
-  $('btnCambiarCodigo').addEventListener('click', function () { mostrarPantalla('pantRegistro'); });
-  $('btnBorrar').addEventListener('click', function () { $('confirmarBorrar').hidden = false; $('btnBorrarSi').focus(); });
-  $('btnBorrarNo').addEventListener('click', function () { $('confirmarBorrar').hidden = true; });
+  // «Usar otro código» no borra nada, pero el alumno debe saber cómo volver.
+  $('btnCambiarCodigo').addEventListener('click', function () {
+    $('confirmarBorrar').hidden = true;
+    $('textoConfirmarCambiar').textContent = demo
+      ? 'Sales del modo demostración. Lo que hiciste aquí no se guardó.'
+      : 'Tus borradores quedan guardados en este equipo con el código ' + codigo + '. Anótalo: lo necesitas para volver a ellos.';
+    $('confirmarCambiar').hidden = false;
+    $('btnCambiarSi').focus();
+  });
+  $('btnCambiarNo').addEventListener('click', function () { $('confirmarCambiar').hidden = true; $('btnCambiarCodigo').focus(); });
+  $('btnCambiarSi').addEventListener('click', function () {
+    $('confirmarCambiar').hidden = true;
+    salirDeDemo();
+    irA('pantRegistro');
+  });
+  $('btnBorrar').addEventListener('click', function () {
+    $('confirmarCambiar').hidden = true;
+    $('confirmarBorrar').hidden = false; $('btnBorrarSi').focus();
+  });
+  $('btnBorrarNo').addEventListener('click', function () { $('confirmarBorrar').hidden = true; $('btnBorrar').focus(); });
   $('btnBorrarSi').addEventListener('click', function () {
     almacen.borrarTodo();
     $('confirmarBorrar').hidden = true;
@@ -581,14 +618,18 @@ footer a { color:#555; }
     $('avisoBorrar').textContent = '';
     $('codigoManual').value = '';
     $('avisoCodigo').textContent = 'Se borraron tus borradores de este equipo.';
-    mostrarPantalla('pantRegistro');
+    salirDeDemo();
+    irA('pantRegistro');
   });
   $('btnVolver').addEventListener('click', function () { b = null; irACiclos(); });
 
   // ── Un ciclo ────────────────────────────────────────────────────────
   var pasosDOM = {};
 
-  function guardar() { if (b) almacen.escribir(T.claveBorrador(b.ciclo, b.codigo), b); }
+  // hayCambios: el alumno escribió algo en esta visita. Sirve para avisar antes
+  // de salir cuando lo escrito no queda guardado (demostración, ventana privada).
+  var hayCambios = false;
+  function guardar() { if (b) { almacen.escribir(T.claveBorrador(b.ciclo, b.codigo), b); hayCambios = true; } }
 
   function abrirCiclo(c) {
     var r = R[c];
@@ -604,7 +645,7 @@ footer a { color:#555; }
     if (A.CICLOS[c]) pintarAntes(A.CICLOS[c]);
     construirPasos(r);
     actualizar();
-    guardar();
+    almacen.escribir(T.claveBorrador(b.ciclo, b.codigo), b);
   }
 
   // Antes de empezar: competencia del ciclo y mini caso resuelto.
@@ -1205,6 +1246,30 @@ footer a { color:#555; }
     $('btnExportar').disabled = !T.completo(b, 'prediccion');
     $('bloqueoExportar').hidden = !$('btnExportar').disabled;
   }
+
+  // ── Salir sin perder nada (regla 3) ────────────────────────────────
+  function mensajeSalida() {
+    if (!hayCambios) return null;
+    if (demo) return 'Estás en modo demostración: lo que escribiste no se guarda y se pierde al salir de la Trayectoria.';
+    if (!almacenReal.persistente) return 'Este navegador no guarda borradores: lo que escribiste se pierde al salir. Exporta tu bitácora antes de irte.';
+    return null;
+  }
+  var Nav = window.MercaLabNav;
+  if (Nav) {
+    Nav.alSalir(mensajeSalida);
+    // «Trayectoria 2027» en la barra: volver al principio sin recargar.
+    Nav.configurar({ trayectoria: function () {
+      b = null;
+      if (codigo) irACiclos(); else irA('pantRegistro');
+      return true;
+    } });
+  }
+  window.addEventListener('beforeunload', function (e) {
+    if (Nav && Nav.confirmada && Nav.confirmada()) return;
+    if (!mensajeSalida()) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
 
   // ── Arranque ────────────────────────────────────────────────────────
   if (!almacenReal.persistente) $('avisoAlmacen').hidden = false;

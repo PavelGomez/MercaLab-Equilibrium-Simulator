@@ -68,7 +68,7 @@
 
   var TEXTO_SALIDA = '(se abre en otra pestaña)';
 
-  var estado = { doc: null, barra: null, manejadores: {}, alSalir: null };
+  var estado = { doc: null, barra: null, manejadores: {}, alSalir: null, confirmada: false };
 
   function q(sel, raiz) { return (raiz || estado.doc).querySelector(sel); }
 
@@ -143,11 +143,11 @@
       var a = e.currentTarget;
       var propio = estado.manejadores[cual];
       if (propio && propio(e) === true) { e.preventDefault(); return; }
-      var msg = estado.alSalir ? estado.alSalir() : null;
+      var msg = estado.alSalir && !estado.confirmada ? estado.alSalir() : null;
       if (!msg) return;
       e.preventDefault();
       pedirConfirmacion(msg, function () {
-        estado.alSalir = null;            // el alumno ya decidió
+        estado.confirmada = true;         // el alumno ya decidió
         var w = estado.doc.defaultView;
         if (w) w.location.href = a.href;
       }, a);
@@ -228,6 +228,7 @@
     migas: migas,
     configurar: configurar,
     alSalir: function (fn) { estado.alSalir = fn; },
+    confirmada: function () { return estado.confirmada; },
     marcarSalidas: marcarSalidas,
     esSalida: esSalida,
     TEXTO_SALIDA: TEXTO_SALIDA
