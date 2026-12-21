@@ -1737,6 +1737,72 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
         <div class="footer-note" id="pregFootnote"></div>
       </div>
     </div>
+
+    <!-- §7.3 · Quién se queda con las unidades -->
+    <div class="card" id="asg-card" style="margin-top:18px;">
+      <h2 id="asgTitulo">¿Quién se queda con las unidades?</h2>
+      <p class="note" id="asgNota"></p>
+      <div class="abcd-grid lab-campos">
+        <div class="abcd-group" id="asg_regla_g"><label for="asg_regla">Las unidades se reparten</label><select id="asg_regla">
+          <option value="eficiente">a quienes más las valoran, sin costo</option>
+          <option value="fila">por fila</option>
+          <option value="sorteo">por sorteo, sin reventa</option>
+          <option value="reventa">con reventa libre</option>
+          <option value="sancion">con reventa sancionada</option></select></div>
+        <div class="abcd-group" data-asg="sancion"><label for="asg_prob">Probabilidad de sanción (%)</label><input id="asg_prob" type="number" min="0" max="100" step="any" value="50" inputmode="decimal"></div>
+        <div class="abcd-group" data-asg="sancion"><label for="asg_multa">Sanción por unidad revendida ($)</label><input id="asg_multa" type="number" min="0" step="any" value="4" inputmode="decimal"></div>
+        <div class="abcd-group" data-asg="sancion"><label for="asg_sancion">La sanción es</label><select id="asg_sancion"><option value="multa">una multa que recibe el Estado</option><option value="costo">un costo real que nadie recibe</option></select></div>
+        <div class="abcd-group" data-asg="sancion"><label for="asg_respaldo">Si nadie revende, se reparten</label><select id="asg_respaldo"><option value="sorteo">por sorteo</option><option value="eficiente">a quienes más las valoran</option></select></div>
+        <div class="abcd-group" id="asg_mercado_g"><label for="asg_mercado">El mercado es de</label><select id="asg_mercado"><option value="bienes">un bien</option><option value="laboral">trabajo (P es el salario)</option></select></div>
+      </div>
+      <div id="asgAviso" class="warning" role="status" aria-live="polite" style="display:none;margin-top:12px;"></div>
+      <div class="grid" style="margin-top:12px;">
+        <div>
+          <svg id="asgChart" viewBox="0 0 760 440" role="img" aria-labelledby="asgChartT asgChartD"><title id="asgChartT">Asignación con precio regulado</title><desc id="asgChartD"></desc></svg>
+          <div class="legend" id="asgLeyenda" style="margin-top:8px;"></div>
+        </div>
+        <div aria-live="polite">
+          <div class="elec-tabla"><table class="lab-num">
+            <caption class="elec-oculto">Cantidades con y sin el precio regulado</caption>
+            <thead><tr><th scope="col">Cantidad</th><th scope="col">Unidades</th></tr></thead><tbody id="asgCantidades"></tbody></table></div>
+          <div class="elec-tabla" style="margin-top:12px;"><table class="lab-num">
+            <caption class="elec-oculto">Cuentas de cada grupo con y sin el precio regulado</caption>
+            <thead><tr><th scope="col">Cuenta</th><th scope="col">Sin regular</th><th scope="col">Con la regla</th><th scope="col">Cambio</th></tr></thead><tbody id="asgCuentas"></tbody></table></div>
+          <p id="asgLectura" class="callout" style="margin-top:12px;"></p>
+        </div>
+      </div>
+      <details class="elec-marco" id="apuesta">
+        <summary>Una apuesta con dos mercados</summary>
+        <div class="body">
+          <p>En «Cajas Retorno» (caso ficticio), un techo de 14 deja a los compradores, en conjunto, con <b>66 mil pesos más</b> de excedente: ahorran 72 en las unidades que siguen comprando y pierden 6 por las que ya no encuentran. Se supone que compran quienes más valoran las cajas, sin hacer fila.</p>
+          <p>Ahora hay otro mercado, con la misma regla y otro techo: Qd = 10.000 − 0,5·P y Qo = −1.500 + 0,75·P, con precio máximo de 5.000. ¿Qué pasa con el excedente del consumidor?</p>
+          <div role="radiogroup" aria-label="Tu apuesta" style="display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;">
+            <label><input type="radio" name="apuesta" value="sube"> Sube</label>
+            <label><input type="radio" name="apuesta" value="baja"> Baja</label>
+            <label><input type="radio" name="apuesta" value="igual"> Queda igual</label>
+          </div>
+          <button type="button" class="elec-boton" id="apuVer" disabled>Ver el segundo mercado</button>
+          <p class="note" id="apuEspera">El botón se activa cuando eliges una opción. Tu apuesta no se guarda.</p>
+          <div id="apuRes" hidden aria-live="polite">
+            <svg id="apuChart" viewBox="0 0 760 440" role="img" aria-labelledby="apuChartT apuChartD"><title id="apuChartT">Segundo mercado</title><desc id="apuChartD"></desc></svg>
+            <p id="apuLectura" class="callout"></p>
+            <p><a id="apuEnlace" href="#/intervenciones?a=10000&amp;b=0.5&amp;c=-1500&amp;d=0.75&amp;Preg=5000&amp;panel=precios&amp;tipo=max&amp;conoce=si">Cargar este mercado en la pestaña</a></p>
+          </div>
+        </div>
+      </details>
+      <details class="elec-marco">
+        <summary>Marco teórico · precio regulado y asignación (Mankiw, 2021, cap. 6)</summary>
+        <div class="body">
+          <p>Con un <b>precio máximo</b> bajo el de equilibrio se venden Qo unidades y quieren comprar Qd. El precio al que esas Qo unidades se agotarían es <b>Pn = (a − Qo)/b</b>. La diferencia Pn − Pmáx es lo que vale conseguir una unidad, y cada regla le da un destino distinto.</p>
+          <p><b>Fila</b>, con un costo del tiempo parejo: se gasta (Pn − Pmáx)·Qo en espera. <b>Sorteo</b> entre los Qd interesados: se pierden otros Qo·(Pn − Pmáx)/2, porque algunas unidades quedan en manos de quien las valora menos.
+          <b>Reventa</b>: las unidades terminan en quienes más las valoran y (Pn − Pmáx)·Qo queda como renta de los revendedores. Es una transferencia, no un recurso gastado.
+          <b>Sanción</b>: solo frena la reventa si la sanción esperada, probabilidad × multa, alcanza Pn − Pmáx. Una multa cambia de manos. Un costo real se pierde.</p>
+          <p>Con un <b>precio mínimo</b> sobre el de equilibrio se venden Qd unidades. Si se preparó más de lo que se vende y no se puede rescatar, el costo de lo no vendido se descuenta una sola vez.</p>
+          <p><b>Límites.</b> Los excedentes miden disposición a pagar, no necesidad ni justicia. La reventa supone que intermediarios consiguen todas las unidades al precio regulado.</p>
+          <p class="note">Referencia: Mankiw, N. G. (2021). <i>Principles of Economics</i> (9.ª ed.), capítulo 6.</p>
+        </div>
+      </details>
+    </div>
   </div>
 
   <!-- ── Impuestos y Subsidios ────────────────────────────────── -->
@@ -1788,6 +1854,40 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
         <div id="impLegend" class="legend" style="margin-top:8px;"></div>
         <div class="footer-note" id="impFootnote"></div>
       </div>
+    </div>
+
+    <!-- §7.4 · A quién le cobra la ley -->
+    <div class="card" id="lado-card" style="margin-top:18px;">
+      <h2>¿A quién le cobra la ley?</h2>
+      <p class="note">Elige quién entera el impuesto (o recibe el subsidio). El gráfico mueve la curva de ese lado. Compara los resultados antes y después de cambiarlo.</p>
+      <div class="lab-linea"><label for="lado_recae">La ley lo pone sobre</label>
+        <select id="lado_recae"><option value="vendedores">los vendedores</option><option value="compradores">los compradores</option></select></div>
+      <div id="ladoAviso" class="warning" role="status" aria-live="polite" style="display:none;margin-top:12px;"></div>
+      <div class="grid" style="margin-top:12px;">
+        <div>
+          <svg id="ladoChart" viewBox="0 0 760 440" role="img" aria-labelledby="ladoChartT ladoChartD"><title id="ladoChartT">La curva que mueve la ley</title><desc id="ladoChartD"></desc></svg>
+          <div class="legend" style="margin-top:8px;">
+            <span><i class="swatch" style="background:#355cde"></i> Demanda</span><span><i class="swatch" style="background:#c2410c"></i> Oferta</span>
+            <span><i class="swatch" style="background:#6d28d9"></i> Curva que mueve la ley (trazo largo)</span>
+            <span><i class="swatch" style="background:rgba(183,121,31,.55)"></i> G: flujo fiscal</span><span><i class="swatch" style="background:rgba(217,79,59,.5)"></i> Pérdida de eficiencia</span></div>
+        </div>
+        <div aria-live="polite">
+          <div class="elec-tabla"><table class="lab-num">
+            <caption class="elec-oculto">Precios, cantidad y cuentas, sin intervención, si la ley recae en los vendedores y si recae en los compradores</caption>
+            <thead><tr><th scope="col">Resultado</th><th scope="col">Sin intervención</th><th scope="col">Sobre los vendedores</th><th scope="col">Sobre los compradores</th></tr></thead><tbody id="ladoCuentas"></tbody></table></div>
+          <p class="output" id="ladoIncidencia" style="margin-top:10px;"></p>
+          <p id="ladoLectura" class="callout" style="margin-top:12px;"></p>
+        </div>
+      </div>
+      <details class="elec-marco">
+        <summary>Marco teórico · quién entera y quién paga (Mankiw, 2021, cap. 6)</summary>
+        <div class="body">
+          <p>La ley dice quién le entrega el dinero al Estado. El mercado decide cómo se reparte. En los dos casos Pc − Pp es igual a la cuña, y hay una sola cantidad que lo permite.</p>
+          <p>Con curvas lineales y ventas positivas, el comprador absorbe la fracción <b>d/(b + d)</b> y el vendedor <b>b/(b + d)</b>: carga más el lado que menos cambia su cantidad cuando cambia el precio. Son pendientes, no elasticidades: la elasticidad depende además del punto en que se mida.</p>
+          <p><b>Límites.</b> Supone competencia, cumplimiento completo y ningún daño a terceros. Sin esos supuestos, la cuenta es otra.</p>
+          <p class="note">Referencia: Mankiw, N. G. (2021). <i>Principles of Economics</i> (9.ª ed.), capítulo 6.</p>
+        </div>
+      </details>
     </div>
   </div>
 </section>
@@ -2929,7 +3029,7 @@ function applyTeachingMode(mode) {
 
   // Paneles cuyo display no es reescrito por sus render functions en cada ciclo:
   // se controlan directamente aquí.
-  ['simRespecPanel', 'simElastApplied', 'simElastInterp', 'elecLectura', 'asigLectura', 'flujoLectura', 'flujoSueldoLectura', 'vcLectura', 'insLectura'].forEach(id => {
+  ['simRespecPanel', 'simElastApplied', 'simElastInterp', 'elecLectura', 'asigLectura', 'flujoLectura', 'flujoSueldoLectura', 'vcLectura', 'insLectura', 'asgLectura', 'ladoLectura', 'apuLectura'].forEach(id => {
     const el = $(id);
     if (el) el.style.display = evalMode ? 'none' : '';
   });
@@ -6372,6 +6472,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
 <!-- Laboratorios L4 a L7: cada uno en su archivo, sobre shared/mercalab-lab.js. -->
 <script src="shared/mercalab-ventaja.js"></script>
 <script src="shared/mercalab-comercio.js"></script>
+<script src="shared/mercalab-intervenciones.js"></script>
 <script>
 /* ================================================================
    «RESUELVE PRIMERO» (§7.1 del encargo)
@@ -6432,7 +6533,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
         { clave: 'Qo', etiqueta: 'Qo: cantidad ofrecida al precio regulado',
           valor: function () { return M.cantidadOfrecida({ c: num('preg_C'), d: num('preg_D') }, num('preg_Preg')); } }
       ],
-      ocultar: ['pregNoEffect', 'pregResults', 'pregWelfareRow']
+      ocultar: ['pregNoEffect', 'pregResults', 'pregWelfareRow', 'asgCantidades', 'asgCuentas', 'asgLectura', 'asgChartD', 'apuRes']
     },
     impuestos: {
       ambito: 'imp-panel', ruta: 'intervenciones', panel: 'impuestos', nombre: 'Impuestos y subsidios',
@@ -6441,7 +6542,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
         { clave: 'Pp', etiqueta: 'Pp: precio que recibe el productor', valor: V('imp', 'Pp') },
         { clave: 'Q', etiqueta: 'Cantidad transada con el impuesto o el subsidio', valor: V('imp', 'Qt') }
       ],
-      ocultar: ['impResults', 'impWelfareRow', 'impVerification']
+      ocultar: ['impResults', 'impWelfareRow', 'impVerification', 'ladoCuentas', 'ladoIncidencia', 'ladoLectura', 'ladoChartD']
     },
     comercio: {
       ambito: 'ci-panel', nombre: 'Comercio Internacional',
@@ -6658,6 +6759,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       if (typeof monto === 'number') poner('imp_amount', monto);
       window.updateImpuesto();
     }
+    if (window.MercaLabIntervenciones) window.MercaLabIntervenciones.aplicarURL(v);
   }
 
   function aplicarComercio(v) {
@@ -6741,6 +6843,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
         };
         var preg = leerNum('preg_Preg');
         if (isFinite(preg)) reg.Preg = preg;
+        if (window.MercaLabIntervenciones) Object.assign(reg, window.MercaLabIntervenciones.valoresURL('precios'));
         return reg;
       }
       var fis = {
@@ -6751,6 +6854,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       var monto = leerNum('imp_amount');
       var esSub = $('imp_type_sub') && $('imp_type_sub').checked;
       if (isFinite(monto) && monto > 0) fis[esSub ? 's' : 't'] = monto;
+      if (window.MercaLabIntervenciones) Object.assign(fis, window.MercaLabIntervenciones.valoresURL('impuestos'));
       return fis;
     }
     if (ruta === 'eleccion') return window.MercaLabEleccion.valoresURL();

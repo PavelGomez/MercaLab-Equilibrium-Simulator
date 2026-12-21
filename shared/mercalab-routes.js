@@ -37,6 +37,7 @@
   var INTERCEPTO = { min: -1e9, max: 1e9 };      // a, c
   var PRECIO = { min: 0, max: 1e9 };
   var MONTO = { min: 1e-9, max: 1e9 };           // impuesto o subsidio, > 0
+  var PORCENTAJE = { min: 0, max: 100 };
   var CAMBIO = { min: -1e9, max: 1e9 };          // ΔP de la elasticidad por tramos
   var COEF = { min: -1e6, max: 1e6 };            // coeficientes del Simulador
   var EXOGENA = { min: -1e9, max: 1e9 };
@@ -114,6 +115,12 @@
         panel: opcion(['precios', 'impuestos']),
         tipo: opcion(['max', 'min']),
         conoce: opcion(['si', 'no']),
+        // §7.3: quién se queda con las unidades. prob va en puntos porcentuales.
+        asigna: opcion(['eficiente', 'fila', 'sorteo', 'reventa', 'sancion']),
+        prob: num(PORCENTAJE), multa: num(MONTO), sancion: opcion(['multa', 'costo']), respaldo: opcion(['sorteo', 'eficiente']),
+        mercado: opcion(['bienes', 'laboral']),
+        // §7.4: a quién le cobra la ley.
+        recae: opcion(['vendedores', 'compradores']),
         resuelve: bandera()
       }
     },

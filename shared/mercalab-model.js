@@ -758,6 +758,100 @@
       triProduccion: triProd, triConsumo: triCons, rectangulo: base };
   }
 
+  // ── Precio regulado: quién se queda con las unidades (§7.3) ────────
+  /**
+   * o: { tipo: 'max' | 'min', P,
+   *      regla: 'eficiente' | 'fila' | 'sorteo' | 'reventa' | 'sancion',
+   *      prob (0 a 1), multa,      sanción esperada por unidad k = prob · multa
+   *      sancion: 'multa' (la recibe el Estado) | 'costo' (recursos gastados)
+   *      respaldo: 'sorteo' | 'eficiente'   qué pasa si la sanción frena la reventa
+   *      conoce: true si se prepara contra pedido (solo con precio mínimo) }
+   *
+   * En la reventa, intermediarios obtienen todas las unidades al precio
+   * regulado. BS = EC + EP + revendedores + Estado; el tiempo de fila, el costo
+   * real de una sanción y las unidades preparadas de más no son de nadie.
+   */
+  function precioRegulado(r, o) {
+    var eq = equilibrio(r);
+    if (!eq.ok) return eq;
+    if (eq.P <= 0 || eq.Q <= 0) return mal('El mercado debe tener un precio y una cantidad de equilibrio mayores que cero.');
+    if (!o || !esFinito(o.P) || o.P < 0) return mal('El precio regulado debe ser un número mayor o igual que cero.');
+    var techo = o.tipo !== 'min', vincula = techo ? o.P < eq.P * (1 - EPS) : o.P > eq.P * (1 + EPS);
+    var P = vincula ? o.P : eq.P;
+    var Qd = vincula ? Math.max(0, cantidadDemandada(r, P)) : eq.Q, Qo = vincula ? Math.max(0, cantidadOfrecida(r, P)) : eq.Q;
+    var ventas = Math.min(Qd, Qo);
+    var ecEq = excedenteConsumidor(r, eq.P, eq.Q).EC, epEq = excedenteProductor(r, eq.P, eq.Q).EP;
+    var ecEf = ventas > 0 ? excedenteConsumidor(r, P, ventas).EC : 0, ep = ventas > 0 ? excedenteProductor(r, P, ventas).EP : 0;
+    var out = { ok: true, tipo: techo ? 'max' : 'min', vincula: vincula, P: P, Qd: Qd, Qo: Qo, ventas: ventas,
+      equilibrio: { P: eq.P, Q: eq.Q, EC: ecEq, EP: epEq, BS: ecEq + epEq }, comprasPerdidas: eq.Q - ventas,
+      EC: ecEf, EP: ep, revendedores: 0, estado: 0, tiempo: 0, malaAsignacion: 0, costoSancion: 0, costoExtra: 0,
+      ECeficiente: ecEf, perdidaCantidad: ecEq + epEq - ecEf - ep };
+    if (techo) {
+      out.faltan = Qd - Qo;
+      out.Pn = ventas > 0 ? precioDemanda(r, ventas) : eq.Pmax;       // lo que pagaría quien valora la última unidad
+      out.brecha = vincula ? out.Pn - P : 0;
+      out.renta = out.brecha * ventas;
+      var regla = o.regla || 'eficiente', k = 0;
+      if (['eficiente', 'fila', 'sorteo', 'reventa', 'sancion'].indexOf(regla) < 0) return mal('Esa regla de asignación no existe.');
+      if (regla === 'sancion') {
+        if (!esFinito(o.prob) || o.prob < 0 || o.prob > 1) return mal('La probabilidad de la sanción debe estar entre 0 y 100 %.');
+        if (!esFinito(o.multa) || o.multa < 0) return mal('La multa debe ser un número mayor o igual que cero.');
+        k = o.prob * o.multa;
+      }
+      out.regla = regla; out.k = k;
+      out.hayReventa = vincula && ventas > 0 && (regla === 'reventa' || regla === 'sancion' && out.brecha > k && !cerca(out.brecha, k));
+      out.asignacion = out.hayReventa ? 'reventa' : regla === 'sancion' ? (o.respaldo === 'eficiente' ? 'eficiente' : 'sorteo') : regla === 'reventa' ? 'eficiente' : regla;
+      if (out.asignacion === 'fila') { out.tiempo = out.renta; out.EC = ecEf - out.tiempo; }
+      if (out.asignacion === 'sorteo') { out.malaAsignacion = out.renta / 2; out.EC = ecEf - out.malaAsignacion; }
+      if (out.hayReventa) {
+        out.EC = ecEf - out.renta;
+        out.revendedores = (out.brecha - k) * ventas;
+        if (o.sancion === 'costo') out.costoSancion = k * ventas; else out.estado = k * ventas;
+      }
+    } else {
+      out.sobran = Qo - Qd;
+      out.sinVentaPorDemanda = eq.Q - Qd; out.sinVentaPorOferta = Qo - eq.Q;
+      out.gasto = P * ventas; out.gastoInicial = eq.P * eq.Q;
+      out.preparadas = vincula && o.conoce === false ? Qo : ventas;
+      // Costo de lo preparado y no vendido: área bajo la oferta entre ventas y preparadas.
+      var costo = function (q) { var x = Math.max(0, q - r.c), z = Math.max(0, -r.c); return (x * x - z * z) / (2 * r.d); };
+      out.costoExtra = costo(out.preparadas) - costo(ventas);
+      out.EP = ep - out.costoExtra;
+    }
+    out.BS = out.EC + out.EP + out.revendedores + out.estado;
+    out.dEC = out.EC - ecEq; out.dEP = out.EP - epEq; out.perdida = out.equilibrio.BS - out.BS;
+    return out;
+  }
+
+  // ── Cuña fiscal según a quién le cobra la ley (§7.4) ───────────────
+  /**
+   * o: { tipo: 'impuesto' | 'subsidio', monto, recaeEn: 'oferta' | 'demanda' }
+   * Resuelve el mercado con la curva que la ley mueve. Con la oferta, el precio
+   * del mercado es el que paga el comprador; con la demanda, el que recibe el
+   * vendedor. El otro sale restando la cuña.
+   */
+  function cuna(r, o) {
+    var eq = equilibrio(r);
+    if (!eq.ok) return eq;
+    if (eq.P <= 0 || eq.Q <= 0) return mal('El mercado debe tener un precio y una cantidad de equilibrio mayores que cero.');
+    if (!o || !esFinito(o.monto) || o.monto < 0) return mal('El monto debe ser un número mayor o igual que cero.');
+    var t = (o.tipo === 'subsidio' ? -1 : 1) * o.monto, enOferta = o.recaeEn !== 'demanda';
+    var movida = enOferta ? { a: r.a, b: r.b, c: r.c - r.d * t, d: r.d } : { a: r.a - r.b * t, b: r.b, c: r.c, d: r.d };
+    var m = equilibrio(movida);
+    var Pc = enOferta ? m.P : m.P + t, Pv = enOferta ? m.P - t : m.P, Q = m.Q;
+    // Impuesto que cierra el mercado, o subsidio que lleva un precio bajo cero.
+    if (Q <= EPS * eq.Q) return mal('Con ese impuesto no se vende ninguna unidad: el monto supera la distancia entre lo máximo que pagaría el primer comprador y lo mínimo que aceptaría el primer vendedor.');
+    if (Pc < -EPS || Pv < -EPS) return mal('Con ese monto uno de los dos precios sería negativo.');
+    Pc = Math.max(0, Pc); Pv = Math.max(0, Pv);
+    var ec = excedenteConsumidor(r, Pc, Q), ep = excedenteProductor(r, Pv, Q);
+    if (!ec.ok) return ec;
+    if (!ep.ok) return ep;
+    var ecEq = excedenteConsumidor(r, eq.P, eq.Q).EC, epEq = excedenteProductor(r, eq.P, eq.Q).EP, G = t * Q;
+    return { ok: true, equilibrio: { P: eq.P, Q: eq.Q, EC: ecEq, EP: epEq, BS: ecEq + epEq }, recaeEn: enOferta ? 'oferta' : 'demanda',
+      movida: movida, t: t, Pc: Pc, Pv: Pv, Q: Q, G: G, EC: ec.EC, EP: ep.EP, BS: ec.EC + ep.EP + G,
+      perdida: ecEq + epEq - ec.EC - ep.EP - G, parteComprador: r.d / (r.b + r.d), parteVendedor: r.b / (r.b + r.d) };
+  }
+
   return {
     VERSION: VERSION,
     validarRectas: validarRectas,
@@ -782,6 +876,8 @@
     asignacion: asignacion,
     flujoCircular: flujoCircular,
     recorridoSueldo: recorridoSueldo,
+    precioRegulado: precioRegulado,
+    cuna: cuna,
     comercio: comercio,
     ventajaComparativa: ventajaComparativa
   };
