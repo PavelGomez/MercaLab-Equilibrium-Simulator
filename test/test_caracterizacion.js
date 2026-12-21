@@ -211,7 +211,8 @@ describe('navegación: ids, alias y modo de enseñanza', () => {
   // (§6). Los ids anteriores no cambian. Orden del DOM: la barra y después
   // los menús de Fundamentos y Mercados.
   // Fase 3: con L4, Comercio pasa a ser un grupo de dos pestañas.
-  const PESTANAS = ['inicio', 'marco-teorico', 'eleccion', 'asignacion', 'flujo',
+  // Fase 6: L6 entra como pestaña directa del grupo «Fallas de mercado».
+  const PESTANAS = ['inicio', 'externalidades', 'marco-teorico', 'eleccion', 'asignacion', 'flujo',
                     'simulador', 'comparador', 'excedentes', 'intervenciones', 'casos', 'cadenas', 'ventaja', 'comercio'];
   const GRUPOS = { fundamentos: ['eleccion', 'asignacion', 'flujo'],
     mercados: ['simulador', 'comparador', 'excedentes', 'intervenciones', 'casos', 'cadenas'],
@@ -238,7 +239,7 @@ describe('navegación: ids, alias y modo de enseñanza', () => {
 
   test('grupos (§6): cada pestaña queda a dos clics como máximo', () => {
     const barra = [...ml.document.querySelectorAll('nav[aria-label="Secciones de MercaLab"] > button')].map((b) => b.dataset.target || 'grupo:' + b.dataset.grupo);
-    assert.deepEqual(barra, ['inicio', 'grupo:fundamentos', 'grupo:mercados', 'grupo:comercio', 'marco-teorico']);
+    assert.deepEqual(barra, ['inicio', 'grupo:fundamentos', 'grupo:mercados', 'grupo:comercio', 'externalidades', 'marco-teorico']);
     for (const [grupo, ids] of Object.entries(GRUPOS)) {
       const g = ml.document.querySelector(`.nav-grupo[data-grupo="${grupo}"]`);
       const menu = ml.document.getElementById(g.getAttribute('aria-controls'));
@@ -319,7 +320,7 @@ describe('navegación: ids, alias y modo de enseñanza', () => {
 
   test('las subpestañas de Intervenciones siguen alternando', () => {
     const subtabs = [...ml.document.querySelectorAll('.subtab')].map((b) => b.dataset.subtarget);
-    assert.deepEqual(subtabs, ['preg-panel', 'imp-panel', 'ci-panel', 'ins-panel']);
+    assert.deepEqual(subtabs, ['preg-panel', 'imp-panel', 'ext-panel', 'bp-panel', 'ci-panel', 'ins-panel']);
     ml.document.querySelector('.subtab[data-subtarget="imp-panel"]').click();
     assert.ok(ml.document.getElementById('imp-panel').classList.contains('active'));
     assert.equal(ml.document.getElementById('preg-panel').classList.contains('active'), false);

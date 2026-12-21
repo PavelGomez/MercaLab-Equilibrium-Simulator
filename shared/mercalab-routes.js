@@ -49,6 +49,7 @@
   var PEDIDO = { min: 1e-6, max: 1e9 };         // > 0
   var CANTIDAD = { min: 0, max: 1e9 };
   var UNIDADES = { min: 1e-6, max: 1e9 };       // K > 0
+  var USUARIOS = { min: 1, max: 1e6 };          // L6: personas de un tipo
   var FRACCION = { min: 0, max: 1 };            // θ
   var CUENTA = { min: 0, max: 1e15 };           // Y, C, G, X, M y el sueldo
   var CUENTA_SIGNO = { min: -1e15, max: 1e15 }; // I, T, S (pueden ser negativas)
@@ -71,6 +72,10 @@
     b0: num(COEF), b1: num(COEF), b2: num(COEF), b3: num(COEF), b4: num(COEF),
     Pi: num(EXOGENA), Tec: num(EXOGENA), N: num(EXOGENA)
   };
+
+  // L6: hasta cinco tipos de usuarios de un bien público.
+  var TIPOS = {};
+  [1, 2, 3, 4, 5].forEach(function (i) { TIPOS['n' + i] = num(USUARIOS); TIPOS['alfa' + i] = num(POR_HORA); TIPOS['beta' + i] = num(POR_HORA); });
 
   function mezclar() {
     var fuera = {};
@@ -117,7 +122,7 @@
         conoce: opcion(['si', 'no']),
         // §7.3: quién se queda con las unidades. prob va en puntos porcentuales.
         asigna: opcion(['eficiente', 'fila', 'sorteo', 'reventa', 'sancion']),
-        prob: num(PORCENTAJE), multa: num(MONTO), sancion: opcion(['multa', 'costo']), respaldo: opcion(['sorteo', 'eficiente']),
+        prob: num(PORCENTAJE), multa: num(CANTIDAD), sancion: opcion(['multa', 'costo']), respaldo: opcion(['sorteo', 'eficiente']),
         mercado: opcion(['bienes', 'laboral']),
         // §7.4: a quién le cobra la ley.
         recae: opcion(['vendedores', 'compradores']),
@@ -176,6 +181,21 @@
         ejemplo: opcion(['predios', 'ricardo', 'estudiantes']),
         resuelve: bandera()
       }
+    },
+    // L6 Externalidades y bienes públicos. e y monto van sin signo: el tipo de
+    // efecto y la medida se eligen aparte. En panel=publico, cada tipo i trae
+    // n_i usuarios, alfa_i (valor de la primera unidad) y beta_i (lo que baja).
+    externalidades: {
+      curso: CURSO,
+      propios: mezclar({
+        panel: opcion(['terceros', 'publico']),
+        efecto: opcion(['dano', 'beneficio']), e: num(CANTIDAD),
+        medida: opcion(['ninguna', 'corrige', 'impuesto', 'subsidio']), monto: num(CANTIDAD), q: num(CANTIDAD),
+        k: num(POR_HORA), h: num(CANTIDAD),
+        excluye: opcion(['no', 'si']), usuarios: num(CANTIDAD), capacidad: num(CANTIDAD),
+        ejemplo: opcion(['generadora', 'huerto', 'descargas', 'barrio', 'plaza']),
+        resuelve: bandera()
+      }, TIPOS)
     },
     comercio: {
       // La pestaña muestra la forma inversa, pero la URL va en la notación del
