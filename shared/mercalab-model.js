@@ -963,6 +963,66 @@
     return { ok: true, rival: rival, excluye: !!excluye, clase: rival ? (excluye ? 'privado' : 'comun') : (excluye ? 'club' : 'publico') };
   }
 
+  // ── L7 · Empresa y costos ──────────────────────────────────────────
+  /**
+   * Q(L) = A·L² − B·L³ entre 0 y 2A/(3B), donde el producto llega a su máximo.
+   * o: { A, B, P, w, CF, sueldo, capital   costos de oportunidad por día
+   *      cupo      máximo que se puede vender (opcional)
+   *      jornadas  'enteras' | 'divisibles'
+   *      L         contratación que se quiere evaluar (opcional) }
+   *
+   * No basta igualar P·PMg con w: esa ecuación tiene dos raíces y la menor es
+   * el peor punto cercano. Se comparan la raíz mayor, los extremos y no operar.
+   */
+  function empresa(o) {
+    if (!esFinito(o.A) || o.A <= 0 || !esFinito(o.B) || o.B <= 0) return mal('A y B deben ser números mayores que cero.');
+    if (!esFinito(o.P) || o.P < 0) return mal('El precio debe ser un número mayor o igual que cero.');
+    if (!esFinito(o.w) || o.w < 0) return mal('Escribe el pago por jornada: el laboratorio no supone uno.');
+    if (!esFinito(o.CF) || o.CF < 0) return mal('El costo fijo debe ser un número mayor o igual que cero.');
+    var sueldo = o.sueldo || 0, capital = o.capital || 0;
+    if (!esFinito(sueldo) || sueldo < 0 || !esFinito(capital) || capital < 0) return mal('Los costos de oportunidad deben ser números mayores o iguales que cero.');
+    var hayCupo = o.cupo !== null && o.cupo !== undefined;
+    if (hayCupo && (!esFinito(o.cupo) || o.cupo < 0)) return mal('El máximo que se puede vender debe ser un número mayor o igual que cero.');
+    var A = o.A, B = o.B, w = o.w, Lmax = 2 * A / (3 * B), enteras = o.jornadas !== 'divisibles';
+    if (enteras && Lmax < 1) return mal('Con jornadas enteras no cabe ninguna antes del máximo físico. Prueba con jornadas divisibles.');
+    var hayL = o.L !== null && o.L !== undefined;
+    if (hayL && (!esFinito(o.L) || o.L < 0 || o.L > Lmax * (1 + EPS))) return mal('Las jornadas deben estar entre 0 y ' + String(Math.round(Lmax * 100) / 100).replace('.', ',') + ', donde el producto llega a su máximo.');
+    if (hayL && enteras && Math.floor(o.L) !== o.L) return mal('Escribe una cantidad entera de jornadas, o elige jornadas divisibles.');
+    var Q = function (L) { return A * L * L - B * L * L * L; };
+    var pmg = function (L) { return Math.max(0, 2 * A * L - 3 * B * L * L); };
+    var en = function (L) {                                     // todas las cuentas de una contratación
+      var q = Q(L), vende = hayCupo ? Math.min(q, o.cupo) : q, ingreso = o.P * vende, CV = w * L, con = q > 0, m = pmg(L);
+      return { L: L, Q: q, vende: vende, PMe: L > 0 ? A * L - B * L * L : null, PMg: m, dQ: L >= 1 ? q - Q(L - 1) : null,
+        ingreso: ingreso, CV: CV, CT: o.CF + CV, CFMe: con ? o.CF / q : null, CVMe: con ? CV / q : null, CMe: con ? (o.CF + CV) / q : null,
+        CMg: m > 1e-9 * A * Lmax ? w / m : null, contribucion: ingreso - CV, contable: ingreso - CV - o.CF, economico: ingreso - CV - o.CF - sueldo - capital };
+    };
+    // Candidatos continuos: raíz mayor de P·PMg = w, tope de ventas, máximo físico y no operar.
+    var c = [0, Lmax], disc = o.P > 0 ? 4 * A * A - 12 * B * w / o.P : -1;
+    if (disc >= 0) c.push((2 * A + Math.sqrt(disc)) / (6 * B));
+    if (hayCupo && o.cupo < Q(Lmax)) {
+      var lo = 0, hi = Lmax;
+      for (var i = 0; i < 200; i++) { var m = (lo + hi) / 2; if (Q(m) < o.cupo) lo = m; else hi = m; }
+      var Lc = Math.abs(hi - Math.round(hi)) < 1e-9 * Math.max(1, hi) ? Math.round(hi) : hi;
+      c.push(Lc);
+    }
+    if (enteras) c = c.reduce(function (l, x) { var r = Math.round(x); if (Math.abs(x - r) < 1e-9 * Math.max(1, x)) return l.concat([r]); return l.concat([Math.floor(x), Math.ceil(x)]); }, []).filter(function (x) { return x <= Lmax * (1 + EPS); });
+    var escala = Math.max(1, o.P * Q(Lmax), w * Lmax);
+    var mejor = en(0);
+    c.slice().sort(function (x, y) { return x - y; }).forEach(function (x) { var k = en(x); if (k.contribucion > mejor.contribucion + 1e-10 * escala) mejor = k; });
+    // Empate con no operar: el precio iguala el mínimo del costo variable medio.
+    var activo = c.map(en).filter(function (k) { return k.L > 0; }).sort(function (x, y) { return y.contribucion - x.contribucion; })[0];
+    var empate = !!activo && mejor.L === 0 && activo.Q > 0 && Math.abs(activo.contribucion) <= 1e-9 * escala;
+    var elegida = hayL ? en(o.L) : empate ? activo : mejor;
+    var signo = function (x) { return Math.abs(x) <= 1e-9 * escala ? 0 : x > 0 ? 1 : -1; };
+    var oportunidad = sueldo + capital, base = empate ? activo : mejor;
+    return { ok: true, Lmax: Lmax, Qmax: Q(Lmax), LpmgMax: A / (3 * B), pmgMax: A * A / (3 * B), LpmeMax: A / (2 * B), pmeMax: A * A / (4 * B),
+      minCVMe: 4 * B * w / (A * A), Q: Q, pmg: pmg, en: en, optimo: mejor, empate: empate, elegida: elegida, propia: hayL,
+      parar: -o.CF, oportunidad: oportunidad,
+      hoy: empate ? 'indiferente' : mejor.L > 0 ? 'abrir' : 'suspender',
+      vence: ['salir', 'indiferente', 'renovar'][signo(base.economico) + 1],
+      fijoUmbral: Math.max(0, base.contribucion) - oportunidad };
+  }
+
   return {
     VERSION: VERSION,
     validarRectas: validarRectas,
@@ -989,6 +1049,7 @@
     recorridoSueldo: recorridoSueldo,
     precioRegulado: precioRegulado,
     cuna: cuna,
+    empresa: empresa,
     externalidad: externalidad,
     bienPublico: bienPublico,
     clasificarBien: clasificarBien,

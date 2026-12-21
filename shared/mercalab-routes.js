@@ -197,6 +197,17 @@
         resuelve: bandera()
       }, TIPOS)
     },
+    // L7 Empresa y costos. Todo en pesos y por día. L es la contratación que se
+    // quiere evaluar; sin ella se muestra la que deja más.
+    empresa: {
+      propios: {
+        A: num(POR_HORA), B: num(POR_HORA), P: num(PRECIO), w: num(PRECIO), CF: num(PRECIO),
+        sueldo: num(PRECIO), capital: num(PRECIO), cupo: num(CANTIDAD), L: num(CANTIDAD),
+        jornadas: opcion(['enteras', 'divisibles']),
+        ejemplo: opcion(['vina', 'panaderia', 'taller']),
+        resuelve: bandera()
+      }
+    },
     comercio: {
       // La pestaña muestra la forma inversa, pero la URL va en la notación del
       // curso, como manda el §4. La conversión la hace mercalab-model.
