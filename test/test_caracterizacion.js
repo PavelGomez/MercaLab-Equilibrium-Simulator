@@ -210,10 +210,12 @@ describe('navegación: ids, alias y modo de enseñanza', () => {
   // Fase 1: se suman L1, L2 y L3 (§6.1 a §6.3) y la navegación por grupos
   // (§6). Los ids anteriores no cambian. Orden del DOM: la barra y después
   // los menús de Fundamentos y Mercados.
-  const PESTANAS = ['inicio', 'comercio', 'marco-teorico', 'eleccion', 'asignacion', 'flujo',
-                    'simulador', 'comparador', 'excedentes', 'intervenciones', 'casos', 'cadenas'];
+  // Fase 3: con L4, Comercio pasa a ser un grupo de dos pestañas.
+  const PESTANAS = ['inicio', 'marco-teorico', 'eleccion', 'asignacion', 'flujo',
+                    'simulador', 'comparador', 'excedentes', 'intervenciones', 'casos', 'cadenas', 'ventaja', 'comercio'];
   const GRUPOS = { fundamentos: ['eleccion', 'asignacion', 'flujo'],
-    mercados: ['simulador', 'comparador', 'excedentes', 'intervenciones', 'casos', 'cadenas'] };
+    mercados: ['simulador', 'comparador', 'excedentes', 'intervenciones', 'casos', 'cadenas'],
+    comercio: ['ventaja', 'comercio'] };
 
   test('las pestañas existen con sus ids, también las anteriores', () => {
     const botones = [...ml.document.querySelectorAll('.tab')].map((b) => b.dataset.target);
@@ -236,7 +238,7 @@ describe('navegación: ids, alias y modo de enseñanza', () => {
 
   test('grupos (§6): cada pestaña queda a dos clics como máximo', () => {
     const barra = [...ml.document.querySelectorAll('nav[aria-label="Secciones de MercaLab"] > button')].map((b) => b.dataset.target || 'grupo:' + b.dataset.grupo);
-    assert.deepEqual(barra, ['inicio', 'grupo:fundamentos', 'grupo:mercados', 'comercio', 'marco-teorico']);
+    assert.deepEqual(barra, ['inicio', 'grupo:fundamentos', 'grupo:mercados', 'grupo:comercio', 'marco-teorico']);
     for (const [grupo, ids] of Object.entries(GRUPOS)) {
       const g = ml.document.querySelector(`.nav-grupo[data-grupo="${grupo}"]`);
       const menu = ml.document.getElementById(g.getAttribute('aria-controls'));

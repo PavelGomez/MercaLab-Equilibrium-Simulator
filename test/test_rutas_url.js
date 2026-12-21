@@ -321,10 +321,10 @@ describe('cableado con index.html', () => {
     const ml = await abrirMercaLab({ silenciar: true });
     try {
       const botones = [...ml.document.querySelectorAll('.ml-enlace')];
-      assert.equal(botones.length, 9, 'uno por pestaña con parámetros');
+      assert.equal(botones.length, 10, 'uno por pestaña con parámetros');
       assert.deepEqual(
         botones.map((b) => b.dataset.ruta),
-        ['eleccion', 'asignacion', 'flujo', 'simulador', 'comparador', 'excedentes', 'intervenciones', 'intervenciones', 'comercio'],
+        ['eleccion', 'asignacion', 'flujo', 'simulador', 'comparador', 'excedentes', 'intervenciones', 'intervenciones', 'ventaja', 'comercio'],
       );
 
       for (const boton of botones) {

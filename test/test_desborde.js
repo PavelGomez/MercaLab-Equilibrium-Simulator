@@ -96,7 +96,7 @@ describe('desborde · MercaLab', () => {
     ml = await abrirMercaLab({ silenciar: true });
     const w = ml.window;
     // Que se dibuje todo lo que crea tablas o gráficos al abrir su pestaña.
-    for (const id of ['eleccion', 'asignacion', 'flujo', 'simulador', 'comparador', 'excedentes', 'intervenciones', 'comercio', 'casos', 'marco-teorico', 'cadenas']) w.activateTab(id);
+    for (const id of ['eleccion', 'asignacion', 'flujo', 'simulador', 'comparador', 'excedentes', 'intervenciones', 'ventaja', 'comercio', 'casos', 'marco-teorico', 'cadenas']) w.activateTab(id);
     const dP = ml.document.getElementById('sim_tramDP');
     dP.value = '5'; dP.dispatchEvent(new w.Event('input', { bubbles: true }));
     ml.document.querySelectorAll('details').forEach((d) => { d.open = true; });

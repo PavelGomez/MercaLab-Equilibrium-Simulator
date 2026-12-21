@@ -60,6 +60,7 @@ const PESTANAS = [
   { clave: 'precios', esperados: () => [60, 30], hash: '#/intervenciones?panel=precios&a=100&b=2&c=10&d=1&Preg=20&tipo=max', ambito: 'preg-panel', cifra: 'pregResults', grafico: 'pregChart' },
   { clave: 'impuestos', esperados: (v) => [v.imp.Pc, v.imp.Pp, v.imp.Qt], hash: '#/intervenciones?panel=impuestos&a=100&b=2&c=10&d=1&t=6', ambito: 'imp-panel', cifra: 'impResults', grafico: 'impChart' },
   { clave: 'comercio', esperados: (v) => [v.ci.flujo, v.ci.bienestar], hash: '#/comercio', ambito: 'comercio', cifra: 'ci_kFlow', grafico: 'ci_chart' },
+  { clave: 'ventaja', esperados: (v) => [v.ventaja.co1, v.ventaja.co2], hash: '#/ventaja', ambito: 'ventaja', cifra: 'vcCostos', grafico: 'vcChart' },
   { clave: 'eleccion', esperados: (v) => [v.eleccion.Xmax, v.eleccion.Ymax], hash: '#/eleccion', ambito: 'eleccion', cifra: 'elecXmax', grafico: 'elecChart' },
   { clave: 'asignacion', esperados: (v) => [v.asignacion.Pstar, v.asignacion.exceso, v.asignacion.horas], hash: '#/asignacion', ambito: 'asignacion', cifra: 'asigPstar', grafico: 'asigChart' },
   { clave: 'flujo', esperados: (v) => [v.flujo.filtraciones, v.flujo.inyecciones], hash: '#/flujo', ambito: 'flujo', cifra: 'flujoFiltraciones', grafico: 'flujoChart' },
