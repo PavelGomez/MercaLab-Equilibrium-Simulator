@@ -29,6 +29,10 @@
  *   - Cada fuente trae autor, fecha, título, URL, referencia APA y
  *     localizador. Las claves en mayúsculas son las del dictamen; las demás,
  *     de la búsqueda anterior (FUENTES_CONSULTA).
+ *   - Desde el Ciclo 7 el mini caso trae `escena` (pedido del profesor del
+ *     21-12-2026): ficha, voces, decisión, esquema de antes y después, y tres
+ *     respuestas que distinguen opinar, describir y razonar. Los personajes son
+ *     imaginados y la página lo dice; `observa` separa lo documentado.
  *   - El estado sigue «por_verificar» hasta que el profesor lo cambie.
  *
  * UMD: window.MercaLabAndamiaje en el navegador y module.exports en Node.
@@ -79,6 +83,19 @@
     ['narracion', 'La narración completa'],
     ['limites', 'Los límites del modelo'],
   ];
+  // La pregunta que abre cada parte del análisis. Son las mismas en todos los ciclos.
+  var PREGUNTAS_PARTES = {
+    observa: '¿Qué está documentado, qué es opinión y qué no se sabe?',
+    modelo: '¿Con qué marco ordeno estos hechos, y por qué este y no otro?',
+    lectura: '¿Cómo traduzco la historia al modelo?',
+    efectos: '¿Qué ocurre después, y por qué cada paso lleva al siguiente?',
+    narracion: '¿Puedo contarlo entero, sin saltos, a alguien que no estuvo?',
+    limites: '¿Qué queda afuera y qué dato me haría cambiar de conclusión?',
+  };
+  // La ficha con que se abre la escena de los mini casos 7 en adelante.
+  var FICHA = [['sector', 'Sector'], ['lugar', 'Lugar'], ['momento', 'Momento'], ['cambio', 'Qué cambió'], ['decide', 'Quién decide']];
+  var RESPUESTAS = [['opinar', 'Opinar'], ['describir', 'Describir'], ['razonar', 'Razonar con un modelo']];
+  var ESCENA_IMAGINADA = 'Los personajes de esta escena y lo que dicen son imaginados. El análisis separa lo que está documentado.';
   var LECTURA = [['cambio', 'Qué cambió'], ['componente', 'Qué parte del modelo afecta'], ['direccion', 'En qué dirección'], ['supuestos', 'Qué suponemos constante']];
 
   var CICLOS = {
@@ -733,7 +750,7 @@
       },
       mini_caso: {
         titulo: '¿Hasta dónde llega un flete más barato?',
-        epoca: 'Caldera, 1851',
+        epoca: 'Caldera y Copiapó, 1851',
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
@@ -747,6 +764,8 @@
           },
         },
         verificar: [
+          { afirmacion: 'El movimiento de carga de Copiapó en esos años dependía de la minería de la plata y del transporte en mulas y carretas.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'En Monte Amargo había que traspasar la carga del tren a los animales para seguir a Copiapó.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
           { afirmacion: 'En julio de 1851, el primer tramo del ferrocarril que salía de Caldera llegaba a Monte Amargo.', respaldo: 'confirma', fuentes: ['MCH'] },
           { afirmacion: 'La vía se extendió después hacia Copiapó: el primer tramo y el recorrido completo son hechos distintos.', respaldo: 'confirma', fuentes: ['MCH'] },
           { afirmacion: 'El flete bajó para la carga que usó el primer tramo.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente documenta el tramo y la fecha, no una tarifa. El relato lo plantea como pregunta.' },
@@ -755,21 +774,45 @@
           'Cuánto costaba mover una carga antes y después del primer tramo, y quién se quedó con la diferencia.',
         ],
         relato: [
-          'Caldera, julio de 1851. El ferrocarril ya llega a Monte Amargo. Todavía queda camino hasta Copiapó.',
-          'Imagina que cotizas el traslado de una carga hacia el interior. Una parte del viaje puede ir en tren. El resto sigue como antes, por el camino. Un cliente te pide garantizar hoy mismo una rebaja para todo el trayecto. ¿Qué le prometerías?',
-          'Antes de responder necesitas dos datos: cuánto cuesta cada parte del recorrido y qué carga deja de moverse si ocupas ese viaje en la suya.',
+          'A mediados del siglo XIX, Copiapó vive de la plata. Las minas están en pleno desierto, y casi todo lo que necesitan llega por mar: herramientas, madera, harina, ropa. En el puerto, la carga pasa del barco a las mulas y a las carretas, que cruzan una tierra seca donde también hay que llevar el agua y el pasto de los animales. Para una mina, el camino pesa tanto como el precio de la herramienta.',
+          'Por eso el ferrocarril parece un milagro. Hay rieles, una locomotora que echa humo y gente que sale a mirarla. En julio de 1851 la vía ya llega desde Caldera hasta Monte Amargo. Pero Copiapó queda más adentro. En Monte Amargo hay que bajar la carga del tren y volver a subirla a las mulas.',
+          'Manuela cotiza fletes en una oficina del puerto. Esa mañana entra un cliente que compra maquinaria para una mina. Viene entusiasmado con la locomotora y quiere salir de ahí con una rebaja por todo el viaje, firmada. Detrás de él espera otro comerciante, con su propia carga y la misma idea.',
         ],
+        escena: {
+          ficha: { sector: 'Minería de la plata y transporte de carga',
+            lugar: 'El puerto de Caldera y el camino a Copiapó, en el desierto de Atacama',
+            momento: 'Julio de 1851',
+            cambio: 'El ferrocarril llega a Monte Amargo, a medio camino',
+            decide: 'Manuela, que cotiza fletes en el puerto' },
+          voces: [
+            { quien: 'El cliente de la mina', dice: 'Ya llegó el tren. El flete hasta Copiapó tiene que bajar hoy.' },
+            { quien: 'Un arriero', dice: 'El tren me ahorra la mitad del camino, pero la otra mitad la sigo haciendo yo, con las mismas mulas.' },
+            { quien: 'El encargado de la estación', dice: 'Los vagones de esta semana están casi llenos. Si entra una carga, otra se queda en el muelle.' },
+          ],
+          decision: 'Manuela tiene que decidir qué rebaja promete, para qué parte del viaje y a cuál de los dos clientes le da el vagón.',
+          esquema: { antes: ['Caldera', 'mulas y carretas', 'Monte Amargo', 'mulas y carretas', 'Copiapó'],
+            despues: ['Caldera', 'ferrocarril', 'Monte Amargo', 'mulas y carretas', 'Copiapó'],
+            cambia: [1], pie: 'Solo cambia un tramo. El viaje completo sigue teniendo dos partes.' },
+          respuestas: { opinar: 'El tren es progreso, así que el flete tiene que bajar.',
+            describir: 'En julio de 1851 el tren llegó a Monte Amargo y todavía faltaba para Copiapó.',
+            razonar: 'Cambió el costo de un tramo. Si el resto del camino cuesta lo mismo, la rebaja posible no puede ser mayor que el ahorro en ese tramo.' },
+        },
         analisis: {
-          observa: 'La fuente documenta que en julio de 1851 el tren llegaba hasta un punto intermedio. No trae tarifas. La cotización y el cliente son un ejercicio.',
-          modelo: 'El costo de llevar una carga, separado por tramos, y lo que se deja de transportar al ocupar un viaje. Lo elegimos porque la promesa depende de qué parte del costo cambió de verdad.',
+          observa: 'Está documentado que en julio de 1851 el tren llegaba a un punto intermedio y que la vía se extendió después. El entusiasmo del cliente es una opinión. Cuánto costaba cada tramo no lo sabemos: la fuente no trae tarifas. Manuela, sus clientes y los vagones llenos son parte de la escena imaginada.',
+          modelo: 'El costo de llevar una carga, separado por tramos, junto con lo que se deja de transportar al ocupar un vagón. Un dibujo de oferta y demanda de fletes mostraría un precio, pero escondería lo que aquí importa: en qué parte del viaje cambió el costo. Por eso conviene partir por los tramos.',
           lectura: {
             cambio: 'Se abre un medio de transporte nuevo para una parte del recorrido.',
             componente: 'El costo de ese tramo. El resto del camino sigue igual.',
             direccion: 'Si el tren cuesta menos que el camino, baja el costo total, pero solo por la parte que cubre.',
             supuestos: 'La carga, el camino restante y los viajes disponibles no cambian (ceteris paribus).',
           },
-          efectos: 'Un tramo más barato abarata el viaje completo en ese monto, no en más. Si además los viajes en tren se llenan, ocupar uno tiene un costo que no aparece en la tarifa: la otra carga que se queda abajo.',
-          narracion: 'El cliente ve llegar el tren y pide una rebaja para todo el trayecto. La respuesta útil separa los tramos. Lo que cambió es el costo hasta Monte Amargo. De ahí en adelante, la carga sigue por el mismo camino. Prometer una rebaja total sería cobrar por un tren que todavía no llega. Y si hay más carga que viajes, conviene preguntar qué se desplaza para hacerle espacio a la suya.',
+          efectos: [
+            'El tren reemplaza a las mulas entre Caldera y Monte Amargo.',
+            'Si mover la carga en tren cuesta menos, baja el costo de ese tramo.',
+            'El tramo siguiente no cambió, así que el costo del viaje completo baja solo en lo que se ahorró en el primero.',
+            'Si los vagones se llenan, llevar una carga significa dejar otra en el muelle. Ese sacrificio también es un costo, aunque no aparezca en la tarifa.',
+          ],
+          narracion: 'El cliente ve la locomotora y piensa en el viaje completo. Manuela, en cambio, lo separa en dos. Hasta Monte Amargo la carga puede ir en tren, y si ese transporte cuesta menos, ahí hay un ahorro que se puede compartir. Desde Monte Amargo sigue el arriero, con las mismas mulas y el mismo desierto, y en esa parte nada ha cambiado. Prometer una rebaja por todo el trayecto sería descontar un tren que todavía no llega. Falta una cosa más. Los vagones son pocos, y si sube la maquinaria de este cliente, se queda en el muelle la carga del que espera detrás. Por eso Manuela puede ofrecer una rebaja por el primer tramo, sujeta a que haya espacio, y revisarla cuando la vía avance.',
           limites: 'La fuente acredita el tramo y la fecha. No dice cuánto costaba el flete ni si bajó. Tampoco permite saber quién ganó con el cambio: el cliente, el transportista o ambos. Eso se respondería con tarifas y tiempos comparables.',
         },
         docente: [
@@ -800,7 +843,7 @@
       },
       mini_caso: {
         titulo: '¿Por qué le importaría la frontera a quien vende carne chilena?',
-        epoca: 'Santiago, 1905',
+        epoca: 'Santiago, octubre de 1905',
         estado: 'por_verificar',
         desplazamiento: 'demanda',
         fuentes: {
@@ -822,6 +865,8 @@
           },
         },
         verificar: [
+          { afirmacion: 'Los criadores chilenos defendían el cobro porque limitaba la competencia del ganado argentino.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'La carne era un gasto importante para las familias que vivían del jornal y su precio era motivo de reclamo.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
           { afirmacion: 'El 22 de octubre de 1905 los manifestantes querían entregar una petición al presidente contra un gravamen al ganado que llegaba desde Argentina.', respaldo: 'confirma', fuentes: ['GRE', 'BNC'] },
           { afirmacion: 'La movilización terminó en violencia y represión.', respaldo: 'confirma', fuentes: ['BNC'] },
           { afirmacion: 'El gravamen encareció el kilo de carne en una cantidad conocida.', respaldo: 'sin_fuente', fuentes: [], nota: 'El traspaso del precio del animal al precio del corte es una hipótesis del ejercicio. Las fuentes revisadas no lo miden.' },
@@ -830,21 +875,46 @@
           'Cuánto del gravamen al animal llegó al precio de cada corte, y qué otras causas tuvo la protesta.',
         ],
         relato: [
-          'Santiago, octubre de 1905. Una multitud quiere entregarle una petición al presidente. Reclama contra el cobro que paga el ganado que llega desde Argentina.',
-          'Imagina una carnicería que compra solo animales criados en Chile. Ningún animal suyo pasó por la frontera. Una clienta pregunta por qué el dueño habla del cobro como si fuera asunto suyo. ¿Qué tendría que pasar entre la frontera y el mesón para que lo fuera?',
-          'La jornada terminó en violencia y represión. Este ejercicio mira una sola pieza de esa historia: cómo viaja un precio.',
+          'En el Santiago de 1905 la carne es un gasto que se nota en cualquier mesa, y mucho más en la de una familia que vive del jornal. Una parte de los animales se cría en Chile. Otra parte viene de Argentina: cruza la cordillera y termina en el matadero, junto a los demás. En el mesón, un corte no dice de qué lado de los Andes nació el animal.',
+          'Sobre el ganado argentino pesa un cobro. Quienes crían animales en Chile lo defienden, porque les quita competencia. Quienes compran carne lo culpan de que esté cara. El reclamo pasa de las conversaciones a las organizaciones obreras, y de ahí a la calle. A fines de octubre una multitud quiere entregarle una petición al presidente. La jornada termina en violencia y represión.',
+          'Eusebio tiene una carnicería de barrio y le compra siempre al mismo criador chileno. Ninguno de sus animales ha pasado por la frontera. Días antes de la marcha, su proveedor le avisa que hay otros carniceros preguntando por el mismo ganado. Una clienta lo mira con desconfianza y le hace la pregunta que él tampoco sabe responder.',
         ],
+        escena: {
+          ficha: { sector: 'Ganadería y comercio de carne',
+            lugar: 'Santiago, con animales que llegan de los campos chilenos y de Argentina',
+            momento: 'Octubre de 1905',
+            cambio: 'Un cobro encarece el ganado que cruza desde Argentina',
+            decide: 'Eusebio, dueño de una carnicería de barrio' },
+          voces: [
+            { quien: 'La clienta', dice: 'Si su carne es chilena, ¿qué tiene que ver usted con lo que cobran en la frontera?' },
+            { quien: 'El criador', dice: 'Antes compraban animales argentinos. Ahora vienen a golpearme la puerta a mí.' },
+            { quien: 'Un dirigente obrero', dice: 'Le ponen un cobro al ganado y quien lo termina pagando es la familia que compra un kilo.' },
+          ],
+          decision: 'Eusebio tiene que decidir si asegura hoy sus animales con el criador, aunque le salgan más caros, y qué le explica a su clienta.',
+          esquema: { antes: ['Ganado argentino y chileno', 'matadero', 'carnicería', 'familia'],
+            despues: ['Ganado argentino, con cobro', 'más compradores buscan ganado chileno', 'matadero', 'carnicería', 'familia'],
+            cambia: [1], pie: 'El cobro se aplica en la frontera. La pregunta es por dónde viaja hasta el mesón.' },
+          respuestas: { opinar: 'Los carniceros se aprovechan de la situación.',
+            describir: 'Había un cobro al ganado argentino y la gente marchó contra él.',
+            razonar: 'El cobro encarece un animal que se puede reemplazar por otro. Los compradores se cambian, piden más ganado chileno y ese también se encarece, si los criadores no pueden entregar mucho más.' },
+        },
         analisis: {
-          observa: 'Las fuentes documentan el gravamen, la petición y la protesta. La carnicería y la clienta son un ejercicio.',
-          modelo: 'El mercado del ganado con dos orígenes que se pueden reemplazar. Lo elegimos porque un cobro a uno puede mover los pedidos hacia el otro.',
+          observa: 'Están documentados el cobro al ganado argentino, la petición y la represión de la protesta. Que los carniceros se aprovechan, o que la familia paga todo el cobro, son opiniones que hay que probar. No sabemos cuánto subió cada corte. Eusebio, su clienta y su proveedor son imaginados.',
+          modelo: 'El mercado del ganado con dos orígenes que se pueden reemplazar. Mirar solo la carnicería de Eusebio no explicaría nada, porque en ella no entra ningún animal argentino. El modelo sirve porque conecta a quienes dejan de comprar un ganado con quienes venden el otro.',
           lectura: {
             cambio: 'Se encarece traer un animal desde afuera.',
             componente: 'La demanda por animales criados en Chile, porque algunos compradores buscan reemplazo.',
             direccion: 'A cada precio, los criadores del país encuentran más pedidos: su demanda se expande.',
             supuestos: 'Los animales son reemplazables entre sí y nada más cambia (ceteris paribus).',
           },
-          efectos: 'Si los criadores no pueden entregar mucho más, el precio del animal nacional sube. De ahí al kilo hay otro paso: faena, transporte, conservación y margen de venta. El cobro por animal no dice cuánto cambia el corte.',
-          narracion: 'El dueño no importa ganado, pero compite por los mismos animales con quienes sí lo hacían. Cuando traer uno de afuera cuesta más, varios de esos compradores tocan la puerta de los criadores del país. Ahí se encarece el suyo. Entre ese animal y el mesón quedan la faena, el flete y el rendimiento de cada animal. Por eso el cobro en la frontera puede llegar a la clienta, aunque nadie pueda decir cuánto sin esos datos.',
+          efectos: [
+            'El cobro encarece traer un animal desde Argentina.',
+            'Algunos carniceros dejan de comprar ese ganado y buscan animales criados en Chile.',
+            'Los criadores chilenos reciben más pedidos a cada precio: la demanda por su ganado se expande.',
+            'Si no pueden entregar muchos más animales, sube el precio del ganado chileno.',
+            'Entre el animal y el kilo quedan la faena, el transporte y el margen de venta. Por eso no se sabe cuánto de esa alza llega a la clienta.',
+          ],
+          narracion: 'Eusebio no trae animales de Argentina, pero compite por los mismos animales con quienes sí los traían. Cuando un cobro encarece el ganado que cruza la cordillera, varios de esos carniceros prefieren comprar en Chile y llegan donde su proveedor. El criador tiene los mismos animales que la semana pasada y más compradores en la puerta, así que puede pedir un precio mayor. De ese modo, un cobro que Eusebio nunca pagó termina en su cuenta. Lo que sigue es menos claro. Entre el animal en pie y el kilo de carne hay faena, transporte y un margen, y cada paso puede absorber o agregar una parte. Él puede explicarle a su clienta por qué la frontera le importa. Lo que no puede, sin más datos, es decirle cuánto de cada kilo se debe a ese cobro.',
           limites: 'Un precio más alto no explica por sí solo una protesta. Las fuentes hablan también de organización y de respuesta del Estado. Este análisis no mide el traspaso ni reduce el episodio a una curva.',
         },
         docente: [
@@ -874,7 +944,7 @@
       },
       mini_caso: {
         titulo: '¿Quién alcanza a comprar cuando la regla reserva la harina?',
-        epoca: 'Puente Alto, 1972',
+        epoca: 'Puente Alto, agosto de 1972',
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
@@ -888,6 +958,8 @@
           },
         },
         verificar: [
+          { afirmacion: 'En 1972 muchos precios estaban fijados y faltaban productos básicos en los almacenes.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'Las personas de la fila compraban harina para hornear en sus casas.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
           { afirmacion: 'En agosto de 1972, en Puente Alto, compradores que esperaban harina supieron que el molino no les vendería al detalle, porque debía reservarla para panaderías.', respaldo: 'confirma', fuentes: ['COF'] },
           { afirmacion: 'Los compradores protestaron, consiguieron una venta parcial y se les indicó organizarse para las entregas siguientes.', respaldo: 'confirma', fuentes: ['COF'] },
           { afirmacion: 'La reserva dejó a los hogares de la zona con menos pan.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente relata el destino de la harina, no cuánto pan consiguió cada hogar.' },
@@ -896,21 +968,46 @@
           'Cuánto pan llegó a los hogares por cada saco que recibieron las panaderías.',
         ],
         relato: [
-          'Puente Alto, agosto de 1972. La gente lleva horas esperando harina frente al molino. Entonces se entera: el molino no venderá al detalle. Debe reservar la harina para las panaderías.',
-          'Quienes esperaban protestan y consiguen una venta parcial. Para las entregas siguientes les indican organizarse.',
-          'Imagina que eres una de esas personas. No cambió la cantidad de harina que hay en la bodega. Cambió la regla que decide quién la recibe. ¿Qué cuenta harías para saber si la regla te perjudica?',
+          'En 1972 comprar comida en Chile toma tiempo. Muchos precios están fijados y varios productos faltan en los almacenes. Las familias aprenden a seguir datos: dónde llegó aceite, quién tiene azúcar, a qué hora abren. Tener dinero ayuda, pero no alcanza. También hay que estar en el lugar correcto y saber esperar.',
+          'En Puente Alto ese lugar es el molino. Vecinas y vecinos hacen fila desde temprano para comprar harina y hornear en la casa. Llevan horas ahí cuando se corre la voz de una instrucción nueva: el molino ya no venderá al detalle, porque la harina debe reservarse para las panaderías. La idea es asegurar que haya pan. La fila escucha otra cosa: que esperó para nada.',
+          'La gente protesta y consigue una venta parcial. Para las próximas entregas, la autoridad les indica organizarse en las Juntas de Abastecimiento y Control de Precios, las JAP. Teresa alcanzó a llegar cerca de la puerta. Tiene hijos en la casa, no sabe cuánto pan habrá mañana en su panadería y debe elegir qué hacer con el resto del día.',
         ],
+        escena: {
+          ficha: { sector: 'Molinos, panaderías y abastecimiento de alimentos',
+            lugar: 'Puente Alto, en las afueras de Santiago',
+            momento: 'Agosto de 1972',
+            cambio: 'El molino reserva la harina para las panaderías y deja de venderla al detalle',
+            decide: 'Teresa, que lleva horas en la fila' },
+          voces: [
+            { quien: 'El encargado del molino', dice: 'La harina es la misma de ayer. Lo que cambió es a quién se la puedo entregar.' },
+            { quien: 'Un panadero', dice: 'Si la harina llega a los hornos, el pan alcanza para más gente.' },
+            { quien: 'Teresa', dice: 'Yo pierdo la harina y también la mañana. ¿Quién me asegura el pan?' },
+          ],
+          decision: 'Teresa tiene que decidir si sigue esperando la venta parcial, si confía en la panadería o si dedica su tiempo a organizarse con sus vecinos para la próxima entrega.',
+          esquema: { antes: ['Molino', 'quien hace la fila', 'horno de la casa'],
+            despues: ['Molino', 'panaderías autorizadas', 'mostrador', 'familias'],
+            cambia: [1], pie: 'La harina es la misma. La regla cambia el recorrido.' },
+          respuestas: { opinar: 'La instrucción es injusta, o es justa: depende de con quién simpatices.',
+            describir: 'El molino dejó de vender al detalle, la gente protestó y consiguió una parte.',
+            razonar: 'La cantidad no cambió y sí la regla de acceso. Para saber quién pierde hay que seguir la harina hasta el pan y sumar las horas de espera.' },
+        },
         analisis: {
-          observa: 'La fuente relata la espera, la reserva para panaderías y la venta parcial. No dice cuánto pan consiguió cada hogar.',
-          modelo: 'Una cantidad dada y una regla de acceso. Lo elegimos porque, igual que con los permisos, importa a quién autoriza la regla y no solo cuánto hay.',
+          observa: 'Están documentadas la espera, la reserva para las panaderías, la protesta y la venta parcial. Que la regla asegure el pan es la intención de quien la dictó, no un resultado comprobado. No sabemos cuánto pan consiguió después cada familia. Teresa y las frases de la fila son imaginadas.',
+          modelo: 'Una cantidad dada y una regla que decide quién accede a ella. La oferta y la demanda ayudan a entender por qué hay fila, pero lo que cambió esa mañana no fue la harina disponible ni las ganas de comprarla. Cambió la regla, y por eso el modelo la pone al centro.',
           lectura: {
             cambio: 'Se reserva la harina para un tipo de comprador.',
             componente: 'La regla de asignación. Ni la demanda ni la oferta de harina cambian por ella.',
             direccion: 'La harina pasa de los hogares a las panaderías. La cantidad total es la misma.',
             supuestos: 'La harina disponible y lo que quiere cada hogar no cambian (ceteris paribus).',
           },
-          efectos: 'Los hogares pierden la harina y las horas de espera. Las panaderías reciben un insumo. Que la familia termine con más o con menos pan depende de cuánto se hornea, a qué precio se vende y a quién.',
-          narracion: 'La bodega tiene la misma harina que en la mañana. Lo que cambió es quién puede llevársela. Para la familia que esperaba, el costo ya incluye horas que nadie le devuelve. Para saber si además pierde pan hay que seguir el saco: del molino a la panadería, de ahí al horno y del horno al mostrador. Una regla puede ordenar el reparto y también dejar afuera a quien no pertenece al grupo autorizado.',
+          efectos: [
+            'La instrucción reserva la harina para las panaderías.',
+            'La harina disponible es la misma, pero cambia quién puede llevársela.',
+            'Las familias que querían hornear quedan fuera, y las horas que esperaron no se recuperan.',
+            'Las panaderías reciben más harina y pueden producir más pan.',
+            'Que una familia termine con más o con menos pan depende de cuánto se hornee, a qué precio se venda y quién alcance a comprarlo.',
+          ],
+          narracion: 'En la bodega hay la misma harina que en la mañana. Lo que cambió es la regla que dice quién puede llevársela. Hasta ayer, el que esperaba lo suficiente compraba. Desde hoy, compra quien está autorizado, y Teresa no lo está. Su pérdida tiene dos partes: la harina que no recibió y las horas que ya gastó. La primera podría compensarse, porque esa harina va a un horno y vuelve a la calle convertida en pan. Pero nadie le ha dicho cuánto habrá, a qué precio ni si tendrá que hacer otra fila. Por eso la pregunta útil no es si la regla suena bien, sino qué recorrido sigue el saco y dónde queda parada cada familia. Una regla puede ordenar el reparto y también dejar afuera a quien no pertenece al grupo autorizado.',
           limites: 'Es un episodio local. No explica por sí solo el desabastecimiento del país ni prueba si la regla era justa. Lo segundo pide un criterio, no solo una cuenta.',
         },
         docente: [
@@ -942,7 +1039,7 @@
       },
       mini_caso: {
         titulo: '¿La mitad de qué arriendo?',
-        epoca: 'Valparaíso y Santiago, 1925',
+        epoca: 'Valparaíso y Santiago, verano de 1925',
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
@@ -972,6 +1069,7 @@
           },
         },
         verificar: [
+          { afirmacion: 'Muchas familias trabajadoras de Valparaíso vivían en una sola pieza, en conventillos con servicios compartidos.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
           { afirmacion: 'En enero de 1925, la Liga de Arrendatarios de Valparaíso acordó pagar solo la mitad del alquiler mientras pedía una rebaja.', respaldo: 'confirma', fuentes: ['ESP', 'CJA'] },
           { afirmacion: 'El Decreto Ley de febrero de 1925 fijó la rebaja a la mitad para las viviendas declaradas insalubres, sobre el arriendo de diciembre de 1924, con reglas distintas para las demás.', respaldo: 'confirma', fuentes: ['DEC'] },
           { afirmacion: 'La norma redujo la cantidad de viviendas ofrecidas en arriendo.', respaldo: 'sin_fuente', fuentes: [], nota: 'Las fuentes revisadas no miden la oferta de viviendas. Es una hipótesis que habría que probar.' },
@@ -980,21 +1078,47 @@
           'Qué pasó con el número de piezas en arriendo y con los pagos fuera de contrato después de la norma.',
         ],
         relato: [
-          'Valparaíso, enero de 1925. La Liga de Arrendatarios pide una rebaja. Mientras espera la respuesta, acuerda pagar solo la mitad del alquiler.',
-          'Santiago, febrero del mismo año. Un decreto ley también habla de la mitad. Pero la regla vale para viviendas que la autoridad sanitaria declara insalubres, y la cuenta se hace sobre lo que se pagaba en diciembre de 1924. Para las demás hay otras reglas.',
-          'Imagina que arriendas una pieza y tu vecina arrienda otra. Las dos leyeron «la mitad» en el diario. ¿Qué tendrían que averiguar antes de llevar el dinero?',
+          'En el Valparaíso de 1925, muchas familias trabajadoras viven en una sola pieza. En los conventillos, varias puertas dan al mismo pasillo y se comparten el agua, el patio y los malos olores. Hay piezas húmedas y sin ventana. El arriendo se paga igual, y cuando sube, se come lo que quedaba para la comida.',
+          'En enero, la Liga de Arrendatarios decide actuar. En una manifestación acuerda que, mientras pide una rebaja, sus miembros pagarán solo la mitad del alquiler. Su presidente viaja a Santiago con un memorándum. El ministro de Higiene hace el viaje contrario, para ver el puerto con sus propios ojos.',
+          'En febrero, un decreto ley también habla de la mitad. La noticia corre rápido por los pasillos, pero la norma es más precisa que el rumor. La rebaja vale para las viviendas que la autoridad sanitaria declara insalubres, y se calcula sobre lo que se pagaba en diciembre de 1924. Para las demás hay otras reglas.',
+          'Carmen y Rosa arriendan piezas vecinas. La de Carmen tiene las paredes negras de humedad y ya la visitó un inspector. La de Rosa está mejor, y a ella le subieron el arriendo en enero. Las dos leyeron «la mitad» en el diario. Mañana hay que pagar.',
         ],
+        escena: {
+          ficha: { sector: 'Arriendo de piezas y conventillos',
+            lugar: 'El puerto de Valparaíso, con una norma que se dicta en Santiago',
+            momento: 'Enero y febrero de 1925',
+            cambio: 'Un decreto rebaja a la mitad el arriendo de algunas viviendas',
+            decide: 'Carmen y Rosa, vecinas de un mismo pasillo' },
+          voces: [
+            { quien: 'Un dirigente de la Liga', dice: 'Que nadie pague más de la mitad. Si aflojamos ahora, perdemos todos.' },
+            { quien: 'La dueña del conventillo', dice: 'Con la mitad no me alcanza para reparar. ¿Quién va a querer arrendar así?' },
+            { quien: 'Rosa', dice: 'El diario dice la mitad. ¿La mitad de lo que pago ahora o de lo que pagaba antes?' },
+          ],
+          decision: 'Carmen y Rosa tienen que decidir cuánto dinero llevan mañana. La dueña tendrá que decidir después si repara, si sigue arrendando o si cierra la pieza.',
+          esquema: { rotulos: ['Antes del decreto', 'Después'], antes: ['Todas las piezas', 'arriendo acordado con la dueña'],
+            despues: ['Pieza declarada insalubre', 'la mitad del arriendo de diciembre de 1924'],
+            cambia: [1], pie: 'Para las demás piezas rigen otras reglas. Antes de calcular hay que saber en qué grupo está cada una.' },
+          respuestas: { opinar: 'Los arriendos eran un abuso y había que bajarlos.',
+            describir: 'La Liga acordó pagar la mitad, y en febrero un decreto rebajó a la mitad ciertos arriendos.',
+            razonar: 'Hay un precio máximo para un grupo de viviendas. Donde queda bajo el precio que habría sin él, más familias quieren arrendar de las que encuentran pieza.' },
+        },
         analisis: {
-          observa: 'Las fuentes documentan el acuerdo de la Liga y el texto de la norma. Las dos vecinas son un ejercicio.',
-          modelo: 'Un precio máximo que rige solo para una parte del mercado. Lo elegimos porque obliga a preguntar dos cosas antes de dibujar: a quién alcanza la regla y sobre qué base se calcula.',
+          observa: 'Están documentados el acuerdo de la Liga, los dos viajes y el texto del decreto. Son hechos distintos: uno es una protesta y el otro, una norma. Que falten piezas por culpa del decreto sería una hipótesis, porque no tenemos esos datos. Carmen, Rosa y la dueña son imaginadas.',
+          modelo: 'Un precio máximo que rige solo para una parte del mercado. El modelo habitual supone un tope igual para todas las viviendas, y aquí no lo hay. Por eso lo usamos con dos preguntas previas: a quién alcanza la regla y sobre qué base se calcula.',
           lectura: {
             cambio: 'Se fija un tope para algunas viviendas.',
             componente: 'La regla de precio. Ninguna curva cambia por el solo decreto.',
             direccion: 'Donde el tope queda bajo el precio que habría sin él, se quieren arrendar más piezas de las que se ofrecen.',
             supuestos: 'Las piezas son comparables, la regla se cumple y nada más cambia (ceteris paribus).',
           },
-          efectos: 'Quien conserva su pieza paga menos. Quien busca una puede no encontrarla. Que se ofrezcan menos piezas, o que aparezcan pagos aparte, depende de cuánto dure la regla y de cómo se fiscalice.',
-          narracion: 'La palabra «mitad» parece decirlo todo, pero falta la base y falta saber a quién alcanza. Si la pieza fue declarada insalubre, la cuenta parte del arriendo de diciembre. Si no, la norma dice otra cosa. Dos vecinas del mismo pasillo podrían tener respuestas distintas. Antes de calcular quién gana con un tope, hay que saber si el tope existe para ese contrato.',
+          efectos: [
+            'El decreto fija un tope para las viviendas declaradas insalubres.',
+            'Quien ya vive en una de ellas y la conserva paga menos.',
+            'A ese precio, más familias querrían arrendar una pieza así.',
+            'La dueña recibe menos por ella. Con el tiempo puede reparar, cerrar o dejar de ofrecerla.',
+            'Si se ofrecen menos piezas de las que se buscan, alguien queda afuera, aunque el arriendo escrito sea bajo.',
+          ],
+          narracion: 'Carmen y Rosa viven a pocos pasos y leyeron la misma palabra, pero no tienen la misma respuesta. Si la pieza de Carmen fue declarada insalubre, su cuenta parte del arriendo de diciembre, y paga la mitad de eso. La de Rosa no está en ese grupo, así que el titular del diario no le sirve: tiene que buscar la regla que corresponde a su vivienda. Para Carmen el tope es un alivio inmediato. Lo que ocurra después depende de la dueña, que ahora recibe menos y tiene que decidir si repara la pieza, la cierra o la sigue arrendando. Si varias dueñas dejan de ofrecer, quien busque una pieza el próximo año puede encontrar un arriendo bajo en el papel y ninguna puerta abierta. Por eso antes de decir quién gana con un tope hay que saber a quién alcanza, sobre qué base se calcula y cuántas piezas siguen disponibles.',
           limites: 'El decreto muestra una regla escrita, no su cumplimiento. Sin datos de arriendos y de piezas ofrecidas no se puede afirmar que faltaran viviendas por esta causa.',
         },
         docente: [
@@ -1041,6 +1165,8 @@
           },
         },
         verificar: [
+          { afirmacion: 'Antes de las obras, las acequias abiertas de Santiago recibían las aguas sucias de las casas.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'Las personas de la época asociaban las acequias con enfermedades.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
           { afirmacion: 'Las obras del alcantarillado de Santiago comenzaron en 1905.', respaldo: 'confirma', fuentes: ['NLL'] },
           { afirmacion: 'La primera entrega de la obra se hizo en 1910.', respaldo: 'confirma', fuentes: ['NLL'] },
           { afirmacion: 'En 1910 toda la población de Santiago ya tenía alcantarillado y por eso bajaron las enfermedades.', respaldo: 'sin_fuente', fuentes: [], nota: 'Las notas revisadas informan una entrega de obras. No miden hogares conectados ni un efecto sanitario.' },
@@ -1049,21 +1175,46 @@
           'Cuántos hogares se conectaron en los años siguientes y cómo se repartió el costo de la obra entre ellos.',
         ],
         relato: [
-          'Santiago, 1905. Comienzan las obras del alcantarillado. Son zanjas largas en calles donde vive gente que no las pidió y que tampoco sabe cuánto va a pagar.',
-          'En 1910 se entrega la primera parte. Hay tubos bajo la calle. Falta saber qué casas están conectadas.',
-          'Imagina que tu casa ya tiene la conexión y la de al lado todavía no. Las aguas de esa casa corren por la acequia que pasa frente a tu puerta. ¿Cuánto de lo que valía la obra para ti depende de que se conecte tu vecino?',
+          'A comienzos del siglo XX, por muchas calles de Santiago corren acequias abiertas. Llevan agua, y también lo que las casas botan en ella. En verano el olor entra por las ventanas. Los niños juegan en la orilla. Cuando aparece una enfermedad en una casa, la cuadra entera se preocupa, porque la acequia pasa por todas las puertas.',
+          'En 1905 comienzan las obras del alcantarillado. Se abren zanjas, se levantan calles y llegan cuadrillas con tubos. Es una obra de años, que se paga entre muchos y se ve poco cuando está terminada. En 1910 se hace la primera entrega. Los diarios pueden anunciarla, pero un tubo bajo la calle todavía no es una casa conectada.',
+          'Matilde ya conectó la suya. Pagó, soportó el polvo y esperaba no volver a oler la acequia. Pero la casa de al lado sigue botando las aguas a la calle, y pasan frente a su puerta. Su vecino no es mala persona. Sacó la cuenta y prefiere gastar ese dinero en otra cosa.',
         ],
+        escena: {
+          ficha: { sector: 'Obras sanitarias y vivienda urbana',
+            lugar: 'Santiago',
+            momento: 'Entre el comienzo de las obras, en 1905, y la primera entrega, en 1910',
+            cambio: 'La ciudad empieza a tener alcantarillado bajo la calle',
+            decide: 'Matilde, dueña de una casa, y su vecino' },
+          voces: [
+            { quien: 'El vecino', dice: 'Para lo que me sirve a mí, la conexión es muy cara. Me las he arreglado siempre así.' },
+            { quien: 'Matilde', dice: 'Yo ya pagué la mía y sigo oliendo la suya.' },
+            { quien: 'Un inspector', dice: 'Entregamos la obra. Que cada casa se conecte es otra tarea.' },
+          ],
+          decision: 'El vecino tiene que decidir si se conecta. Matilde y el resto de la cuadra tienen que decidir si reclaman, si esperan o si ayudan a pagar una conexión que no es de ellos.',
+          esquema: { antes: ['Casa sin conexión', 'acequia abierta', 'casa de Matilde'],
+            despues: ['Casa conectada', 'tubo bajo la calle', 'la acequia ya no lleva sus aguas'],
+            cambia: [1], pie: 'Quien paga la conexión es una casa. Quienes reciben el beneficio son varias.' },
+          respuestas: { opinar: 'El vecino es un desconsiderado.',
+            describir: 'Las obras empezaron en 1905 y se entregó una primera parte en 1910.',
+            razonar: 'El vecino compara el costo con su propio beneficio y no anota el de la cuadra. Si todos hacen esa cuenta, se conectan menos casas de las que convendría.' },
+        },
         analisis: {
-          observa: 'La fuente documenta el comienzo de las obras y una primera entrega. Las dos casas son un ejercicio.',
-          modelo: 'Un beneficio que cae sobre terceros. Lo elegimos porque conectarse sirve a quien se conecta y también a quien vive al lado.',
+          observa: 'Están documentados el comienzo de las obras y la primera entrega. Que la ciudad ya estuviera sana en 1910 no lo está: una entrega no dice cuántas casas se conectaron ni qué pasó con las enfermedades. Matilde, su vecino y el inspector son imaginados.',
+          modelo: 'Un beneficio que cae sobre terceros, o externalidad positiva. Si comparáramos solo el costo y el beneficio del vecino, su decisión parecería correcta y el problema de Matilde no existiría. Este modelo agrega a la cuenta a quienes no participan en la decisión y reciben sus efectos.',
           lectura: {
             cambio: 'Una casa más se conecta a la red.',
             componente: 'El beneficio de los vecinos, que no está en la cuenta de quien decide conectarse.',
             direccion: 'Si cada casa decide mirando solo su propio beneficio, se conectan menos de las que convendría.',
             supuestos: 'La red tiene capacidad, la conexión funciona y nada más cambia (ceteris paribus).',
           },
-          efectos: 'Conectar más casas puede valer más de lo que cada una pagaría. Cuánto más depende de medir el efecto en los vecinos, y eso no lo dice una fecha de entrega.',
-          narracion: 'Se puede inaugurar una obra y que todavía falte casi todo. Los tubos son una cosa, las casas conectadas son otra y la salud de quienes viven en ellas es una tercera. Quien decide conectarse compara la cuenta con su propia comodidad. No anota lo que gana la vecina cuando la acequia deja de traer aguas sucias. Por eso puede convenir ayudar a pagar una conexión ajena. Para decir cuánto, habría que medir algo más que metros de cañería.',
+          efectos: [
+            'Una casa más se conecta a la red.',
+            'Quien se conecta gana comodidad y paga el costo.',
+            'Sus aguas dejan de correr por la acequia, así que los vecinos también ganan algo.',
+            'Ese beneficio ajeno no aparece en la cuenta de quien decide.',
+            'Por eso algunas conexiones que convendrían a la cuadra no se hacen, salvo que alguien ayude a pagarlas o que una regla las exija.',
+          ],
+          narracion: 'El tubo ya está bajo la calle, pero el problema de Matilde sigue corriendo frente a su puerta. Su vecino hizo una cuenta razonable: cuánto le cuesta conectarse y cuánto gana él. En esa cuenta no puso lo que gana ella, ni la señora de la esquina, ni los niños que juegan en la orilla. No lo hizo por maldad. Nadie le paga por ese beneficio, así que para él no cuenta. Si cada casa decide de ese modo, quedan sin hacer conexiones que a la cuadra le convendrían. Ahí aparece una posibilidad que al principio suena rara: que a Matilde le convenga ayudar a pagar una obra en casa ajena, o que la ciudad la subsidie o la exija. Cuánto habría que aportar es otra pregunta. Para responderla hay que medir qué ganan los vecinos, y eso no se obtiene contando metros de tubo.',
           limites: 'Una fecha de entrega no prueba cobertura ni mejora sanitaria. Con esta fuente se puede plantear el problema, no calcular el beneficio.',
         },
         docente: [
@@ -1095,7 +1246,7 @@
       },
       mini_caso: {
         titulo: 'La oficina San Antonio',
-        epoca: 'Norte salitrero, 1876',
+        epoca: 'Oficina San Antonio, pampa de Tarapacá, 1876',
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
@@ -1109,6 +1260,9 @@
           },
         },
         verificar: [
+          { afirmacion: 'En 1876 la pampa de Tarapacá era territorio peruano: pasó a Chile con la Guerra del Pacífico.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'El método anterior calentaba el caliche con fuego directo, gastaba más combustible y dejaba más salitre en los restos; el sistema Shanks usa vapor por cañerías.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'Santiago Humberstone era un ingeniero inglés.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
           { afirmacion: 'En 1876 se aplicó en la oficina San Antonio el sistema Shanks, adaptado por Santiago Humberstone.', respaldo: 'confirma', fuentes: ['MCS'] },
           { afirmacion: 'La cantidad de trabajadores de la oficina cambió al mismo tiempo.', respaldo: 'sin_fuente', fuentes: [], nota: 'Es un supuesto del ejercicio. La página no trae cuántas personas trabajaban antes y después.' },
           { afirmacion: 'El cambio aumentó lo que agregaba cada trabajador adicional en esa oficina.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente describe un cambio de proceso. No trae producción por cantidad de trabajadores.' },
@@ -1117,21 +1271,47 @@
           'Cuántas personas trabajaban en la oficina antes y después del cambio, y cuánto se producía en cada caso.',
         ],
         relato: [
-          'Oficina San Antonio, 1876. Santiago Humberstone introduce el sistema Shanks. El mismo terreno, otro proceso, otra manera de trabajar.',
-          'Supón que con el proceso cambió también la cuadrilla. Quien mire solo el total de salitre verá una cifra distinta y querrá explicarla con una sola causa.',
-          'Imagina que administras la oficina y te preguntan si contratas a una persona más. Tienes el total de antes y el total de ahora. ¿Te alcanza para responder?',
+          'En la pampa de Tarapacá casi no llueve, y bajo la costra del desierto hay caliche, el mineral del que se saca el salitre. Se exporta como fertilizante para campos que quedan al otro lado del mundo. Una oficina salitrera es una fábrica en medio de la nada: unos rompen el terreno, otros acarrean el mineral, otros lo hierven en grandes estanques hasta que el salitre se separa. Todo lo que se come y se bebe ahí llega desde lejos.',
+          'Hervir el mineral es la parte más delicada. Con el método antiguo, el fuego va directo bajo los estanques. Se gasta mucho combustible y una parte del salitre se pierde con los restos. Santiago Humberstone, un ingeniero inglés, lleva un tiempo haciendo pruebas. En 1876 introduce en San Antonio el sistema Shanks, que calienta el mineral con vapor que circula por cañerías. El terreno es el mismo. La manera de trabajar, no.',
+          'Con las calderas nuevas se reordena la faena. En nuestro relato, además, el administrador cambia la cuadrilla: llegan personas que saben manejar el vapor y otras pasan de un puesto a otro. Al cabo de unos meses tiene sobre el escritorio dos hojas, la producción de antes y la de ahora. La segunda es mejor.',
+          'Afuera hay un hombre pidiendo trabajo. Es una persona más para la cuadrilla, un jornal más que pagar cada día. El administrador mira las dos hojas y busca en ellas la respuesta.',
         ],
+        escena: {
+          ficha: { sector: 'Industria del salitre, un fertilizante que se exporta',
+            lugar: 'La oficina San Antonio, en la pampa de Tarapacá, que entonces era territorio peruano',
+            momento: '1876',
+            cambio: 'Un nuevo proceso, el sistema Shanks, para sacar salitre del mineral',
+            decide: 'El administrador de la oficina' },
+          voces: [
+            { quien: 'El capataz', dice: 'Producimos más que antes. Es que ahora la gente rinde. Contrate a todos los que lleguen.' },
+            { quien: 'El encargado de las calderas', dice: 'La gente es buena, pero lo que cambió fue el vapor.' },
+            { quien: 'El contador', dice: 'Yo solo pregunto una cosa: con ese hombre adentro, ¿cuánto salitre más sale mañana?' },
+          ],
+          decision: 'El administrador tiene que decidir si contrata a una persona más. Antes debe decidir si las dos hojas le sirven para responder.',
+          esquema: { antes: ['Caliche', 'fuego directo', 'cuadrilla de antes', 'salitre'],
+            despues: ['Caliche', 'vapor por cañerías', 'cuadrilla nueva', 'salitre'],
+            cambia: [1, 2], pie: 'Entre las dos hojas cambiaron dos cosas a la vez: el proceso y la cuadrilla.' },
+          respuestas: { opinar: 'La gente ahora trabaja mejor, así que conviene contratar más.',
+            describir: 'En 1876 se introdujo el sistema Shanks en la oficina San Antonio.',
+            razonar: 'Entre los dos totales cambiaron la técnica y la cuadrilla. La diferencia mezcla ambos cambios y no dice cuánto agregaría una persona más con la técnica nueva.' },
+        },
         analisis: {
-          observa: 'La fuente documenta un cambio de proceso en una oficina y una fecha. La pregunta sobre contratar es un ejercicio.',
-          modelo: 'Una curva de producción que se mueve entera cuando cambia la técnica. Lo elegimos para no confundir ese movimiento con avanzar sobre la misma curva.',
+          observa: 'Está documentado que Humberstone introdujo el sistema Shanks en la oficina San Antonio en 1876. Que «ahora la gente rinde» es la explicación del capataz, no un hecho. No sabemos cuánto se producía antes y después ni cuántas personas trabajaban. El cambio de cuadrilla, las dos hojas y las voces pertenecen a la escena imaginada.',
+          modelo: 'La función de producción: cuánto salitre se obtiene con cada cantidad de personas, dados el mineral, el proceso y los equipos. La elegimos porque distingue dos cosas que los totales confunden. Un cambio de técnica mueve la curva entera. Contratar a una persona más es avanzar sobre la misma curva.',
           lectura: {
-            cambio: 'Se instala una técnica nueva.',
+            cambio: 'Se instala una técnica nueva: el vapor reemplaza al fuego directo.',
             componente: 'La relación completa entre personas y producción, no un punto de ella.',
             direccion: 'Con la misma cantidad de personas podría producirse más. Cuánto agrega una más es otra pregunta.',
             supuestos: 'Para comparar habría que mantener igual el mineral, las horas y la cuadrilla (ceteris paribus). En el ejercicio no se mantuvieron.',
           },
-          efectos: 'Si cambian a la vez la técnica y la cantidad de personas, la diferencia entre dos totales mezcla las dos cosas.',
-          narracion: 'Si con el proceso nuevo sale más salitre, es fácil decir que cada persona rinde más. Pero en este ejercicio también cambió cuánta gente había y qué hacía cada una. Para saber si conviene contratar a alguien más hace falta otra comparación: la misma oficina, el mismo día, con una persona menos y con una persona más. Eso no está en los dos totales. El administrador que los usa para decidir está respondiendo otra pregunta.',
+          efectos: [
+            'El vapor reemplaza al fuego directo, y con el mismo mineral se puede sacar más salitre.',
+            'La relación entre personas y producción se mueve entera: con cualquier cantidad de personas podría producirse más que antes.',
+            'En la escena, al mismo tiempo cambia la cuadrilla. Eso es otro movimiento, a lo largo de la relación nueva.',
+            'La diferencia entre las dos hojas suma los dos movimientos y no permite separarlos.',
+            'Para decidir la contratación falta comparar dos días con el mismo proceso y una persona de diferencia, y poner al lado lo que cuesta su jornal.',
+          ],
+          narracion: 'La segunda hoja trae más salitre que la primera, y el capataz ya tiene su explicación: la gente rinde más. Puede ser, pero entre una hoja y la otra pasaron dos cosas. Cambió el proceso, porque el vapor reemplazó al fuego directo, y cambió la cuadrilla. Si solo hubiera cambiado el proceso, las mismas personas habrían producido más sin esforzarse más. Si solo hubiera cambiado la cuadrilla, veríamos cuánto aporta tener más gente con la técnica antigua. Como ocurrieron juntas, la diferencia mezcla las dos, y no hay forma de repartirla mirando los totales. El hombre que espera afuera plantea otra pregunta. El administrador necesita saber cuánto salitre más saldría mañana, con estas calderas y este mineral, si él entra a la cuadrilla. Después tendría que comparar lo que vale ese salitre con el jornal que va a pagar. Las hojas del escritorio cuentan cómo le ha ido a la oficina. Todavía no le dicen si le conviene contratar.',
           limites: 'Un caso con una fecha no mide cuánto agrega un trabajador. Tampoco permite calcular cuántos convenía contratar.',
         },
         docente: [
@@ -1161,7 +1341,7 @@
       },
       mini_caso: {
         titulo: 'Las que cerraron y las que siguieron',
-        epoca: 'Norte salitrero, después de 1929',
+        epoca: 'Pampa salitrera, después de 1929',
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
@@ -1175,6 +1355,8 @@
           },
         },
         verificar: [
+          { afirmacion: 'La competencia del salitre sintético afectaba a la industria desde antes de la crisis.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'Las familias de las oficinas que cerraban partían a buscar trabajo a otras ciudades.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
           { afirmacion: 'Después de la crisis de 1929 algunas oficinas salitreras cerraron.', respaldo: 'confirma', fuentes: ['MCC'] },
           { afirmacion: 'Otras oficinas siguieron funcionando.', respaldo: 'confirma', fuentes: ['MCC'] },
           { afirmacion: 'Las oficinas que cerraron eran las que no cubrían sus costos variables.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente no trae las cuentas de cada oficina. Es una hipótesis que habría que probar con sus libros.' },
@@ -1183,21 +1365,47 @@
           'Qué costos podía evitar cada oficina al detenerse y qué contratos seguían corriendo.',
         ],
         relato: [
-          'Norte de Chile, después de la crisis de 1929. Algunas oficinas salitreras cierran. Otras siguen.',
-          'Desde afuera parece una decisión única: cerrar o no cerrar. Adentro puede haber contratos firmados, producto sin vender y familias que viven en el campamento.',
-          'Imagina que administras una de esas oficinas. Supón que cada mes termina con pérdida. ¿Apagas mañana, esperas al vencimiento de los contratos o son dos preguntas distintas?',
+          'Durante décadas, el norte de Chile vivió del salitre. Alrededor de cada oficina creció un pueblo: casas, escuela, pulpería, a veces un teatro. La gente nace, trabaja y se casa ahí. Todo depende de que en otros países alguien siga comprando el fertilizante. Desde hace años hay un competidor, el salitre sintético, que se fabrica sin desierto y sin caliche.',
+          'Entonces llega la crisis de 1929. Los compradores se quedan sin crédito, los pedidos se atrasan y los sacos se acumulan en las bodegas. Algunas oficinas apagan las máquinas y otras siguen funcionando. Las familias de las que cierran juntan lo que pueden cargar y parten a buscar trabajo. Muchas llegarán a ciudades donde tampoco hay.',
+          'Julián administra una oficina que todavía funciona. Este mes las ventas no cubrieron todos los costos, y el anterior tampoco. Pero no todos sus pagos son iguales. Los jornales y el combustible se pagan solo si se trabaja. Otros compromisos los firmó el año pasado y corren hasta que venza el contrato, con las máquinas encendidas o apagadas.',
+          'Desde la ventana ve el campamento. Tiene una carta de los dueños sobre la mesa que pide una respuesta en una línea: ¿seguimos o cerramos?',
         ],
+        escena: {
+          ficha: { sector: 'Industria del salitre',
+            lugar: 'Una oficina de la pampa, al interior de Iquique (la oficina es imaginada)',
+            momento: '1930, después de la crisis de 1929',
+            cambio: 'Se vende menos salitre y las ventas ya no cubren todos los costos',
+            decide: 'Julián, administrador de la oficina' },
+          voces: [
+            { quien: 'El contador', dice: 'Llevamos meses con pérdida. Hay que apagar mañana.' },
+            { quien: 'El jefe de máquinas', dice: 'Si apagamos, el contrato lo pagamos igual. ¿Y con qué plata?' },
+            { quien: 'Una vecina del campamento', dice: 'Para ustedes es una cuenta. Para nosotros es dónde vamos a vivir.' },
+          ],
+          decision: 'Julián tiene que decidir si detiene las máquinas ahora y, aparte, si renueva los compromisos cuando venzan. La carta le pide una sola respuesta. Quizá necesite dar dos.',
+          esquema: { rotulos: ['Mañana', 'Al vencer el contrato'], sin_flechas: true, antes: ['jornales y combustible: se evitan si se detiene', 'contrato: se paga igual'],
+            despues: ['jornales y combustible: se evitan', 'contrato: también se puede evitar'],
+            cambia: [1], pie: 'El mismo pago cambia de papel según la fecha en que se decide.' },
+          respuestas: { opinar: 'Si pierde plata, tiene que cerrar.',
+            describir: 'Después de 1929 algunas oficinas cerraron y otras siguieron.',
+            razonar: 'Lo que se paga de todos modos no cambia la decisión de mañana. Si las ventas cubren lo que se puede evitar, seguir reduce la pérdida. Al vencer el contrato, la cuenta es otra.' },
+        },
         analisis: {
-          observa: 'La fuente documenta que unas oficinas cerraron y otras siguieron. La oficina que administras es un ejercicio.',
-          modelo: 'Dos plazos para una misma empresa. Lo elegimos porque una pérdida mensual no responde por sí sola ninguna de las dos preguntas.',
+          observa: 'Está documentado que, tras la crisis de 1929, algunas oficinas cerraron y otras siguieron. Que una pérdida obligue a apagar de inmediato es la opinión del contador. No tenemos las cuentas de ninguna oficina, así que no sabemos por qué cada una hizo lo que hizo. La oficina de Julián, la carta y las voces son imaginadas.',
+          modelo: 'Los costos de la empresa, separados según se puedan evitar o no en cada fecha. Una sola cuenta de ingresos menos costos muestra que hay pérdida, pero no dice si detenerse la reduce. El modelo sirve porque hace esa pregunta dos veces: para mañana y para cuando venza el contrato.',
           lectura: {
-            cambio: 'En el ejercicio, las ventas dejan de cubrir todos los costos.',
+            cambio: 'En el ejercicio se vende menos y las ventas dejan de cubrir todos los costos.',
             componente: 'Los ingresos de cada oficina. Los contratos firmados no cambian ese mismo día.',
             direccion: 'Si las ventas no cubren lo que se paga por producir, conviene detenerse. Si lo cubren, seguir reduce la pérdida mientras duren los contratos.',
             supuestos: 'Se puede detener y volver a partir sin costo, y nada más cambia (ceteris paribus). En una faena minera eso habría que probarlo.',
           },
-          efectos: 'Una oficina puede seguir con pérdida por un tiempo y cerrar cuando venzan sus compromisos. Otra puede detenerse de inmediato. Las dos decisiones pueden ser razonables.',
-          narracion: 'Quien ve pérdidas todos los meses suele pensar que ya es hora de apagar. Falta una pregunta: qué se deja de pagar si se apaga. Lo que corre igual no ayuda a decidir hoy. Cuando venza el contrato, ese mismo monto sí se puede evitar y la respuesta puede cambiar. Que una oficina haya seguido no prueba que ganara dinero, y que otra haya cerrado no prueba que la administraran mal.',
+          efectos: [
+            'Se vende menos y los ingresos de la oficina caen.',
+            'Los jornales y el combustible se pueden evitar si se detiene la faena. El contrato firmado, no.',
+            'Si las ventas alcanzan para lo evitable y sobra algo, eso ayuda a pagar el contrato: seguir reduce la pérdida.',
+            'Si las ventas no alcanzan ni para lo evitable, cada día de trabajo agranda la pérdida y conviene detenerse.',
+            'Cuando vence el contrato, ese pago también se puede evitar. Entonces las ventas tienen que cubrirlo todo para que convenga continuar.',
+          ],
+          narracion: 'El contador ve la pérdida del mes y concluye que hay que apagar mañana. Julián le hace una pregunta antes: si apagamos, ¿qué dejamos de pagar? Los jornales y el combustible, sí. El contrato, no, porque está firmado y corre igual. Entonces ese monto no puede inclinar la decisión de mañana, por grande que sea. Lo que importa es si las ventas cubren lo que cuesta trabajar un día más. Si lo cubren y queda algo, seguir con pérdida es menos malo que detenerse. Si no lo cubren, conviene parar. Cuando venza el contrato la situación será otra, porque ese pago ya se podrá evitar y tendrá que entrar en la cuenta. Por eso Julián puede responder la carta con dos frases que parecen contradecirse y no lo hacen: seguir por ahora y no renovar. También entiende lo que dice la vecina. Su cuenta ordena la decisión de la empresa, pero no mide lo que pierde el campamento.',
           limites: 'Sin las cuentas de cada oficina no se puede decir por qué cerró una y siguió otra. Tampoco se cuenta aquí el costo para quienes perdieron el trabajo.',
         },
         docente: [
@@ -1209,5 +1417,5 @@
   };
 
   return { FUENTE: FUENTE, FUENTES_CONSULTA: FUENTES_CONSULTA, METODO: METODO, PAUTA_NARRACION: PAUTA_NARRACION, AHORA_TU: AHORA_TU,
-    PARTES: PARTES, LECTURA: LECTURA, CICLOS: CICLOS };
+    PARTES: PARTES, PREGUNTAS_PARTES: PREGUNTAS_PARTES, FICHA: FICHA, RESPUESTAS: RESPUESTAS, ESCENA_IMAGINADA: ESCENA_IMAGINADA, LECTURA: LECTURA, CICLOS: CICLOS };
 });

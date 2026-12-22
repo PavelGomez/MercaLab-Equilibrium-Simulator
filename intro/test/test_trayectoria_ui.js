@@ -555,6 +555,21 @@ describe('andamiaje: explicar, no solo calcular', () => {
     } finally { t.cerrar(); }
   });
 
+  test('ciclo 12: la escena va antes del análisis, y el análisis pregunta en cada parte', async () => {
+    const t = await abrirTrayectoria({ silenciar: true, ahora: '2027-06-15T10:00:00-04:00', previo: CON_CODIGO });
+    try {
+      ciclo(t, 12).click();
+      const orden = ['miniCasoPorVerificar', 'esquemaEscena', 'vocesEscena', 'decisionEscena', 'respuestasEscena', 'analisisMiniCaso'].map((id) => t.$(id));
+      for (let i = 1; i < orden.length; i++) assert.ok(orden[i - 1].compareDocumentPosition(orden[i]) & t.window.Node.DOCUMENT_POSITION_FOLLOWING);
+      assert.equal(t.$('fichaEscena').querySelectorAll('dt').length, 5);
+      assert.match(texto(t, 'miniCaso'), /personajes de esta escena y lo que dicen son imaginados/);
+      assert.equal(t.$('esquemaEscena').querySelectorAll('li.cambia').length, 2);
+      assert.equal(t.$('analisisMiniCaso').querySelectorAll('.pregunta-parte').length, 6);
+      assert.ok(t.$('analisisMiniCaso').querySelectorAll('.cadena li').length >= 4);
+      assert.deepEqual(t.errores.map((e) => e.message), []);
+    } finally { t.cerrar(); }
+  });
+
   test('una ruta en borrador no muestra andamiaje', async () => {
     const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4 });
     t.window.MercaLabRutasCiclos.INTRO_ROUTES[7].estado = 'borrador';
