@@ -92,19 +92,51 @@
     "magnitud": 2,
     "contratos": 52,
     "sin_contrato": 16,
-    "pc_imp": 17,
-    "pv_imp": 15,
-    "q_imp": 39,
-    "g_imp": 78,
-    "bs_imp": 585,
-    "pc_sub": 15,
-    "pv_sub": 17,
-    "q_sub": 45,
-    "g_sub": -90,
-    "bs_sub": 585,
-    "precio_reventa": 18,
-    "renta_reventa": 144,
-    "bs_reventa": 576
+    "pc_imp": {
+     "num": 35,
+     "den": 2,
+     "aprox": 17.5
+    },
+    "pv_imp": {
+     "num": 31,
+     "den": 2,
+     "aprox": 15.5
+    },
+    "q_imp": {
+     "num": 81,
+     "den": 2,
+     "aprox": 40.5
+    },
+    "g_imp": 81,
+    "bs_imp": {
+     "num": 2349,
+     "den": 2,
+     "aprox": 1174.5
+    },
+    "pc_sub": {
+     "num": 29,
+     "den": 2,
+     "aprox": 14.5
+    },
+    "pv_sub": {
+     "num": 33,
+     "den": 2,
+     "aprox": 16.5
+    },
+    "q_sub": {
+     "num": 87,
+     "den": 2,
+     "aprox": 43.5
+    },
+    "g_sub": -87,
+    "bs_sub": {
+     "num": 2349,
+     "den": 2,
+     "aprox": 1174.5
+    },
+    "precio_reventa": 22,
+    "renta_reventa": 288,
+    "bs_reventa": 1152
    }
   },
   {
@@ -287,19 +319,51 @@
     "magnitud": 6,
     "contratos": 52,
     "sin_contrato": 16,
-    "pc_imp": 19,
-    "pv_imp": 13,
-    "q_imp": 33,
-    "g_imp": 198,
-    "bs_imp": 561,
-    "pc_sub": 13,
-    "pv_sub": 19,
-    "q_sub": 51,
-    "g_sub": -306,
-    "bs_sub": 561,
-    "precio_reventa": 18,
-    "renta_reventa": 144,
-    "bs_reventa": 576
+    "pc_imp": {
+     "num": 41,
+     "den": 2,
+     "aprox": 20.5
+    },
+    "pv_imp": {
+     "num": 29,
+     "den": 2,
+     "aprox": 14.5
+    },
+    "q_imp": {
+     "num": 75,
+     "den": 2,
+     "aprox": 37.5
+    },
+    "g_imp": 225,
+    "bs_imp": {
+     "num": 2325,
+     "den": 2,
+     "aprox": 1162.5
+    },
+    "pc_sub": {
+     "num": 23,
+     "den": 2,
+     "aprox": 11.5
+    },
+    "pv_sub": {
+     "num": 35,
+     "den": 2,
+     "aprox": 17.5
+    },
+    "q_sub": {
+     "num": 93,
+     "den": 2,
+     "aprox": 46.5
+    },
+    "g_sub": -279,
+    "bs_sub": {
+     "num": 2325,
+     "den": 2,
+     "aprox": 1162.5
+    },
+    "precio_reventa": 22,
+    "renta_reventa": 288,
+    "bs_reventa": 1152
    }
   },
   {
@@ -482,19 +546,51 @@
     "magnitud": 6,
     "contratos": 52,
     "sin_contrato": 16,
-    "pc_imp": 19,
-    "pv_imp": 13,
-    "q_imp": 33,
-    "g_imp": 198,
-    "bs_imp": 561,
-    "pc_sub": 13,
-    "pv_sub": 19,
-    "q_sub": 51,
-    "g_sub": -306,
-    "bs_sub": 561,
-    "precio_reventa": 18,
-    "renta_reventa": 144,
-    "bs_reventa": 576
+    "pc_imp": {
+     "num": 41,
+     "den": 2,
+     "aprox": 20.5
+    },
+    "pv_imp": {
+     "num": 29,
+     "den": 2,
+     "aprox": 14.5
+    },
+    "q_imp": {
+     "num": 75,
+     "den": 2,
+     "aprox": 37.5
+    },
+    "g_imp": 225,
+    "bs_imp": {
+     "num": 2325,
+     "den": 2,
+     "aprox": 1162.5
+    },
+    "pc_sub": {
+     "num": 23,
+     "den": 2,
+     "aprox": 11.5
+    },
+    "pv_sub": {
+     "num": 35,
+     "den": 2,
+     "aprox": 17.5
+    },
+    "q_sub": {
+     "num": 93,
+     "den": 2,
+     "aprox": 46.5
+    },
+    "g_sub": -279,
+    "bs_sub": {
+     "num": 2325,
+     "den": 2,
+     "aprox": 1162.5
+    },
+    "precio_reventa": 22,
+    "renta_reventa": 288,
+    "bs_reventa": 1152
    }
   },
   {
@@ -677,19 +773,51 @@
     "magnitud": 6,
     "contratos": 52,
     "sin_contrato": 16,
-    "pc_imp": 19,
-    "pv_imp": 13,
-    "q_imp": 33,
-    "g_imp": 198,
-    "bs_imp": 561,
-    "pc_sub": 13,
-    "pv_sub": 19,
-    "q_sub": 51,
-    "g_sub": -306,
-    "bs_sub": 561,
-    "precio_reventa": 18,
-    "renta_reventa": 144,
-    "bs_reventa": 576
+    "pc_imp": {
+     "num": 41,
+     "den": 2,
+     "aprox": 20.5
+    },
+    "pv_imp": {
+     "num": 29,
+     "den": 2,
+     "aprox": 14.5
+    },
+    "q_imp": {
+     "num": 75,
+     "den": 2,
+     "aprox": 37.5
+    },
+    "g_imp": 225,
+    "bs_imp": {
+     "num": 2325,
+     "den": 2,
+     "aprox": 1162.5
+    },
+    "pc_sub": {
+     "num": 23,
+     "den": 2,
+     "aprox": 11.5
+    },
+    "pv_sub": {
+     "num": 35,
+     "den": 2,
+     "aprox": 17.5
+    },
+    "q_sub": {
+     "num": 93,
+     "den": 2,
+     "aprox": 46.5
+    },
+    "g_sub": -279,
+    "bs_sub": {
+     "num": 2325,
+     "den": 2,
+     "aprox": 1162.5
+    },
+    "precio_reventa": 22,
+    "renta_reventa": 288,
+    "bs_reventa": 1152
    }
   },
   {

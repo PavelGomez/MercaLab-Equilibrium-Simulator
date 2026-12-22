@@ -182,8 +182,10 @@
 
   // ── Ciclo 10 · Piso laboral, impuesto y subsidio ──────────────────────
   // La magnitud es la cuña por caja. El subsidio parte otra vez del caso libre.
+  // Las pendientes son distintas a propósito: el comprador carga d/(b + d) = 3/4
+  // de la cuña y el vendedor 1/4, y no la mitad cada uno.
   function ciclo10(p) {
-    var w = F(p.magnitud), a = F(90), b = F(3), c = F(-6), d = F(3), bd = b.mas(d), base = a.menos(c).entre(bd);
+    var w = F(p.magnitud), a = F(58), b = F(1), c = F(-6), d = F(3), bd = b.mas(d), base = a.menos(c).entre(bd);
     function con(t) {
       var pc = base.mas(d.por(t).entre(bd)), pv = pc.menos(t), q = a.menos(b.por(pc)), g = t.por(q);
       var ec = q.por(q).entre(b.por(2)), ep = q.por(q).entre(d.por(2));
@@ -717,7 +719,7 @@
       unidad: 4, rasgos_foco: ['B2', 'B3'], fuente_textos: fuente(11, 'U4-1'),
       titulo: 'Precios regulados, mercado negro, impuestos y subsidios',
       laboratorio: { tab: 'intervenciones', nombre: 'Intervenciones', resuelve_primero: false },
-      url_laboratorio: function (v) { return '#/intervenciones?panel=impuestos&a=90&b=3&c=-6&d=3&t=' + n(v.magnitud); },
+      url_laboratorio: function (v) { return '#/intervenciones?panel=impuestos&a=58&b=1&c=-6&d=3&t=' + n(v.magnitud); },
       url_laboratorio_2: function () { return '#/intervenciones?panel=precios&a=100&b=2&c=20&d=2&Preg=24&tipo=min&conoce=si&mercado=laboral'; },
       laboratorio_2_texto: 'Abrir el piso del mercado laboral',
       situacion_titulo: 'Dos precios para una botella',
@@ -731,8 +733,8 @@
       visibles: [vis('magnitud', 'Impuesto, o subsidio, por caja', 'miles de pesos por caja')],
       fijos: [{ clave: 'ld', etiqueta: 'Jornadas que se piden: 100 − 2W, con piso W', valor: 24, unidad: 'miles de pesos por jornada' },
         { clave: 'lo', etiqueta: 'Jornadas que se ofrecen: 20 + 2W, con el mismo piso', valor: 24, unidad: 'miles de pesos por jornada' },
-        { clave: 'a', etiqueta: 'Cajas: intercepto de la demanda (a)', valor: 90, unidad: 'cajas por semana' },
-        { clave: 'b', etiqueta: 'Cajas: pendiente de la demanda (b)', valor: 3, unidad: 'cajas por cada mil pesos' },
+        { clave: 'a', etiqueta: 'Cajas: intercepto de la demanda (a)', valor: 58, unidad: 'cajas por semana' },
+        { clave: 'b', etiqueta: 'Cajas: pendiente de la demanda (b)', valor: 1, unidad: 'cajas por cada mil pesos' },
         { clave: 'c', etiqueta: 'Cajas: intercepto de la oferta (c)', valor: -6, unidad: 'cajas por semana' },
         { clave: 'd', etiqueta: 'Cajas: pendiente de la oferta (d)', valor: 3, unidad: 'cajas por cada mil pesos' }],
       preguntas: [
