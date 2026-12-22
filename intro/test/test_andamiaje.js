@@ -55,7 +55,7 @@ describe('andamiaje · estructura', () => {
       assert.ok(mc.titulo && mc.epoca);
       assert.equal(mc.estado, 'por_verificar');
       assert.ok(mc.verificar.length >= 3);
-      assert.ok(mc.relato.length >= 2 && mc.relato.length <= 3, `${k}: relato`);
+      assert.ok(mc.relato.length >= 2 && mc.relato.length <= 4, `${k}: relato`);
       assert.ok(Array.isArray(mc.abiertas) && mc.docente.length >= 2, `${k}: abiertas y ficha docente`);
       for (const [clave] of A.PARTES) assert.ok(mc.analisis[clave], `${k}: falta ${clave}`);
       for (const [clave] of A.LECTURA) assert.ok(mc.analisis.lectura[clave], `${k}: falta lectura.${clave}`);
@@ -69,6 +69,26 @@ describe('andamiaje · estructura', () => {
   });
 });
 
+describe('andamiaje · la escena de los mini casos', () => {
+  for (const k of PUBLICADAS) {
+    test(`ciclo ${k}: lugar, momento, cambio, voces, decisión y tres respuestas`, () => {
+      const mc = A.CICLOS[k].mini_caso, s = mc.escena;
+      for (const [c] of A.FICHA) assert.ok(s.ficha[c], `${k}: ficha.${c}`);
+      assert.match(s.ficha.momento, /\b(18|19|20)\d\d\b/);
+      const palabras = mc.relato.join(' ').split(/\s+/).length;
+      assert.ok(palabras >= 160 && palabras <= 260, `${k}: ${palabras} palabras`);
+      assert.ok(s.voces.length >= 3 && s.voces.every((v) => v.quien && v.dice));
+      assert.match(s.decision, /decidir/);
+      for (const [c] of A.RESPUESTAS) assert.ok(s.respuestas[c], `${k}: ${c}`);
+      assert.ok(s.esquema.antes.length >= 2 && s.esquema.cambia.every((i) => s.esquema.despues[i]) && s.esquema.pie);
+      // Los efectos van en eslabones, y «observa» separa lo documentado de lo imaginado.
+      assert.ok(Array.isArray(mc.analisis.efectos) && mc.analisis.efectos.length >= 4);
+      assert.match(mc.analisis.observa, /documentad/);
+      assert.match(mc.analisis.observa, /imaginad/);
+    });
+  }
+});
+
 describe('andamiaje · reglas', () => {
   test('sin cifras en lo que se dice del caso propio', () => {
     for (const k of PUBLICADAS) {
@@ -80,7 +100,7 @@ describe('andamiaje · reglas', () => {
   test('los mini casos no traen cifras: solo años (en lo que ve el estudiante)', () => {
     for (const k of PUBLICADAS) {
       const mc = A.CICLOS[k].mini_caso;
-      for (const t of textos([mc.titulo, mc.epoca, mc.relato, mc.analisis])) {
+      for (const t of textos([mc.titulo, mc.epoca, mc.relato, mc.analisis, { ...mc.escena, esquema: { ...mc.escena.esquema, cambia: null } }])) {
         for (const x of t.match(/\d+/g) || []) assert.match(x, /^(18|19|20)\d\d$/, `${k}: «${x}» en ${t}`);
       }
     }
@@ -145,7 +165,7 @@ describe('andamiaje · reglas', () => {
       /grados Richter/, /nadie había ido a sembrar/, /su mejor resultado/];
     for (const k of PUBLICADAS) {
       const mc = A.CICLOS[k].mini_caso;
-      for (const t of textos([mc.titulo, mc.relato, mc.analisis])) {
+      for (const t of textos([mc.titulo, mc.relato, mc.analisis, { ...mc.escena, esquema: { ...mc.escena.esquema, cambia: null } }])) {
         for (const r of descartadas) assert.doesNotMatch(t, r, `${k}: ${t}`);
       }
     }

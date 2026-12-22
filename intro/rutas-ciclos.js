@@ -214,6 +214,40 @@
     };
   }
 
+  // ── Ciclos 12 y 13 · Q = 3L² − 0,05L³, con precio de $1.000 ───────────
+  // Se comparan las 41 contrataciones enteras en aritmética exacta.
+  function producto(L) { return F(3).por(F(L * L)).menos(F(1, 20).por(F(L * L * L))); }
+  function mejorJornada(w, tope) {
+    var mejor = { L: 0, Q: F(0), aporte: F(0) };
+    for (var L = 1; L <= 40; L++) {
+      var Q = producto(L), vende = tope && Q.cmp(tope) > 0 ? tope : Q, aporte = vende.menos(w.por(F(L)));
+      if (aporte.cmp(mejor.aporte) > 0) mejor = { L: L, Q: Q, aporte: aporte };
+    }
+    return mejor;
+  }
+
+  // ── Ciclo 12 · Contratar para la vendimia (miles de pesos por día) ────
+  function ciclo12(p) {
+    var w = F(p.jornal_pesos).entre(F(1000)), fijo = F(400), A = F(3), B = F(1, 20);
+    var x = mejorJornada(w, null), y = mejorJornada(w, F(1350));
+    return {
+      jornal_pesos: F(p.jornal_pesos), L_pmg_max: A.entre(F(3).por(B)), L_pme_max: A.entre(F(2).por(B)), L_q_max: F(2).por(A).entre(F(3).por(B)),
+      L_opt: F(x.L), q_opt: x.Q, cv: w.por(F(x.L)), aporte: x.aporte, resultado: x.aporte.menos(fijo),
+      L_cupo: F(y.L), resultado_cupo: y.aporte.menos(fijo),
+    };
+  }
+
+  // ── Ciclo 13 · Abrir mañana, renovar después (miles de pesos por día) ─
+  function ciclo13(p) {
+    var f = F(p.fijo_miles), w = F(38400).entre(F(1000)), otra = F(120), x = mejorJornada(w, null);
+    var minimo = F(4).por(F(1, 20)).por(F(38400)).entre(F(9)), manana = F(800);     // 4B·w/A²
+    var c = manana.cmp(minimo);
+    return {
+      fijo_miles: f, resultado_parar: f.neg(), resultado_abrir: x.aporte.menos(f), resultado_renovar: x.aporte.menos(f).menos(otra),
+      arriendo_umbral: x.aporte.menos(otra), min_cvme_pesos: minimo, decision_800: c > 0 ? 'abrir' : c < 0 ? 'suspender' : 'da lo mismo',
+    };
+  }
+
   // Listas y orden de los índices: Anexo A. r = 5/2 se escribe 2.5 y F() lo
   // lee exacto.
   var INTRO_ROUTES = {
@@ -228,6 +262,8 @@
     9: { ciclo: 9, parametros: { listas: { t: [6, 10, 14] }, orden: ['t'] }, derivar: ciclo9 },
     10: { ciclo: 10, parametros: { listas: { magnitud: [2, 4, 6] }, orden: ['magnitud'] }, derivar: ciclo10 },
     11: { ciclo: 11, parametros: { listas: { e: [8, 12, 16] }, orden: ['e'] }, derivar: ciclo11 },
+    12: { ciclo: 12, parametros: { listas: { jornal_pesos: [38400, 30600, 21600] }, orden: ['jornal_pesos'] }, derivar: ciclo12 },
+    13: { ciclo: 13, parametros: { listas: { fijo_miles: [50, 150, 300] }, orden: ['fijo_miles'] }, derivar: ciclo13 },
   };
 
   // ── Contenido de las rutas (§8.11, Anexos A y A2, Volumen II) ─────────
@@ -336,7 +372,7 @@
         ],
       },
       salida: { consigna: 'En dos líneas: ¿recomiendas aceptar el pedido? Di qué sacrifica Camila y qué condición te haría cambiar de opinión.' },
-      reglas_presencia: { parametros: ['H', 'e', 'p', 'r', 'X', 'm_E', 'm_P'], unidades: ['empanada', 'pan', 'hora', 'peso'] },
+      reglas_presencia: { parametros: ['H', 'e', 'p', 'X', 'm_E', 'm_P'], unidades: ['empanada', 'pan', 'hora', 'peso'] },
     },
     2: {
       id: 'c02-asignacion-entradas', semana: 2, fechas: { martes: '2027-03-16', miercoles: '2027-03-17' },
@@ -352,7 +388,7 @@
       prediccion: {
         enunciado: 'La productora vende a precio popular. ¿Qué crees que pasará? ¿Quiénes terminarán con las entradas: los que más las valoran, los que llegan primero o los que tienen suerte? ¿Aparecerá la reventa? Tres líneas y tu confianza.',
         variables: [
-          { id: 'quien', etiqueta: '¿Quiénes terminarán con las entradas?', opciones: ['los que más valoran', 'los primeros', 'los con suerte'] },
+          { id: 'quien', etiqueta: '¿Quiénes terminarán con las entradas?', opciones: ['los que más valoran', 'los primeros', 'los que tienen suerte'] },
           { id: 'reventa', etiqueta: '¿Aparecerá la reventa?', opciones: ['sí', 'no'] },
         ],
       },
@@ -364,13 +400,13 @@
         num('exceso', 'b. A precio popular, ¿cuántas personas quieren entrada y no la consiguen?', 'personas', 'A2'),
         num('horas_fila', 'c. Si en la fila virtual cada persona valora su hora en w miles de pesos, ¿cuántas horas de fila se forman?', 'horas', 'A2'),
         num('prima_reventa', 'd. Si se permite la reventa, ¿cuánto puede cobrar un revendedor por sobre el precio popular?', 'miles de pesos por entrada', 'B2'),
-        num('V_precio', 'e. ¿Cuánto valor total obtienen los asistentes si las entradas se venden a P*?', 'miles de pesos', 'A2'),
+        num('V_precio', 'e. ¿Cuánto valor total obtienen los asistentes, sin restar lo que pagan, si las entradas se venden a P*?', 'miles de pesos', 'A2'),
         num('V_sorteo', 'e. ¿Y cuánto si se sortean a precio popular?', 'miles de pesos', 'A2'),
         num('perdida_sorteo', 'e. Sin reventa, ¿cuánto valor menos entrega el sorteo que la venta a P*?', 'miles de pesos', 'A2'),
       ],
       contraste: ['exceso', 'horas_fila', 'prima_reventa', 'V_precio', 'V_sorteo'],
       diagnosticos: ['Coincide.', 'Confundí el número de interesados con el exceso de demanda.', 'Calculé las horas con el precio popular en vez de la diferencia de precios.', 'Error aritmético.', 'Otro (explica).'],
-      narracion: { consigna: 'Explica qué significa el número b de tu demanda, por qué con precio popular la fila dura cerca de t horas y qué pasaría con la fila si la productora subiera el precio popular. Después responde: ¿cuál mecanismo te parece más justo? Separa con claridad lo que muestra el cálculo de lo que es tu opinión.', preguntas_guia: GUIA },
+      narracion: { consigna: 'Explica qué significa el número b de tu demanda, por qué con precio popular la fila dura cerca de las horas que calculaste y qué pasaría con la fila si la productora subiera el precio popular. Después responde: ¿cuál mecanismo te parece más justo? Separa con claridad lo que muestra el cálculo de lo que es tu opinión.', preguntas_guia: GUIA },
       transferencia: {
         texto: 'La productora sube el precio popular en 5 mil pesos. ¿Cuántas horas dura ahora la fila? ¿Cuántas personas quedan sin entrada?',
         preguntas: [num('transf_horas', 'Horas de fila con el nuevo precio popular.', 'horas'), num('transf_exceso', 'Personas que quedan sin entrada.', 'personas')],
@@ -483,14 +519,14 @@
         vis('c', 'Intercepto de la oferta (c)', 'toneladas por semana'), vis('d', 'Pendiente de la oferta (d)', 'toneladas por cada cien pesos'),
         vis('m', 'Efecto de la baja de costos (m)', 'cientos de pesos por kilo')],
       preguntas: [
-        num('EC0', 'b. Calcula el excedente del consumidor (EC) antes del cambio. Cada unidad de área vale $100.000.', 'cientos de miles de pesos por semana', 'A2'),
-        num('EP0', 'b. Calcula el excedente del productor (EP) antes del cambio.', 'cientos de miles de pesos por semana', 'A2'),
-        num('P1', 'c. Calcula el nuevo precio de equilibrio.', 'cientos de pesos por kilo', 'A2'),
-        num('Q1', 'c. Calcula la nueva cantidad de equilibrio.', 'toneladas por semana', 'A2'),
-        num('EC1', 'c. Calcula el nuevo excedente del consumidor.', 'cientos de miles de pesos por semana', 'A2'),
-        num('EP1', 'c. Calcula el nuevo excedente del productor.', 'cientos de miles de pesos por semana', 'A2'),
-        num('baja_costo', 'd. ¿En cuánto bajó el costo por kilo?', 'cientos de pesos por kilo', 'A2'),
-        num('traspaso', 'd. ¿Qué fracción de la baja de costos llegó a los clientes?', 'fracción', 'A2'),
+        num('EC0', 'a. Calcula el excedente del consumidor (EC) antes del cambio. Cada unidad de área vale $100.000.', 'cientos de miles de pesos por semana', 'A2'),
+        num('EP0', 'a. Calcula el excedente del productor (EP) antes del cambio.', 'cientos de miles de pesos por semana', 'A2'),
+        num('P1', 'b. La baja de costos aumenta el intercepto de la oferta en (b + d)·m. Calcula el nuevo precio de equilibrio.', 'cientos de pesos por kilo', 'A2'),
+        num('Q1', 'b. Calcula la nueva cantidad de equilibrio.', 'toneladas por semana', 'A2'),
+        num('EC1', 'b. Calcula el nuevo excedente del consumidor.', 'cientos de miles de pesos por semana', 'A2'),
+        num('EP1', 'b. Calcula el nuevo excedente del productor.', 'cientos de miles de pesos por semana', 'A2'),
+        num('baja_costo', 'c. ¿En cuánto bajó el costo por kilo?', 'cientos de pesos por kilo', 'A2'),
+        num('traspaso', 'c. ¿Qué fracción de la baja de costos llegó a los clientes?', 'fracción', 'A2'),
       ],
       contraste: ['EC0', 'EP0', 'P1', 'Q1'],
       diagnosticos: ['Coincide.', 'Usé como base del triángulo del productor el precio cero en vez del precio mínimo de la oferta.', 'Calculé el área con Q* en vez de Q1 después del cambio.', 'Error aritmético.', 'Otro (explica).'],
@@ -523,20 +559,20 @@
       preguntas: [
         num('Q0', 'a. ¿Cuántos pasajes vende hoy?', 'pasajes por semana', 'A2'),
         num('IT0', 'a. ¿Cuál es su ingreso total?', 'miles de pesos por semana', 'A2'),
-        num('eps0', 'b. Calcula la elasticidad precio en la tarifa actual.', 'sin unidad', 'A2'),
+        num('eps0', 'b. Calcula la elasticidad precio en la tarifa actual. Escríbela con su signo.', 'sin unidad', 'A2'),
         opc('tramo', 'b. ¿Está en el tramo elástico o en el inelástico?', ['elástico', 'inelástico'], 'A2'),
         num('Q1', 'c. Si |ε| > 1, evalúa bajar la tarifa en 10; si |ε| < 1, evalúa subirla en 10. ¿Cuántos pasajes vende con la nueva tarifa?', 'pasajes por semana', 'A2'),
         num('IT1', 'c. Calcula el nuevo ingreso total.', 'miles de pesos por semana', 'A2'),
         num('dIT', 'c. ¿Cuánto cambia el ingreso total?', 'miles de pesos por semana', 'A2'),
-        num('arco', 'c. Calcula la elasticidad arco entre las dos tarifas.', 'sin unidad', 'A2'),
+        num('arco', 'c. Calcula la elasticidad arco entre las dos tarifas. Escríbela con su signo.', 'sin unidad', 'A2'),
       ],
       contraste: ['eps0', 'IT0', 'IT1'],
       diagnosticos: ['Coincide.', 'Usé la pendiente (−b) como si fuera la elasticidad.', 'Calculé la elasticidad con P y Q del equilibrio en vez de la tarifa actual.', 'Error en el ingreso total.', 'Otro (explica).'],
       narracion: { consigna: 'Explica qué mide la elasticidad precio en tu tarifa actual, por qué tu |ε| es mayor o menor que 1 y qué significa eso para el ingreso de la aerolínea. Explica también por qué una misma recta de demanda tiene un tramo elástico y otro inelástico.', preguntas_guia: GUIA },
       transferencia: {
         texto: 'Entra un competidor a la ruta. Al precio actual tu aerolínea sigue vendiendo Q0 pasajes, pero ahora pierde el doble de pasajeros por cada mil pesos de alza (b se duplica). ¿Cuál es la nueva elasticidad en la tarifa actual? ¿Sigue conviniendo el cambio de tarifa que calculaste?',
-        preguntas: [num('eps_t', 'Nueva elasticidad en la tarifa actual.', 'sin unidad'), num('a_t', 'Nuevo intercepto de la demanda.', 'pasajes por semana'),
-          num('Pm_t', 'Tarifa que maximiza el ingreso.', 'miles de pesos por tramo'), num('IT1_t', 'Ingreso total con la nueva tarifa.', 'miles de pesos por semana')],
+        preguntas: [num('eps_t', 'Nueva elasticidad en la tarifa actual. Escríbela con su signo.', 'sin unidad'), num('a_t', 'Nuevo intercepto de la demanda.', 'pasajes por semana'),
+          num('Pm_t', 'Tarifa que maximiza el ingreso.', 'miles de pesos por tramo'), num('IT1_t', 'Ingreso total si aplica el cambio de tarifa que calculaste en el paso 3.', 'miles de pesos por semana')],
       },
       salida: { consigna: 'En dos líneas: ¿qué tarifa recomiendas y por qué? Di qué sacrifica la aerolínea y qué haría cambiar tu recomendación.' },
       reglas_presencia: { parametros: ['a', 'b', 'ε', 'P0', 'Q0'], unidades: ['pasajero', 'pasaje', 'peso'] },
@@ -660,7 +696,7 @@
         num('perdida_renta_extranjera', 'c. ¿Y cuánto pierde si los permisos los recibe gratis una empresa no residente?', 'miles de pesos por semana'),
       ],
       contraste: ['precio', 'renta', 'perdida_renta_nacional', 'perdida_renta_extranjera'],
-      diagnosticos: ['Coincide.', 'Me equivoqué en el signo: las importaciones suben con la sobretasa.', 'Calculé la renta sobre las compras y no sobre los permisos usados.',
+      diagnosticos: ['Coincide.', 'Me equivoqué en el signo: puse que las importaciones suben con la sobretasa.', 'Calculé la renta sobre las compras y no sobre los permisos usados.',
         'Conté dos veces la misma renta: como recaudación y como ganancia privada.', 'Olvidé restar la renta que sale del país.', 'Error aritmético.', 'Otro (explica).'],
       narracion: { consigna: 'Explícale a la minera por qué puede pagar lo mismo con una sobretasa y con una cuota, aunque cambie la cuenta del país. Usa tus números. Distingue lo que mide el modelo del juicio sobre si conviene proteger una industria.', preguntas_guia: GUIA },
       transferencia: {
@@ -701,7 +737,7 @@
         { clave: 'd', etiqueta: 'Cajas: pendiente de la oferta (d)', valor: 3, unidad: 'cajas por cada mil pesos' }],
       preguntas: [
         num('contratos', 'a. La pyme: con el piso, ¿cuántas jornadas se contratan?', 'jornadas por día'),
-        num('sin_contrato', 'a. ¿Cuántas ofertas de trabajo quedan sin contrato?', 'jornadas por día'),
+        num('sin_contrato', 'a. ¿Cuántas jornadas ofrecidas por los trabajadores quedan sin contrato?', 'jornadas por día'),
         num('pc_imp', 'b. La embotelladora, con Qd = a − bPc y Qo = c + dPp: con el impuesto, ¿cuánto paga el comprador por caja (Pc)?', 'miles de pesos por caja'),
         num('pv_imp', 'b. ¿Cuánto recibe el vendedor por caja (Pp)?', 'miles de pesos por caja'),
         num('q_imp', 'b. ¿Cuántas cajas se venden?', 'cajas por semana'),
@@ -768,7 +804,7 @@
       contraste: ['qs', 'fisco', 'mejora', 'horas'],
       diagnosticos: ['Coincide.', 'Dejé fuera el daño a los vecinos.', 'Confundí la recaudación con la mejora.', 'Sumé horas en vez de valoraciones.',
         'Resté valoraciones negativas.', 'Error aritmético.', 'Otro (explica).'],
-      narracion: { consigna: 'Explícale al concejo por qué el mismo triángulo que antes llamaste pérdida puede representar hoy una ganancia. Separa lo que calculas de lo que te parece justo.', preguntas_guia: GUIA },
+      narracion: { consigna: 'Explícale al concejo por qué el mismo triángulo que en los ciclos anteriores llamaste pérdida puede representar hoy una ganancia. Separa lo que calculas de lo que te parece justo.', preguntas_guia: GUIA },
       transferencia: {
         texto: 'En lugar de un daño, cada unidad deja a los vecinos un beneficio constante de 12 mil pesos. Las curvas de la generadora son las mismas. En la explicación, di hacia dónde se mueve la cantidad eficiente y qué pasa si el municipio insiste en cobrar 12.',
         preguntas: [
@@ -781,12 +817,97 @@
       reglas_presencia: { parametros: ['daño', 'beneficio', 'impuesto', 'subsidio', 'vigilancia'], unidades: ['unidad', 'hora', 'peso', 'mil'] },
       alternativa: 'Para la generadora, dibuja las dos rectas privadas y una tercera, paralela al costo, corrida hacia arriba en tu daño. Marca los dos cruces y sombrea el triángulo entre ellos. Para la vigilancia, haz una tabla con h = 0, 4, 5 y 7, una columna por local y otra con la suma; donde una valoración daría negativa, escribe cero. Después ubica la calle, la bodega con llave y un estacionamiento lleno en una matriz de rivalidad y exclusión.',
     },
+    12: {
+      id: 'c12-produccion-costos', semana: 15, fechas: { martes: '2027-06-15', miercoles: '2027-06-16' },
+      unidad: 5, rasgos_foco: ['A1', 'A3'], fuente_textos: fuente(15, 'U5-1'),
+      titulo: 'Producción y costos',
+      laboratorio: { tab: 'empresa', nombre: 'L7 · Empresa y costos', resuelve_primero: false },
+      url_laboratorio: function (v) { return '#/empresa?A=3&B=0.05&P=1000&w=' + n(v.jornal_pesos) + '&CF=400000'; },
+      situacion_titulo: 'El último jornal de vendimia',
+      situacion: 'La viña El Parrón (caso ficticio) decide esta noche el transporte de los temporeros de mañana. El administrador quiere cosechar lo máximo que se pueda. La jefa de cuadrilla propone detenerse cuando empiece a caer lo que rinde una jornada adicional. ¿Con cuál de los dos se quedaría el dueño?',
+      nota_parametros: 'El pago por jornada es tu parámetro personal. Su valor, la producción de la viña y el precio aparecen en el paso 3, Formalización.',
+      prediccion: {
+        enunciado: 'La siguiente jornada aporta menos cajas que la anterior. ¿Tiene que caer el total cosechado? ¿Ya es momento de dejar de contratar? Da dos razones, en tres líneas, anota qué dato falta y marca tu confianza.',
+        variables: [{ id: 'producto_total', etiqueta: 'El total de cajas, si esa jornada se contrata', opciones: DIRECCION },
+          { id: 'seguir_contratando', etiqueta: '¿Conviene contratarla?', opciones: ['sí', 'no', 'falta un dato', 'no sé'] }],
+      },
+      visibles: [vis('jornal_pesos', 'Pago por jornada', 'pesos por jornada')],
+      fijos: [{ clave: 'A', etiqueta: 'Producción de un día: Q = A·L² − B·L³, con L entre 0 y 40 jornadas; valor de A', valor: 3, unidad: 'cajas, con L en jornadas' },
+        { clave: 'B', etiqueta: 'Valor de B', valor: 0.05, unidad: 'cajas, con L en jornadas' },
+        { clave: 'P', etiqueta: 'Precio, ya descontados los otros costos por caja', valor: 1000, unidad: 'pesos por caja' },
+        { clave: 'CF', etiqueta: 'Costo fijo ya comprometido', valor: 400, unidad: 'miles de pesos por día' }],
+      preguntas: [
+        num('L_pmg_max', 'a. ¿Con cuántas jornadas es mayor lo que aporta una adicional? La tasa en cada punto es 2A·L − 3B·L².', 'jornadas por día'),
+        num('L_pme_max', 'a. ¿Con cuántas jornadas es mayor el promedio de cajas por jornada?', 'jornadas por día'),
+        num('L_q_max', 'a. ¿Con cuántas jornadas es mayor el total de cajas?', 'jornadas por día'),
+        num('L_opt', 'b. ¿Cuántas jornadas enteras conviene contratar hoy?', 'jornadas por día'),
+        num('q_opt', 'b. ¿Cuántas cajas se cosechan con ellas?', 'cajas de 20 kg por día'),
+        num('cv', 'c. ¿Cuánto se paga en jornadas?', 'miles de pesos por día'),
+        num('aporte', 'c. ¿Cuánto queda de las ventas después de pagar las jornadas?', 'miles de pesos por día'),
+        num('resultado', 'c. ¿Cuál es el resultado del día, con el costo fijo? Usa signo negativo si es una pérdida.', 'miles de pesos por día'),
+      ],
+      contraste: ['L_opt', 'q_opt', 'resultado'],
+      diagnosticos: ['Coincide.', 'Elegí el máximo físico.', 'Elegí el mayor promedio.', 'Usé la raíz menor de la igualdad.', 'Confundí pesos con miles de pesos.',
+        'Confundí la tasa en el punto con lo que agrega la jornada completa.', 'Error aritmético.', 'Otro (explica).'],
+      narracion: { consigna: 'Respóndele al administrador, que quiere cuarenta personas. ¿Qué significa lo que aporta la última jornada y por qué el promedio no decide cuántas contratar?', preguntas_guia: GUIA },
+      transferencia: {
+        texto: 'La bodega solo recibe 1.350 cajas por día. No guarda lo que sobra y cobra lo mismo por caja. En la explicación, di qué pasa con lo que se paga por las cajas que no se venden y qué haría cambiar el pedido de transporte.',
+        preguntas: [
+          num('L_cupo', '¿Cuántas jornadas enteras conviene contratar ahora?', 'jornadas por día'),
+          num('resultado_cupo', '¿Cuál es el resultado del día? Usa signo negativo si es una pérdida.', 'miles de pesos por día'),
+        ],
+      },
+      salida: { consigna: 'Confirma el transporte de mañana. Incluye cuántas jornadas, hasta qué pago por jornada mantendrías ese pedido y un hecho que lo cambiaría.' },
+      reglas_presencia: { parametros: ['jornal', 'precio', 'costo fijo', 'producto', 'jornada'], unidades: ['caja', 'jornada', 'peso', 'mil'] },
+      alternativa: 'Haz una hoja con una fila por cantidad de jornadas, de 0 a 40, y columnas para el total de cajas, lo que agrega la última jornada, las ventas, lo que se paga en jornadas y lo que queda. Busca la fila en que lo que queda es mayor y compárala con la fila cero. Después marca las filas del mayor aporte, del mayor promedio y del mayor total: son tres filas distintas.',
+    },
+    13: {
+      id: 'c13-cierre-salida', semana: 16, fechas: { martes: '2027-06-22', miercoles: '2027-06-23' },
+      unidad: 5, rasgos_foco: ['A2', 'C1', 'N1'], fuente_textos: fuente(16, 'U5-2'),
+      titulo: 'Costo económico, cierre y salida',
+      laboratorio: { tab: 'empresa', nombre: 'L7 · Empresa y costos', resuelve_primero: false },
+      url_laboratorio: function (v) { return '#/empresa?ejemplo=panaderia&A=3&B=0.05&P=1000&w=38400&CF=' + n(v.fijo_miles.por(F(1000))) + '&sueldo=120000'; },
+      situacion_titulo: 'La panadería y el contrato que vence',
+      situacion: 'Una familia (caso ficticio) decide dos cosas: si prende el horno mañana y si renueva el local por otro año. La contadora muestra las facturas. Una hermana ofrece administrar sin sueldo, pero si se firma el contrato tendría que dejar una oferta de trabajo en otra parte. ¿Cuándo entra esa oferta en la cuenta?',
+      nota_parametros: 'El arriendo por día es tu parámetro personal. Su valor, la producción de la panadería y la oferta que tiene la hermana aparecen en el paso 3, Formalización.',
+      prediccion: {
+        enunciado: 'Si la contabilidad muestra una ganancia, ¿renovarías el local? Si muestra una pérdida, ¿apagarías el horno mañana? Responde para cada plazo, da dos razones, en tres líneas, y marca tu confianza.',
+        variables: [{ id: 'abrir', etiqueta: 'Con pérdida en las facturas, ¿abrirías mañana?', opciones: ['sí', 'no', 'depende', 'no sé'] },
+          { id: 'renovar', etiqueta: 'Con ganancia en las facturas, ¿renovarías el local?', opciones: ['sí', 'no', 'depende', 'no sé'] }],
+      },
+      visibles: [vis('fijo_miles', 'Arriendo, ya comprometido hasta el vencimiento', 'miles de pesos por día')],
+      fijos: [{ clave: 'A', etiqueta: 'Producción de un día: Q = A·L² − B·L³, con L entre 0 y 40 jornadas; valor de A', valor: 3, unidad: 'kilos, con L en jornadas' },
+        { clave: 'B', etiqueta: 'Valor de B', valor: 0.05, unidad: 'kilos, con L en jornadas' },
+        { clave: 'P', etiqueta: 'Precio, ya descontados harina, energía y otros insumos por kilo', valor: 1000, unidad: 'pesos por kilo' },
+        { clave: 'w', etiqueta: 'Pago por jornada contratada', valor: 38400, unidad: 'pesos por jornada' },
+        { clave: 'L', etiqueta: 'Jornadas contratadas si se abre, sin contar a la hermana', valor: 32, unidad: 'jornadas por día' },
+        { clave: 'otra', etiqueta: 'Lo que ganaría la hermana en otra parte, desde la renovación', valor: 120, unidad: 'miles de pesos por día' }],
+      preguntas: [
+        num('resultado_parar', 'a. Mañana, si no se prende el horno, ¿cuál es el resultado del día? Usa signo negativo si es una pérdida.', 'miles de pesos por día'),
+        num('resultado_abrir', 'a. Si se abre con las 32 jornadas, ¿cuál es el resultado contable del día?', 'miles de pesos por día'),
+        num('resultado_renovar', 'b. Al vencer el contrato, si se renueva con el mismo arriendo y las mismas jornadas, ¿cuál es el resultado económico por día?', 'miles de pesos por día'),
+        num('arriendo_umbral', 'b. ¿Con qué arriendo daría lo mismo renovar o salir?', 'miles de pesos por día'),
+      ],
+      contraste: ['resultado_parar', 'resultado_abrir', 'resultado_renovar'],
+      diagnosticos: ['Coincide.', 'Traté el arriendo de mañana como si se pudiera evitar.', 'Olvidé lo que la hermana ganaría en otra parte.', 'Resté dos veces lo que la hermana ganaría en otra parte.',
+        'Volví a restar insumos que el precio ya descontaba.', 'Confundí pesos con miles de pesos.', 'Error aritmético.', 'Otro (explica).'],
+      narracion: { consigna: 'Explícale a la hermana qué recomendarías para mañana y qué recomendarías cuando venza el contrato, y por qué podrían ser respuestas distintas. Indica qué monto se pierde de todos modos y cuál se puede evitar.', preguntas_guia: GUIA },
+      transferencia: {
+        texto: 'Solo por mañana, el precio neto cae a $800 por kilo. En la explicación, di si basta con elegir menos jornadas y qué dato haría cambiar tu decisión.',
+        preguntas: [
+          num('min_cvme_pesos', '¿Cuál es el costo variable medio más bajo que puede lograr la panadería?', 'pesos por kilo'),
+          opc('decision_800', 'Con un precio de $800, ¿qué conviene mañana?', ['abrir', 'suspender', 'da lo mismo']),
+        ],
+      },
+      salida: { consigna: 'Escribe dos verbos: uno para mañana y otro para el vencimiento. Justifica cada decisión y registra qué cambió desde tu predicción.' },
+      recordatorio_salida: 'Queda el diagnóstico de salida (Forma B). Se responde en papel, en la sala, en 25 minutos y sin nota. No está en MercaLab.',
+      reglas_presencia: { parametros: ['arriendo', 'contrato', 'jornada', 'precio', 'oferta'], unidades: ['kilo', 'jornada', 'peso', 'mil'] },
+      alternativa: 'Haz una tabla con tres columnas: no abrir mañana, abrir mañana y renovar por un año. En las filas pon las ventas, las jornadas, el arriendo y lo que la hermana ganaría en otra parte. Escribe cero donde el monto no exista y marca las filas que son iguales en dos columnas: esas no deciden. Comprueba cada resultado restando dos columnas entre sí.',
+    },
   };
 
   // Anexo A2: estructura completa, contenido pendiente. Se crean en borrador.
   var BORRADORES = [
-    [12, 'c12-produccion-costos', 15, '2027-06-15', '2027-06-16', 'Producción y costos', 'L7 · Empresa y costos', 'Viña en vendimia: cuántos temporeros contratar.'],
-    [13, 'c13-cierre-salida', 16, '2027-06-22', '2027-06-23', 'Costo económico, cierre y salida', 'L7 · Empresa y costos', 'Panadería familiar: ¿sigue o cierra? Incluye la salida espejo del diagnóstico de entrada (Forma B).'],
   ];
 
   Object.keys(CONTENIDO).forEach(function (k) {

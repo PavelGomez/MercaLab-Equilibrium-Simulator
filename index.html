@@ -817,13 +817,15 @@ hr.sep {
 <div id="rutaAviso" class="warning" role="status" aria-live="polite" style="display:none;margin:12px 24px;"></div>
 <!-- Navegación por grupos (§6): un clic abre el grupo y otro abre la
      pestaña. Los ids y data-target no cambian. Un grupo con una sola
-     pestaña va como pestaña directa, con el nombre del grupo (Fallas de mercado). -->
+     pestaña va como pestaña directa, con el nombre del grupo
+     (Fallas de mercado, Empresa). -->
 <nav aria-label="Secciones de MercaLab">
   <button class="tab active" data-target="inicio">Inicio</button>
   <button type="button" class="nav-grupo" data-grupo="fundamentos" aria-expanded="false" aria-controls="menu-fundamentos">Fundamentos <span aria-hidden="true">▾</span></button>
   <button type="button" class="nav-grupo" data-grupo="mercados" aria-expanded="false" aria-controls="menu-mercados">Mercados <span aria-hidden="true">▾</span></button>
   <button type="button" class="nav-grupo" data-grupo="comercio" aria-expanded="false" aria-controls="menu-comercio">Comercio <span aria-hidden="true">▾</span></button>
   <button class="tab" data-target="externalidades">Fallas de mercado</button>
+  <button class="tab" data-target="empresa">Empresa</button>
   <button class="tab" data-target="marco-teorico">Marco teórico</button>
   <div class="nav-menu" id="menu-fundamentos" role="group" aria-label="Fundamentos" hidden>
     <button class="tab" data-target="eleccion">Elección</button>
@@ -2087,6 +2089,119 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 </section>
 
 <!-- ══════════════════════════════════════════════════════════════
+     L7 · EMPRESA Y COSTOS
+═══════════════════════════════════════════════════════════════ -->
+<section id="empresa" class="section">
+  <div class="grid">
+    <div class="card">
+      <h2>Empresa y costos</h2>
+      <p class="note elec-pregunta">¿Cuántas jornadas contratar, cuánto cuesta producir y cuándo conviene seguir, parar o cerrar?</p>
+
+      <div class="table-title">Ejemplos</div>
+      <div class="elec-ejemplos" role="group" aria-label="Ejemplos precargados">
+        <button type="button" class="elec-boton" data-ejemplo="vina">Viña en vendimia</button>
+        <button type="button" class="elec-boton" data-ejemplo="panaderia">Panadería familiar: ¿sigue o cierra?</button>
+        <button type="button" class="elec-boton" data-ejemplo="taller">Taller de bicicletas</button>
+        <button type="button" class="elec-boton" data-restablecer>Restablecer</button>
+      </div>
+      <p class="note" id="emp_nota" style="margin:8px 0;"></p>
+
+      <div class="table-title">La producción de un día · Q = A·L² − B·L³</div>
+      <div class="abcd-grid lab-campos">
+        <div class="abcd-group"><label for="emp_A">A</label><input id="emp_A" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="emp_B">B</label><input id="emp_B" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="emp_jornadas">Las jornadas son</label><select id="emp_jornadas"><option value="enteras">enteras</option><option value="divisibles">divisibles</option></select></div>
+      </div>
+      <p class="output" id="empDominio" style="margin-top:8px;"></p>
+
+      <div class="table-title" style="margin-top:14px;">Precios y costos, en pesos</div>
+      <div class="abcd-grid lab-campos">
+        <div class="abcd-group"><label for="emp_P" id="emp_P_r">Precio por unidad</label><input id="emp_P" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="emp_w">Pago por jornada</label><input id="emp_w" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="emp_CF">Costo fijo por día</label><input id="emp_CF" type="number" step="any" min="0" inputmode="decimal"></div>
+      </div>
+      <p class="note">El precio ya descuenta los materiales que se gastan por unidad. No los vuelvas a restar.</p>
+      <div class="table-title" style="margin-top:14px;">Lo que se deja de ganar en otra parte, por día</div>
+      <div class="abcd-grid lab-campos">
+        <div class="abcd-group"><label for="emp_sueldo">Trabajo del dueño o la familia</label><input id="emp_sueldo" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="emp_capital">Capital propio</label><input id="emp_capital" type="number" step="any" min="0" inputmode="decimal"></div>
+      </div>
+      <div class="table-title" style="margin-top:14px;">Opcional</div>
+      <div class="abcd-grid lab-campos">
+        <div class="abcd-group"><label for="emp_cupo">Máximo que se puede vender</label><input id="emp_cupo" type="number" step="any" min="0" inputmode="decimal" placeholder="sin límite"></div>
+        <div class="abcd-group"><label for="emp_L">Evaluar esta contratación</label><input id="emp_L" type="number" step="any" min="0" inputmode="decimal" placeholder="la que deja más"></div>
+      </div>
+
+      <button type="button" class="ml-enlace" data-ruta="empresa" title="Copia una dirección que abre esta pestaña con estos mismos valores." style="margin-top:12px;">🔗 Copiar enlace a este escenario</button>
+      <div id="empAviso" class="warning" role="status" aria-live="polite" style="display:none;margin-top:12px;"></div>
+
+      <details class="elec-marco">
+        <summary>Marco teórico · producción, costos y cierre (Mankiw, 2021, caps. 13 y 14)</summary>
+        <div class="body">
+          <p>En el corto plazo solo cambian las jornadas (L). El <b>producto medio</b> es Q/L. El <b>producto marginal</b> es lo que agrega una jornada más: el laboratorio muestra la diferencia Q(L) − Q(L − 1) y también la tasa en el punto, 2A·L − 3B·L².
+          Son números distintos: uno mira toda la jornada y el otro un instante. Cuando el marginal supera al medio, el medio sube. Cuando queda por debajo, baja.</p>
+          <p><b>Cuánto contratar.</b> Conviene otra jornada mientras lo que agrega, valorado al precio, supere lo que se paga por ella. La igualdad P·PMg = w tiene dos raíces: la menor es un mínimo. Por eso se compara la mayor con los extremos y con no abrir.</p>
+          <p><b>Costos.</b> CVMe = w/PMe y, donde el producto marginal es positivo, CMg = w/PMg. El mínimo del CVMe es 4B·w/A². Con cero unidades no hay costos medios: no son cero ni infinito.</p>
+          <p><b>Dos plazos.</b> Hoy el costo fijo se paga igual: se abre si las ventas cubren los costos variables, aunque haya pérdida. Al vencer el contrato todo se puede evitar, y entonces también cuentan los <b>costos de oportunidad</b>: lo que la familia y su capital ganarían en otra parte.
+          Restarlos convierte el resultado contable en resultado económico.</p>
+          <p><b>Límites.</b> La empresa no mueve el precio ni el pago por jornada, todos los días son iguales y la demanda no trae sorpresas. Salir es una decisión con esos supuestos, no un pronóstico.</p>
+          <p class="note">Referencia: Mankiw, N. G. (2021). <i>Principles of Economics</i> (9.ª ed.), capítulos 13 y 14.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Qué conviene</h2>
+      <div aria-live="polite">
+        <div class="elec-tabla"><table class="lab-num">
+          <caption class="elec-oculto">Decisión para hoy y decisión al vencer el contrato</caption>
+          <thead><tr><th scope="col">Decisión</th><th scope="col">Si no</th><th scope="col">Si sí</th><th scope="col">Conviene</th></tr></thead>
+          <tbody id="empDecision"></tbody></table></div>
+        <p id="empLectura" class="callout" style="margin-top:12px;"></p>
+        <div class="table-title" style="margin-top:14px;">Las cuentas del día</div>
+        <div class="elec-tabla"><table class="lab-num">
+          <caption class="elec-oculto">Ingresos, costos y resultados de la contratación mostrada</caption>
+          <thead><tr><th scope="col">Cuenta</th><th scope="col">Pesos por día</th></tr></thead>
+          <tbody id="empCuentas"></tbody></table></div>
+        <p class="footer-note">Los montos van en pesos. Si tu ejercicio está en miles, divide por mil antes de comparar.</p>
+        <p class="output" id="empMaximos" style="margin-top:10px;"></p>
+      </div>
+      <div class="table-title" style="margin-top:14px;">Producto total</div>
+      <svg id="empChartQ" viewBox="0 0 760 440" role="img" aria-labelledby="empChartQT empChartQD"><title id="empChartQT">Producto total</title><desc id="empChartQD"></desc></svg>
+      <div class="table-title" style="margin-top:14px;">Producto medio y marginal (otra escala)</div>
+      <svg id="empChartP" viewBox="0 0 760 440" role="img" aria-labelledby="empChartPT empChartPD"><title id="empChartPT">Producto medio y marginal</title><desc id="empChartPD"></desc></svg>
+      <div class="legend" style="margin-top:8px;">
+        <span><i class="swatch" style="background:#0f766e"></i> Producto medio</span>
+        <span><i class="swatch" style="background:#6d28d9"></i> Producto marginal en el punto (trazo largo)</span>
+        <span><i class="swatch" style="background:#b91c1c"></i> w/P: unidades que cuesta una jornada</span>
+      </div>
+      <div class="table-title" style="margin-top:14px;">Costos por unidad y precio</div>
+      <svg id="empChartC" viewBox="0 0 760 440" role="img" aria-labelledby="empChartCT empChartCD"><title id="empChartCT">Curvas de costos</title><desc id="empChartCD"></desc></svg>
+      <div class="legend" style="margin-top:8px;">
+        <span><i class="swatch" style="background:#5d6b7c"></i> CFMe (punteada)</span>
+        <span><i class="swatch" style="background:#0f766e"></i> CVMe</span>
+        <span><i class="swatch" style="background:#244a7b"></i> CMe (trazo corto)</span>
+        <span><i class="swatch" style="background:#6d28d9"></i> CMg (trazo largo)</span>
+        <span><i class="swatch" style="background:#b91c1c"></i> Precio</span>
+        <span><i class="swatch" style="background:rgba(22,101,52,.4)"></i> N: lo que queda después de los variables</span>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px;">
+    <details class="elec-marco" id="empDetalle">
+      <summary>Tabla jornada por jornada</summary>
+      <div class="body">
+        <div class="elec-tabla" tabindex="0" role="region" aria-label="Tabla jornada por jornada, se desliza"><table class="lab-num">
+          <caption class="elec-oculto">Producción y costos por cantidad de jornadas</caption>
+          <thead><tr><th scope="col">L</th><th scope="col">Q</th><th scope="col">Agrega la última</th><th scope="col">PMg en el punto</th><th scope="col">PMe</th><th scope="col">CV</th><th scope="col">CT</th><th scope="col">CFMe</th><th scope="col">CVMe</th><th scope="col">CMe</th><th scope="col">CMg</th></tr></thead>
+          <tbody id="empTabla"></tbody></table></div>
+        <p class="note">Una raya significa que ese número no existe: sin unidades no hay promedios, y sin producto marginal no hay costo marginal.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
      L4 · VENTAJA COMPARATIVA
 ═══════════════════════════════════════════════════════════════ -->
 <section id="ventaja" class="section">
@@ -3223,7 +3338,7 @@ function applyTeachingMode(mode) {
 
   // Paneles cuyo display no es reescrito por sus render functions en cada ciclo:
   // se controlan directamente aquí.
-  ['simRespecPanel', 'simElastApplied', 'simElastInterp', 'elecLectura', 'asigLectura', 'flujoLectura', 'flujoSueldoLectura', 'vcLectura', 'insLectura', 'asgLectura', 'ladoLectura', 'apuLectura', 'extLectura', 'bpLectura', 'bpRevisa', 'extUnidad'].forEach(id => {
+  ['simRespecPanel', 'simElastApplied', 'simElastInterp', 'elecLectura', 'asigLectura', 'flujoLectura', 'flujoSueldoLectura', 'vcLectura', 'insLectura', 'asgLectura', 'ladoLectura', 'apuLectura', 'extLectura', 'bpLectura', 'bpRevisa', 'extUnidad', 'empLectura'].forEach(id => {
     const el = $(id);
     if (el) el.style.display = evalMode ? 'none' : '';
   });
@@ -6668,6 +6783,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
 <script src="shared/mercalab-comercio.js"></script>
 <script src="shared/mercalab-intervenciones.js"></script>
 <script src="shared/mercalab-externalidades.js"></script>
+<script src="shared/mercalab-empresa.js"></script>
 <script>
 /* ================================================================
    «RESUELVE PRIMERO» (§7.1 del encargo)
@@ -6809,6 +6925,16 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       { clave: 'voluntaria', etiqueta: 'Cantidad si cada uno decide por su cuenta', valor: V('publico', 'voluntaria') }
     ],
     ocultar: ['bpCuentas', 'bpAportes', 'bpUnidad', 'bpRevisa', 'bpLectura', 'bpClase', 'bpChartD']
+  };
+
+  TABLA.empresa = {
+    ambito: 'empresa', nombre: 'Empresa y costos',
+    campos: [
+      { clave: 'L', etiqueta: 'Jornadas que dejan más hoy', valor: V('empresa', 'L') },
+      { clave: 'Q', etiqueta: 'Unidades que se producen con ellas', valor: V('empresa', 'Q') },
+      { clave: 'contable', etiqueta: 'Resultado contable del día, en pesos', valor: V('empresa', 'contable') }
+    ],
+    ocultar: ['empDecision', 'empLectura', 'empCuentas', 'empMaximos', 'empTabla', 'empChartQD', 'empChartPD', 'empChartCD']
   };
 
   var CONTROLES = {};
@@ -7008,7 +7134,8 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     asignacion: function (v) { window.MercaLabAsignacion.aplicarURL(v); },
     flujo: function (v) { window.MercaLabFlujo.aplicarURL(v); },
     ventaja: function (v) { window.MercaLabVentaja.aplicarURL(v); },
-    externalidades: aplicarExternalidades
+    externalidades: aplicarExternalidades,
+    empresa: function (v) { window.MercaLabEmpresa.aplicarURL(v); }
   };
 
   var RESTABLECER = {
@@ -7019,7 +7146,8 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     asignacion: function () { window.MercaLabAsignacion.restablecer(); },
     flujo: function () { window.MercaLabFlujo.restablecer(); },
     ventaja: function () { window.MercaLabVentaja.restablecer(); },
-    externalidades: function () { window.MercaLabTerceros.restablecer(); window.MercaLabPublico.restablecer(); }
+    externalidades: function () { window.MercaLabTerceros.restablecer(); window.MercaLabPublico.restablecer(); },
+    empresa: function () { window.MercaLabEmpresa.restablecer(); }
   };
 
   // ── Construcción del enlace desde el estado actual ──────────────
@@ -7085,6 +7213,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     if (ruta === 'asignacion') return window.MercaLabAsignacion.valoresURL();
     if (ruta === 'flujo') return window.MercaLabFlujo.valoresURL();
     if (ruta === 'ventaja') return window.MercaLabVentaja.valoresURL();
+    if (ruta === 'empresa') return window.MercaLabEmpresa.valoresURL();
     if (ruta === 'externalidades') {
       var publico = boton && boton.dataset.panel === 'publico';
       var ext = (publico ? window.MercaLabPublico : window.MercaLabTerceros).valoresURL();

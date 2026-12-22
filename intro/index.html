@@ -87,7 +87,32 @@ h1:focus { outline:none; }
 details.andamiaje { border:1px solid var(--line); border-radius:10px; padding:4px 14px; margin:10px 0; background:#fbfcfe; }
 details.andamiaje > summary { font-weight:700; cursor:pointer; padding:8px 0; color:var(--navy); }
 details.andamiaje[open] > summary { border-bottom:1px solid var(--line); margin-bottom:6px; }
-.analisis dt { font-weight:700; margin-top:10px; }
+.analisis { counter-reset:parte; }
+.analisis dt { font-weight:700; margin-top:14px; color:var(--navy); }
+.analisis > dt { counter-increment:parte; }
+.analisis > dt::before { content:counter(parte) ". "; }
+.analisis dl.lectura { counter-reset:sub; }
+.analisis dl.lectura dt { counter-increment:sub; margin-top:8px; }
+.analisis dl.lectura dt::before { content:counter(sub, lower-alpha) ") "; }
+.pregunta-parte { color:var(--muted); font-style:italic; margin:0 0 4px; }
+.cadena { margin:4px 0; padding-left:24px; }
+.cadena li { margin:6px 0; }
+.ficha { margin:8px 0 12px; padding:8px 12px; background:var(--suave); border-radius:10px; }
+.ficha div { display:flex; flex-wrap:wrap; column-gap:10px; padding:3px 0; }
+.ficha dt { font-weight:700; color:var(--navy); flex:0 0 7.5em; }
+.ficha dd { margin:0; flex:1 1 14em; min-width:0; }
+.esquema { margin:14px 0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+.esquema .rotulo { font-weight:700; color:var(--navy); margin:.3em 0; }
+.esquema ol { list-style:none; margin:0 0 10px; padding:0; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.esquema li { background:#f0f4fa; border:1px solid var(--line); border-radius:8px; padding:5px 10px; font-size:.95rem; }
+.esquema li.cambia { background:#fff7e6; border-color:var(--aviso); }
+.esquema ol:not(.sin-flechas) li + li { position:relative; margin-left:20px; }
+.esquema ol:not(.sin-flechas) li + li::before { content:"→"; position:absolute; left:-23px; color:var(--muted); }
+.esquema figcaption { color:var(--muted); font-size:.95rem; }
+.voces blockquote { margin:8px 0; padding:4px 12px; border-left:4px solid #9fb0c8; background:#f6f8fb; border-radius:6px; }
+.voces p { margin:.25em 0; }
+.respuestas dt { font-weight:700; color:var(--navy); margin-top:8px; }
+.respuestas dd { margin:2px 0 0; }
 .analisis dd { margin:2px 0 0 0; }
 .analisis dl.lectura { margin:4px 0 0 0; padding-left:12px; border-left:3px solid var(--line); }
 .lectura-situacion { border-top:1px solid var(--line); margin-top:10px; padding-top:4px; }
@@ -341,10 +366,22 @@ footer a { color:#555; }
   function guardaLocal() { try { return window.localStorage; } catch (e) { return null; } }
 
   // ── Utilidades de DOM ───────────────────────────────────────────────
+  // «m_E» se muestra como m con subíndice E; el texto guardado y exportado no cambia.
+  function ponerTexto(n, t) {
+    var p = String(t == null ? '' : t).split(/\b(m_[A-Z])\b/);
+    n.textContent = p[0];
+    for (var i = 1; i < p.length; i += 2) {
+      var s = document.createElement('sub');
+      s.textContent = p[i].slice(2);
+      n.appendChild(document.createTextNode('m'));
+      n.appendChild(s);
+      n.appendChild(document.createTextNode(p[i + 1]));
+    }
+  }
   function el(tag, attrs, hijos) {
     var n = document.createElement(tag);
     for (var k in (attrs || {})) {
-      if (k === 'text') n.textContent = attrs[k];
+      if (k === 'text') ponerTexto(n, attrs[k]);
       else if (k === 'class') n.className = attrs[k];
       else if (attrs[k] === true) n.setAttribute(k, '');
       else if (attrs[k] !== false && attrs[k] != null) n.setAttribute(k, attrs[k]);
@@ -734,6 +771,40 @@ footer a { color:#555; }
     almacen.escribir(T.claveBorrador(b.ciclo, b.codigo), b);
   }
 
+  // La escena de un mini caso: ficha, relato, dibujo del cambio, voces y decisión.
+  function fichaEscena(f) {
+    return el('dl', { class: 'ficha', id: 'fichaEscena' }, A.FICHA.map(function (c) {
+      return el('div', {}, [el('dt', { text: c[1] }), el('dd', { text: f[c[0]] })]);
+    }));
+  }
+  function esquemaEscena(e) {
+    var rot = e.rotulos || ['Antes', 'Después'];
+    return el('figure', { class: 'esquema', id: 'esquemaEscena' }, ['antes', 'despues'].map(function (k, i) {
+      return el('div', { class: 'carril' }, [el('p', { class: 'rotulo', text: rot[i] }),
+        el('ol', { class: e.sin_flechas ? 'sin-flechas' : '' }, e[k].map(function (t, j) {
+          var nuevo = i === 1 && e.cambia.indexOf(j) >= 0;
+          return el('li', { class: nuevo ? 'cambia' : '' }, [nuevo ? el('strong', { text: t }) : t]);
+        }))]);
+    }).concat([el('figcaption', { text: e.pie })]));
+  }
+  function escenaCompleta(mc) {
+    var s = mc.escena;
+    return mc.relato.map(function (t) { return el('p', { text: t }); }).concat([
+      esquemaEscena(s.esquema),
+      el('h3', { text: 'Lo que dicen' }),
+      el('div', { class: 'voces', id: 'vocesEscena' }, s.voces.map(function (v) {
+        return el('blockquote', {}, [el('p', { text: '«' + v.dice + '»' }), el('p', { class: 'nota', text: v.quien })]);
+      })),
+      el('p', { class: 'nota', text: A.ESCENA_IMAGINADA }),
+      el('h3', { text: 'La decisión' }),
+      el('p', { id: 'decisionEscena', text: s.decision }),
+      el('h3', { text: 'Tres maneras de responder' }),
+      el('dl', { class: 'respuestas', id: 'respuestasEscena' }, A.RESPUESTAS.reduce(function (acc, c) {
+        return acc.concat([el('dt', { text: c[1] }), el('dd', { text: s.respuestas[c[0]] })]);
+      }, [])),
+      el('p', { text: 'La tercera se puede revisar paso a paso, y otra persona puede decir dónde falla. A eso se llega con el método que sigue, que es el mismo en todos los ciclos.' })]);
+  }
+
   // Antes de empezar: competencia del ciclo y mini caso resuelto.
   function pintarAntes(a) {
     var mc = a.mini_caso, an = mc.analisis;
@@ -743,14 +814,17 @@ footer a { color:#555; }
         dd = el('dd', {}, [el('dl', { class: 'lectura' }, A.LECTURA.reduce(function (acc, l) {
           return acc.concat([el('dt', { text: l[1] }), el('dd', { text: an.lectura[l[0]] })]);
         }, []))]);
+      } else if (Array.isArray(an[p[0]])) {
+        dd = el('dd', {}, [el('ol', { class: 'cadena' }, an[p[0]].map(function (t) { return el('li', { text: t }); }))]);
       } else dd = el('dd', { text: an[p[0]] });
+      dd.insertBefore(el('p', { class: 'pregunta-parte', text: A.PREGUNTAS_PARTES[p[0]] }), dd.firstChild);
       return [el('dt', { text: p[1] }), dd];
     }).reduce(function (acc, x) { return acc.concat(x); }, []);
     var detalles = el('details', { class: 'andamiaje', id: 'miniCaso' }, [
       el('summary', { text: 'Mini caso de la historia económica de Chile: ' + mc.titulo }),
-      el('p', { class: 'nota', text: 'Época: ' + mc.epoca + '.' }),
+      fichaEscena(mc.escena.ficha),
       mc.estado === 'por_verificar' ? el('p', { class: 'aviso', id: 'miniCasoPorVerificar', text: 'Relato por verificar: el profesor todavía no da por cerrada la revisión de estos hechos.' }) : null]
-      .concat(mc.relato.map(function (t) { return el('p', { text: t }); }))
+      .concat(escenaCompleta(mc))
       .concat([el('h3', { text: 'Cómo se analiza, paso a paso' }), el('dl', { class: 'analisis', id: 'analisisMiniCaso' }, partes),
         el('p', { id: 'ahoraTu' }, [el('strong', { text: A.AHORA_TU.split('. ')[0] + '. ' }), A.AHORA_TU.split('. ').slice(1).join('. ')])]));
     $('antesDeEmpezar').appendChild(el('section', { class: 'tarjeta', 'aria-labelledby': 't-antes' }, [
@@ -833,7 +907,7 @@ footer a { color:#555; }
     else if (it.estado === 'incorrecto') { r.textContent = '✗ Sin más intentos (' + T.MAX_INTENTOS + ' de ' + T.MAX_INTENTOS + ').'; r.className = 'mal'; }
     else {
       var quedan = T.MAX_INTENTOS - n;
-      r.textContent = '✗ Revisa tu cálculo. ' + (quedan === 1 ? 'Te queda 1 intento.' : 'Te quedan ' + quedan + ' intentos.');
+      r.textContent = (q.opciones ? '✗ Revisa tu respuesta. ' : '✗ Revisa tu cálculo. ') + (quedan === 1 ? 'Te queda 1 intento.' : 'Te quedan ' + quedan + ' intentos.');
       r.className = 'mal';
     }
   }
@@ -915,7 +989,7 @@ footer a { color:#555; }
     });
     form.appendChild(el('label', { for: 'pv-texto', text: 'Tu predicción, en tres líneas' }));
     form.appendChild(el('textarea', { id: 'pv-texto', rows: 3 }));
-    form.appendChild(el('fieldset', {}, [el('legend', { text: '¿Qué tan seguro estás?' })].concat(T.CONFIANZA.map(function (o) {
+    form.appendChild(el('fieldset', {}, [el('legend', { text: '¿Cuánta confianza tienes en tu predicción?' })].concat(T.CONFIANZA.map(function (o) {
       return el('label', { class: 'opcion' }, [el('input', { type: 'radio', name: 'pv-confianza', value: o }), o]);
     }))));
     var avisoPred = el('p', { id: 'avisoPrediccion', class: 'aviso', role: 'alert' });
@@ -1090,11 +1164,11 @@ footer a { color:#555; }
     c7.appendChild(el('ul', { id: 'retroSalida', class: 'retro', 'aria-live': 'polite' }));
 
     construirDespues();
-    construirExportar();
+    construirExportar(r);
   }
 
   // ── Exportar bitácora (§8.8, §12) ─────────────────────────────────────
-  function construirExportar() {
+  function construirExportar(r) {
     if ($('exportar')) $('exportar').remove();
     var bt = el('button', { type: 'button', id: 'btnExportar', text: 'Exportar bitácora' });
     var aviso = el('div', { id: 'avisoDatoPersonal', class: 'aviso', hidden: true }, [
@@ -1103,11 +1177,14 @@ footer a { color:#555; }
         el('button', { type: 'button', id: 'btnExportarIgual', class: 'sec', text: 'Exportar igual' })])]);
     var listo = el('p', { id: 'exportado', class: 'nota', role: 'status' });
     var estadoPdf = el('p', { id: 'exportadoPdf', class: 'nota', role: 'status' });
+    // Solo el Ciclo 13 lo trae. Se escribe al exportar, nunca antes.
+    var salida = r.recordatorio_salida ? el('p', { id: 'recordatorioSalida', class: 'aviso', role: 'status', hidden: true }) : null;
     function exportar() {
       var md = B.exportarMd(b, { cargadas: cargadas() });
       descargar(B.nombreArchivo(b), md);
       listo.textContent = 'Descargaste ' + B.nombreArchivo(b) + '. Súbelo a Efinis. Puedes volver a exportar: la predicción y la primera narración salen siempre con su sello original.';
       exportarPdf(md, estadoPdf);
+      if (salida) { salida.textContent = r.recordatorio_salida; salida.hidden = false; }
     }
     bt.addEventListener('click', function () {
       if (B.tieneDatoPersonal(b)) { aviso.hidden = false; aviso.querySelector('#btnRevisarTextos').focus(); return; }
@@ -1121,7 +1198,7 @@ footer a { color:#555; }
       el('p', { class: 'nota', text: 'La huella del archivo permite detectar si se edita después de exportarlo. No es una firma.' }),
       el('div', { class: 'acciones' }, [bt]),
       el('p', { class: 'nota', id: 'bloqueoExportar', text: 'Se activa cuando sellas tu predicción (o eliges seguir sin sellar).' }),
-      aviso, listo, estadoPdf]));
+      aviso, listo, estadoPdf].concat(salida ? [salida] : [])));
   }
 
   // ── PDF de la bitácora (§8.8): jsPDF y la fuente se cargan al exportar ──

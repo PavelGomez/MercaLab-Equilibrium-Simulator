@@ -14,7 +14,7 @@ Sitio web: https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/
 [Introducción a la Economía · Trayectoria 2027](https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/intro/)
 (`intro/index.html`): el ciclo de siete pasos de cada semana del curso
 2027-1, con código de estudiante, bitácora exportable (.md y .pdf) y un modo
-de demostración que no guarda nada.
+de demostración que no guarda nada. Los 13 ciclos tienen contenido.
 
 ## Qué hace
 
@@ -22,6 +22,7 @@ de demostración que no guarda nada.
 - Calcula equilibrio (P*, Q*) en tiempo real
 - Compara escenarios antes/después de un shock (ΔP, ΔQ)
 - Estima elasticidades puntuales (Epd, Eid, Ecd, Epo)
+- Incluye laboratorios de elección, asignación, flujo circular, ventaja comparativa, comercio, intervenciones, externalidades y bienes públicos, y empresa y costos
 - Incluye casos guiados y modo evaluación
 - Permite compartir un escenario por enlace («Copiar enlace a este escenario»)
 - Funciona offline, sin instalación, en cualquier navegador

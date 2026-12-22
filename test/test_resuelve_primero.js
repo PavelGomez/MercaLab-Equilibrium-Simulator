@@ -64,6 +64,7 @@ const PESTANAS = [
   { clave: 'ventaja', esperados: (v) => [v.ventaja.co1, v.ventaja.co2], hash: '#/ventaja', ambito: 'ventaja', cifra: 'vcCostos', grafico: 'vcChart' },
   { clave: 'externalidades', esperados: (v) => [v.externalidades.Qm, v.externalidades.Qs, v.externalidades.perdida], hash: '#/externalidades', ambito: 'ext-panel', cifra: 'extCuentas', grafico: 'extChart' },
   { clave: 'publico', esperados: (v) => [v.publico.Q, v.publico.voluntaria], hash: '#/externalidades?panel=publico', ambito: 'bp-panel', cifra: 'bpCuentas', grafico: 'bpChart' },
+  { clave: 'empresa', esperados: (v) => [v.empresa.L, v.empresa.Q, v.empresa.contable], hash: '#/empresa', ambito: 'empresa', cifra: 'empCuentas', grafico: 'empChartP' },
   { clave: 'eleccion', esperados: (v) => [v.eleccion.Xmax, v.eleccion.Ymax], hash: '#/eleccion', ambito: 'eleccion', cifra: 'elecXmax', grafico: 'elecChart' },
   { clave: 'asignacion', esperados: (v) => [v.asignacion.Pstar, v.asignacion.exceso, v.asignacion.horas], hash: '#/asignacion', ambito: 'asignacion', cifra: 'asigPstar', grafico: 'asigChart' },
   { clave: 'flujo', esperados: (v) => [v.flujo.filtraciones, v.flujo.inyecciones], hash: '#/flujo', ambito: 'flujo', cifra: 'flujoFiltraciones', grafico: 'flujoChart' },

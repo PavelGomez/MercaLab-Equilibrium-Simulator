@@ -77,7 +77,7 @@ for (const k of NUEVAS) {
         const narra = 'Con mis números, ' + cl(valor(r.contraste[0])) + ' ' + r.reglas_presencia.unidades[0] + 's por ' + r.reglas_presencia.parametros[0] +
           ': cambia lo que se sacrifica y por eso la otra parte acepta, si los demás supuestos se mantienen.';
         t.escribir('f-narracion_primera-texto', narra); t.clic('btnSellarNarracion'); t.clic('btnNarracionSi');
-        assert.match(texto('retroNarracion'), /Tu narración menciona estos parámetros: /);
+        assert.match(texto('retroNarracion'), /Tu narración menciona estos conceptos o parámetros: /);
         assert.match(texto('retroNarracion'), /Encontré una unidad de medida/);
         // 6 · Transferencia
         for (const q of r.transferencia.preguntas) { t.escribir('q-' + q.id, cl(valor(q.id))); t.clic('b-' + q.id); assert.match(texto('r-' + q.id), /✓ Correcto/, q.id); }
@@ -87,16 +87,21 @@ for (const k of NUEVAS) {
         t.escribir('f-salida-condicion_de_cambio', 'Si cambia el costo.');
         for (const p of T.PASOS) assert.equal(texto('estado-' + p), 'Completo', p);
         // Exporta, revisa y vuelve a exportar
+        assert.doesNotMatch(t.document.body.textContent, /Forma B|en papel, en la sala/i);
         t.clic('btnExportar');
         for (let i = 0; i < 400 && !/^Descargaste/.test(texto('exportadoPdf')); i++) await espera(20);
         const base = `MercaLab_Intro_C${String(k).padStart(2, '0')}_${CODIGO}`;
         assert.deepEqual(t.descargas.map((d) => d.nombre), [base + '.md', base + '.pdf']);
+        // El diagnóstico de salida va en papel: solo se recuerda, después de exportar C13.
+        const aviso = t.$('recordatorioSalida');
+        if (k === 13) { assert.equal(aviso.hidden, false); assert.match(aviso.textContent, /en papel, .* 25 minutos/); } else assert.equal(aviso, null);
         const md1 = await t.leerDescarga(0);
         t.escribir('f-revision', narra + ' Además, agrego un límite.');
         t.document.querySelector('input[name=uso-ia][value=no_use]').click();
         t.clic('btnExportar');
         const i2 = t.descargas.findLastIndex((d) => d.nombre.endsWith('.md'));
         const md2 = await t.leerDescarga(i2);
+        assert.doesNotMatch(md2, /Forma B/);
         const d1 = B.importarMd(md1), d2 = B.importarMd(md2);
         assert.ok(d1.ok && d1.huella_ok && d2.ok && d2.huella_ok);
         assert.equal(d1.datos.pasos.narracion_primera.huella_sha256, d2.datos.pasos.narracion_primera.huella_sha256, 'la primera narración no cambia');
