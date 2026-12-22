@@ -507,19 +507,13 @@
             url: 'https://www.angloamerican.com/media/press-releases/archive/2011/production_los_bronces',
             apa: 'Anglo American. (2011, 23 de noviembre). Anglo American delivers first production from the Los Bronces expansion project [Comunicado de prensa].',
             localizador: 'Ubicación de la mina, obras y duración del proyecto.' },
-          PM26: { autor: 'Portal Minero',
-            fecha: '2026-08-27',
-            titulo: 'Cochilco releva necesidad de políticas de largo plazo para impulsar nuevos proyectos mineros',
-            url: 'https://www.portalminero.com/cochilco-releva-necesidad-de-politicas-de-largo-plazo-para-impulsar-nuevos-proyectos-mineros',
-            apa: 'Portal Minero. (2026, 27 de agosto). Cochilco releva necesidad de políticas de largo plazo para impulsar nuevos proyectos mineros.',
-            localizador: 'Declaraciones de la vicepresidenta ejecutiva subrogante de Cochilco.' },
           AA07: {
             autor: 'Anglo American',
             fecha: '2007-11-28',
             titulo: 'Anglo American approves US$1.7bn Los Bronces development project',
             url: 'https://www.angloamerican.com/media/press-releases/archive/2007/2007-11-28',
             apa: 'Anglo American. (2007, 28 de noviembre). Anglo American approves US$1.7bn Los Bronces development project [Comunicado de prensa].',
-            localizador: 'Párrafos iniciales, aprobación y presupuesto.',
+            localizador: 'Párrafos iniciales, aprobación y presupuesto; estudio de impacto ambiental y plazo de ejecución.',
           },
           AA12: {
             autor: 'Anglo American Chile',
@@ -580,7 +574,7 @@
         },
         verificar: [
           { afirmacion: 'Los Bronces está en la zona central de Chile, a gran altura y al noreste de Santiago.', respaldo: 'confirma', fuentes: ['AA11'] },
-          { afirmacion: 'Ampliar una mina exige estudios, permisos, obras y equipos que toman años.', respaldo: 'parcial', fuentes: ['PM26', 'AA11'], nota: 'Cochilco habla de años de exploración, infraestructura y permisos para proyectos nuevos. El comunicado describe obras, equipos y varios años de trabajo en la ampliación de Los Bronces, sin mencionar permisos ni estudios.' },
+          { afirmacion: 'La ampliación de Los Bronces requirió un estudio de impacto ambiental, la aprobación de la autoridad, obras y equipos, y se esperaba que tomara tres años.', respaldo: 'confirma', fuentes: ['AA07', 'AA11'], nota: 'El comunicado de 2007 informa el estudio, su aprobación y el plazo; el de 2011, las obras y los equipos. Son comunicados de la propia empresa.' },
           { afirmacion: 'La demanda de China fue el principal motor del alza del cobre desde 2003, y la oferta de las minas no creció con la misma rapidez.', respaldo: 'confirma', fuentes: ['cochilco_2008', 'mch_superciclo'] },
           { afirmacion: 'En noviembre de 2007, Anglo American aprobó la ampliación de Los Bronces.', respaldo: 'confirma', fuentes: ['AA07'] },
           { afirmacion: 'En julio de 2008, el cobre marcó un récord de precio.', respaldo: 'confirma', fuentes: ['CU08'] },
@@ -591,7 +585,7 @@
         ],
         abiertas: [],
         relato: [
-          'A comienzos de los años 2000, China construye ciudades, fábricas y redes eléctricas a una velocidad difícil de imaginar, y todo eso lleva cobre. Los pedidos llegan a un mercado mundial donde Chile es un vendedor importante. Pero una mina no se agranda como quien abre otra caja en el supermercado. Hay que estudiar el terreno, conseguir permisos, construir plantas y traer equipos enormes.',
+          'A comienzos de los años 2000, China construye ciudades, fábricas y redes eléctricas a una velocidad difícil de imaginar, y todo eso lleva cobre. Los pedidos llegan a un mercado mundial donde Chile es un vendedor importante. Pero una mina no se agranda como quien abre otra caja en el supermercado. Hay que preparar estudios, conseguir permisos, construir plantas y traer equipos enormes.',
           'En noviembre de 2007, Anglo American aprobó la ampliación de Los Bronces. En julio de 2008, el cobre marcó un récord de precio. Antes de terminar ese año, en plena crisis financiera, se había desplomado. Durante 2009 volvió a subir. ¿Y la ampliación que se había aprobado antes de todo eso? Empezó a producir en octubre de 2011.',
           'Andrea planifica la producción de otra minera. Tiene sobre la mesa pedidos nuevos de cobre para redes eléctricas y una pregunta de su directorio. Con las instalaciones de hoy puede apurar un poco las cosas: más turnos, menos detenciones. Para producir bastante más necesita una obra que estará lista en varios años, cuando nadie sabe qué precio habrá.',
         ],
@@ -936,12 +930,12 @@
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
-          RED: { autor: 'Recabarren Ortiz, C.',
-            fecha: 's. f.',
-            titulo: 'En 1851, Chile estrenó su primer ferrocarril para sacar minerales del desierto',
-            url: 'https://www.redimin.cl/en-1851-chile-estreno-su-primer-ferrocarril-para-sacar-minerales-del-desierto',
-            apa: 'Recabarren Ortiz, C. (s. f.). En 1851, Chile estrenó su primer ferrocarril para sacar minerales del desierto. Revista Digital Minera REDIMIN.',
-            localizador: 'Pasaje sobre los transportes terrestres anteriores al tren.' },
+          GAR: { autor: 'García-Huidobro, C.',
+            fecha: '2021-01-23',
+            titulo: 'Ferrocarril: el gran monumento de Chile',
+            url: 'https://www.rieles.com/front/ferrocarril-el-gran-monumento-de-chile/',
+            apa: 'García-Huidobro, C. (2021, 23 de enero). Ferrocarril: el gran monumento de Chile. El Mostrador. Reproducido en Rieles Multimedio.',
+            localizador: 'Pasaje sobre las mulas y carretas que ya no bastaban.' },
           MCH: {
             autor: 'Biblioteca Nacional de Chile',
             fecha: 's. f.',
@@ -953,8 +947,8 @@
         },
         verificar: [
           { afirmacion: 'La minería de la plata, desde el descubrimiento de Chañarcillo, concentró en la zona de Copiapó un gran movimiento de materiales, víveres y pasajeros.', respaldo: 'confirma', fuentes: ['MCH'] },
-          { afirmacion: 'Antes del ferrocarril, esa carga se movía en mulas y carretas.', respaldo: 'parcial', fuentes: ['RED'], nota: 'La fuente dice que dependía de transportes terrestres, sin nombrar mulas ni carretas. Falta una fuente que lo diga para Copiapó.' },
-          { afirmacion: 'En Monte Amargo se traspasaba la carga del tren a los animales para seguir a Copiapó.', respaldo: 'sin_fuente', fuentes: [], nota: 'Es una deducción: el tren llegaba solo hasta ahí. Ninguna página revisada describe el traspaso. El relato lo presenta como parte de la escena.' },
+          { afirmacion: 'Antes del ferrocarril, personas y productos se movían en mulas y carretas, que ya no bastaban.', respaldo: 'confirma', fuentes: ['GAR'], nota: 'Es una columna de divulgación, no un estudio histórico.' },
+          { afirmacion: 'Entre julio y diciembre de 1851 el tren ya llevaba carga de clientes, que en Monte Amargo pasaba a los animales para seguir a Copiapó.', respaldo: 'sin_fuente', fuentes: [], nota: 'Ninguna página revisada lo describe. Dos artículos de Wikipedia dicen que en esos meses el tramo llevaba los materiales para terminar la vía. El relato lo presenta como parte de la escena.' },
           { afirmacion: 'En julio de 1851, el primer tramo del ferrocarril que salía de Caldera llegaba a Monte Amargo.', respaldo: 'confirma', fuentes: ['MCH'] },
           { afirmacion: 'La vía se extendió después hacia Copiapó: el primer tramo y el recorrido completo son hechos distintos.', respaldo: 'confirma', fuentes: ['MCH'] },
           { afirmacion: 'El flete bajó para la carga que usó el primer tramo.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente documenta el tramo y la fecha, no una tarifa. El relato lo plantea como pregunta.' },
@@ -964,7 +958,7 @@
         ],
         relato: [
           'A mediados del siglo XIX, Copiapó vive de la plata. Las minas están en pleno desierto, y casi todo lo que necesitan llega por mar: herramientas, madera, harina, ropa. En el puerto, la carga pasa del barco a las mulas y a las carretas, que cruzan una tierra seca donde también hay que llevar el agua y el pasto de los animales. Para una mina, el camino pesa tanto como el precio de la herramienta.',
-          'Por eso el ferrocarril parece un milagro. Hay rieles, una locomotora que echa humo y gente que sale a mirarla. En julio de 1851 la vía ya llega desde Caldera hasta Monte Amargo. Pero Copiapó queda más adentro. En Monte Amargo se acaban los rieles. En nuestra escena, ahí se baja la carga del tren y se vuelve a subir a las mulas.',
+          'Por eso el ferrocarril parece un milagro. Hay rieles, una locomotora que echa humo y gente que sale a mirarla. En julio de 1851 la vía ya llega desde Caldera hasta Monte Amargo. Pero Copiapó queda más adentro. En Monte Amargo se acaban los rieles. En nuestra escena, el tren ya acepta carga de clientes, y ahí se baja y se vuelve a subir a las mulas.',
           'Manuela cotiza fletes en una oficina del puerto. Esa mañana entra un cliente que compra maquinaria para una mina. Viene entusiasmado con la locomotora y quiere salir de ahí con una rebaja por todo el viaje, firmada. Detrás de él espera otro comerciante, con su propia carga y la misma idea.',
         ],
         escena: {
@@ -987,7 +981,7 @@
             razonar: 'Cambió el costo de un tramo. Si el resto del camino cuesta lo mismo, la rebaja posible no puede ser mayor que el ahorro en ese tramo.' },
         },
         analisis: {
-          observa: 'Está documentado que en julio de 1851 el tren llegaba a un punto intermedio y que la vía se extendió después. El entusiasmo del cliente es una opinión. Cuánto costaba cada tramo no lo sabemos: la fuente no trae tarifas. Manuela, sus clientes, los vagones llenos y el traspaso de la carga a las mulas son parte de la escena imaginada.',
+          observa: 'Está documentado que en julio de 1851 el tren llegaba a un punto intermedio y que la vía se extendió después. El entusiasmo del cliente es una opinión. Tampoco sabemos cuánto costaba cada tramo ni si en esos meses el tren ya llevaba carga de clientes. Manuela, sus clientes, los vagones llenos y el traspaso a las mulas son parte de la escena imaginada.',
           modelo: 'El costo de llevar una carga, separado por tramos, junto con lo que se deja de transportar al ocupar un vagón. Un dibujo de oferta y demanda de fletes mostraría un precio, pero escondería lo que aquí importa: en qué parte del viaje cambió el costo. Por eso conviene partir por los tramos.',
           lectura: {
             cambio: 'Se abre un medio de transporte nuevo para una parte del recorrido.',
@@ -1464,6 +1458,12 @@
             url: 'https://www.memoriachilena.gob.cl/602/w3-article-94773.html',
             apa: 'Biblioteca Nacional de Chile. (s. f.). Tarapacá. Memoria Chilena.',
             localizador: 'Texto principal de la página.' },
+          BEZ: { autor: 'Bermúdez Miral, Ó.',
+            fecha: '1987',
+            titulo: 'Breve historia del salitre (extracto en inglés, «History about Nitrate»)',
+            url: 'https://www.albumdesierto.cl/ingles/2histori.htm',
+            apa: 'Bermúdez Miral, Ó. (1987). Breve historia del salitre. Ediciones Pampa Desnuda. Extracto en inglés publicado en Álbum Desierto.',
+            localizador: 'Pasaje sobre el vapor indirecto y los serpentines, y cronología de 1876.' },
           MAN: { autor: 'Museo de Antofagasta, Servicio Nacional del Patrimonio Cultural',
             fecha: 's. f.',
             titulo: '¿Cómo se producía el salitre en Chile?',
@@ -1482,7 +1482,7 @@
         verificar: [
           { afirmacion: 'En 1876 Tarapacá era territorio peruano: se anexó a Chile después de la Guerra del Pacífico, con el tratado de Ancón de 1883.', respaldo: 'confirma', fuentes: ['MCT'] },
           { afirmacion: 'El método anterior, el de paradas, calentaba el caliche con fuego directo, perdía salitre y gastaba mucho combustible.', respaldo: 'confirma', fuentes: ['MCS', 'MAN'] },
-          { afirmacion: 'El sistema Shanks calentaba el mineral con vapor que circulaba por tubos.', respaldo: 'parcial', fuentes: ['MAN'], nota: 'La página menciona el vapor de agua, no los tubos. Eso solo apareció en un blog sin autor.' },
+          { afirmacion: 'El sistema Shanks calentaba el mineral con vapor que circulaba por tubos cerrados, en serpentines dentro de los estanques.', respaldo: 'confirma', fuentes: ['BEZ'], nota: 'El uso del vapor en el salitre es anterior: la misma fuente lo atribuye a Pedro Gamboni en 1853. Lo propio del Shanks es el calentamiento indirecto.' },
           { afirmacion: 'Santiago (James Thomas) Humberstone era un ingeniero inglés.', respaldo: 'confirma', fuentes: ['MCS'] },
           { afirmacion: 'En 1876 se aplicó en la oficina San Antonio el sistema Shanks, adaptado por Santiago Humberstone.', respaldo: 'confirma', fuentes: ['MCS'] },
           { afirmacion: 'La cantidad de trabajadores de la oficina cambió al mismo tiempo.', respaldo: 'sin_fuente', fuentes: [], nota: 'Es un supuesto del ejercicio. La página no trae cuántas personas trabajaban antes y después.' },
