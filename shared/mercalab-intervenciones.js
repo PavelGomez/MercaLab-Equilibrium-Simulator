@@ -99,7 +99,20 @@
       (x.costoExtra > 0 ? 'Se prepararon todas y las que no se venden costaron ' + fmt(x.costoExtra) + '. Ese costo ya está descontado del excedente del productor.' : 'Se produce contra pedido: nadie gasta en unidades que no vende.');
   }
 
+  // La sanción inicial es la ganancia de revender una unidad, Pn − Pmáx, en el
+  // mercado en pantalla: con 50 % de probabilidad quita la mitad y no frena la
+  // reventa. Deja de seguir al mercado cuando alguien la escribe o la trae un enlace.
+  var multaPropia = false;
+  function sugerirMulta() {
+    if (multaPropia || radio('pregType') === 'min') return;
+    var r = rectas('preg'), P = K.leer('preg_Preg');
+    if (vacio(r) || P === null) return;
+    var x = M.precioRegulado(r, { tipo: 'max', P: P, regla: 'eficiente' });
+    if (x.ok && x.vincula && x.ventas > 0) K.poner('asg_multa', Number(x.brecha.toPrecision(3)));
+  }
+
   function renderRegulado() {
+    sugerirMulta();
     var v = leerRegulado(), techo = v.tipo === 'max', laboral = !techo && sel('asg_mercado') === 'laboral';
     $('asg_regla_g').hidden = !techo; $('asg_mercado_g').hidden = techo;
     document.querySelectorAll('[data-asg="sancion"]').forEach(function (e) { e.hidden = !(techo && v.regla === 'sancion'); });
@@ -206,7 +219,8 @@
       $('asg_sancion').value = v.sancion || 'multa';
       $('asg_respaldo').value = v.respaldo || 'sorteo';
       if (typeof v.prob === 'number') K.poner('asg_prob', v.prob);
-      if (typeof v.multa === 'number') K.poner('asg_multa', v.multa);
+      multaPropia = typeof v.multa === 'number';
+      if (multaPropia) K.poner('asg_multa', v.multa);
     }
     render();
   }
@@ -225,6 +239,8 @@
   }
 
   function iniciar() {
+    // Antes que los avisos del panel, para que el primer dibujo ya la respete.
+    ['input', 'change'].forEach(function (ev) { $('asg_multa').addEventListener(ev, function () { multaPropia = true; }); });
     ['preg-panel', 'imp-panel'].forEach(function (id) {
       ['input', 'change', 'click'].forEach(function (ev) {
         $(id).addEventListener(ev, function (e) {

@@ -72,6 +72,9 @@ notas III-B v1.1.
   Comercio se veían campos que la opción elegida debía ocultar (por ejemplo,
   la sanción a la reventa sin haber reventa). Ahora solo aparecen los que se
   usan.
+- **Sanción a la reventa**: el monto inicial era siempre 4. Ahora es la ganancia
+  de revender una unidad (Pn − Pmáx) en el mercado en pantalla, hasta que se
+  escribe otro o lo trae un enlace.
 - **Menús**: la opción elegida se lee completa. Dos opciones de Comercio se
   acortan: «arancel, por unidad» e «impuesto a exportar».
 - **Montos de miles en los gráficos**: el rótulo «Pd(Qo)» se cortaba y tapaba el
