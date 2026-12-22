@@ -111,6 +111,13 @@ describe('desborde · MercaLab', () => {
     assert.deepEqual(cuadriculasSinMinimo(reglas, ml.document), []);
   });
 
+  test('en escritorio los paneles tampoco pasan del ancho de la pantalla', () => {
+    const siempre = reglas.filter((r) => !r.media);
+    for (const sel of ['.grid > *', '#comercio .grid > *', '.abcd-grid > *']) {
+      assert.ok(conSelector(siempre, sel).some((r) => declara(r, 'min-width', '0')), sel + ' sin límite de ancho');
+    }
+  });
+
   test('cada tabla se desplaza dentro de su contenedor', () => {
     const tablas = [...ml.document.querySelectorAll('table')];
     assert.ok(tablas.length >= 20, 'hay ' + tablas.length + ' tablas');

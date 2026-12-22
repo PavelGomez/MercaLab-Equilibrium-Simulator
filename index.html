@@ -679,17 +679,30 @@ hr.sep {
 /* ── Teléfono: sin desborde horizontal (§7.6.3) ─────────────────── */
 /* Los hijos de una cuadrícula no bajan de su ancho mínimo de contenido
    (min-width:auto); con min-width:0 la columna se ajusta a la pantalla y
-   lo que no cabe (tablas) se desplaza dentro de su contenedor. Solo bajo
-   1100 px, donde las cuadrículas pasan a una columna: en escritorio la
-   página queda como estaba. */
+   lo que no cabe (tablas) se desplaza dentro de su contenedor. Vale para
+   todo ancho: en escritorio, una tabla larga también sacaba el panel de la
+   pantalla. */
 .tabla-desliza, .ml-cadenas__rep { overflow-x:auto; }
-@media (max-width: 1100px) {
-  .hero > *, .grid > *, .two-cols > *, .grid-3 > *, .grid-4 > *, .abcd-grid > *,
+.hero > *, .grid > *, .two-cols > *, .grid-3 > *, .grid-4 > *, .abcd-grid > *,
   .kpis > *, .surplus-row > *, .welfare-row > *, .ml-supuestos__list > *,
   .ml-politica__casos > *, .cases-grid > *,
   #comercio .grid > *, #comercio .row2 > *, #comercio .kpis > *,
   .rp-campos > *, .rp-campo > *, .tramos-graficos > *, .tramos-kpis > *,
   .ml-politica__resultado dl > *, .ml-cadenas__chain > *, .ml-cadenas__panel-stats > * { min-width:0; }
+/* Laboratorios L4 a L7: tantas columnas como quepan sin cortar los números,
+   y los campos de una fila alineados aunque sus rótulos midan distinto. */
+.lab-campos .abcd-group { justify-content:flex-end; }
+@media (min-width: 1101px) {
+  .abcd-grid.lab-campos { grid-template-columns:repeat(auto-fit, minmax(min(100%, 120px), 1fr)); }
+  .elec-recurso .abcd-grid.lab-campos { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  #ventaja > .grid { grid-template-columns:minmax(0, 1fr) minmax(0, 1.6fr); }
+  /* Encabezados y celdas largas bajan de línea antes de esconder columnas. */
+  .elec-tabla td, .elec-tabla th { white-space:normal; }
+  #asigTabla td, #asigTabla th { min-width:7em; }
+}
+/* Los coeficientes del simulador se leen completos junto a las flechas. */
+.param-details td input[type=number] { min-width:74px; padding-right:4px; }
+@media (max-width: 1100px) {
   .kpi .value, .surplus-kpi .value, .welfare-kpi .value, #comercio .kpi .v { overflow-wrap:anywhere; }
   .hero, .grid, .two-cols, .grid-3, .grid-4 { grid-template-columns:minmax(0, 1fr); }
 }
