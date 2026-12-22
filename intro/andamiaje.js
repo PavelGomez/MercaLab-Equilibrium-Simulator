@@ -1241,9 +1241,9 @@
           URB: { autor: 'Urbina Carrasco, M. X.',
             fecha: '2002',
             titulo: 'Los conventillos de Valparaíso, 1880-1920: Percepción de barrios y viviendas marginales',
-            url: 'https://revistaschilenas.uchile.cl/handle/2250/170494?show=full',
+            url: 'https://revistaurbanismo.uchile.cl/index.php/RU/article/download/12953/13237',
             apa: 'Urbina Carrasco, M. X. (2002). Los conventillos de Valparaíso, 1880-1920: Percepción de barrios y viviendas marginales. Revista de Urbanismo, (5).',
-            localizador: 'Resumen del artículo.' },
+            localizador: 'P. 7, pieza por familia y servicios comunes; p. 12, falta de luz y aire, y humedad; p. 13, excusado único y nota 41 sobre 1925.' },
           ESP: {
             autor: 'Espinoza, V.',
             fecha: '1988',
@@ -1270,7 +1270,8 @@
           },
         },
         verificar: [
-          { afirmacion: 'Muchas familias trabajadoras de Valparaíso vivían en una sola pieza, en conventillos con servicios compartidos.', respaldo: 'parcial', fuentes: ['URB'], nota: 'Solo se leyó el resumen: trata los conventillos del puerto entre 1880 y 1920. El texto completo no se pudo abrir. Hay que buscar en él las piezas y los servicios comunes, y una fuente que llegue a 1925.' },
+          { afirmacion: 'En los conventillos de Valparaíso cada familia disponía de una pieza que daba a un pasillo o a un patio común, a veces con una fuente de agua y un servicio higiénico colectivos.', respaldo: 'confirma', fuentes: ['URB'], nota: 'El estudio cubre de 1880 a 1920. El relato lo extiende a 1925.' },
+          { afirmacion: 'En febrero de 1925 la prensa todavía describía un gran conventillo habitado en el cerro Barón.', respaldo: 'confirma', fuentes: ['URB'], nota: 'Urbina cita La Unión de Valparaíso del 7 de febrero de 1925. Muestra que los conventillos seguían en uso, no cuántos había.' },
           { afirmacion: 'En enero de 1925, la Liga de Arrendatarios de Valparaíso acordó pagar solo la mitad del alquiler mientras pedía una rebaja.', respaldo: 'confirma', fuentes: ['ESP', 'CJA'] },
           { afirmacion: 'El Decreto Ley de febrero de 1925 fijó la rebaja a la mitad para las viviendas declaradas insalubres, sobre el arriendo de diciembre de 1924, con reglas distintas para las demás.', respaldo: 'confirma', fuentes: ['DEC'] },
           { afirmacion: 'La norma redujo la cantidad de viviendas ofrecidas en arriendo.', respaldo: 'sin_fuente', fuentes: [], nota: 'Las fuentes revisadas no miden la oferta de viviendas. Es una hipótesis que habría que probar.' },
@@ -1279,7 +1280,7 @@
           'Qué pasó con el número de piezas en arriendo y con los pagos fuera de contrato después de la norma.',
         ],
         relato: [
-          'En el Valparaíso de 1925, muchas familias trabajadoras viven en una sola pieza. En los conventillos, varias puertas dan al mismo pasillo y se comparten el agua, el patio y los malos olores. Hay piezas húmedas y sin ventana. El arriendo se paga igual, y cuando sube, se come lo que quedaba para la comida.',
+          'En el Valparaíso de 1925, muchas familias trabajadoras viven en una sola pieza. En los conventillos, varias puertas dan al mismo pasillo o al mismo patio. Cuando hay una llave de agua y un excusado, son para todos. Muchas piezas son húmedas, con poca luz y poco aire. El arriendo se paga igual, y cuando sube, se come lo que quedaba para la comida.',
           'En enero, la Liga de Arrendatarios decide actuar. En una manifestación acuerda que, mientras pide una rebaja, sus miembros pagarán solo la mitad del alquiler. Su presidente viaja a Santiago con un memorándum. El ministro de Higiene hace el viaje contrario, para ver el puerto con sus propios ojos.',
           'En febrero, un decreto ley también habla de la mitad. La noticia corre rápido por los pasillos, pero la norma es más precisa que el rumor. La rebaja vale para las viviendas que la autoridad sanitaria declara insalubres, y se calcula sobre lo que se pagaba en diciembre de 1924. Para las demás hay otras reglas.',
           'Carmen y Rosa arriendan piezas vecinas. La de Carmen tiene las paredes negras de humedad y ya la visitó un inspector. La de Rosa está mejor, y a ella le subieron el arriendo en enero. Las dos leyeron «la mitad» en el diario. Mañana hay que pagar.',
