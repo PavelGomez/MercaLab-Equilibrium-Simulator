@@ -153,6 +153,11 @@ nav button.nav-grupo[aria-expanded="true"] { background:var(--soft-blue); }
 nav button:focus-visible { outline:3px solid var(--navy-2); outline-offset:2px; }
 .nav-menu { flex-basis:100%; display:flex; flex-wrap:wrap; gap:8px; padding:8px 0 2px; border-top:1px solid var(--line); }
 .nav-menu[hidden] { display:none; }
+/* En ventanas de más de 1440 px, las barras y el cierre empiezan donde empieza
+   el contenido, que va centrado. */
+@media (min-width: 1441px) {
+  body > nav, body > nav.ml-barra, body > .ml-cierre { padding-left:calc((100% - 1440px) / 2 + 24px); padding-right:calc((100% - 1440px) / 2 + 24px); }
+}
 main {
   max-width:1440px; margin:0 auto; padding:24px;
 }

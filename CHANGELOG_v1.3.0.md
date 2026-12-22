@@ -66,6 +66,10 @@ notas III-B v1.1.
 - **Rótulos de Precios regulados e Impuestos y subsidios**: antes se encimaban
   cuando los precios quedaban cerca (con t = 2: 16, 17,5 y 15,5). Ahora se
   separan y un trazo fino los une a su punto. Los valores no cambian.
+- **«¿A quién le cobra la ley?»**: las curvas atravesaban los rótulos Pc y Pp.
+  Ahora van en el lugar libre más cercano, unidos a su punto.
+- **Ventanas de más de 1440 px**: el menú, la barra superior y el cierre
+  empiezan donde empieza el contenido.
 - **Oferta en esos gráficos y en el simulador**: antes, al llegar al borde
   derecho, seguía en vertical hasta arriba. Ahora termina en el borde. La
   prueba de caracterización acepta solo esa diferencia; la instantánea no se

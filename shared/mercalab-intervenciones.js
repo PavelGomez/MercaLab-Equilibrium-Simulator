@@ -169,9 +169,12 @@
     curvas(g, r);
     var mov = enOferta ? function (q) { return (q - m.c) / m.d; } : function (q) { return (m.a - q) / m.b; };
     g.linea(K.recta(mov, g.xMax, g.yMax), C.violeta, { ancho: 2.5, trazo: '8 4' });
-    g.punto(x.Q, x.Pc, C.demanda); g.rotulo(x.Q, x.Pc, 'Pc = ' + fmt(x.Pc), C.demanda, { dy: x.Pc >= x.Pv ? -8 : 18 });
-    g.punto(x.Q, x.Pv, C.oferta); g.rotulo(x.Q, x.Pv, 'Pp = ' + fmt(x.Pv), C.oferta, { dy: x.Pc >= x.Pv ? 18 : -8 });
+    g.punto(x.Q, x.Pc, C.demanda);
+    g.punto(x.Q, x.Pv, C.oferta);
     g.punto(e.Q, e.P, C.teal);
+    var arriba = x.Pc >= x.Pv ? 1 : -1;
+    g.rotuloLibre(x.Q, x.Pc, 'Pc = ' + fmt(x.Pc), C.demanda, arriba);
+    g.rotuloLibre(x.Q, x.Pv, 'Pp = ' + fmt(x.Pv), C.oferta, -arriba);
   }
 
   // ── La apuesta: primero se elige, después se ve ───────────────────
