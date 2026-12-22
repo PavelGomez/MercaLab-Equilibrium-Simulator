@@ -27,47 +27,46 @@ test('la copia .js que lee la página es la del JSON (si falla: npm run casos)',
   assert.deepEqual(JSON.parse(JSON.stringify(caja.MercaLabCasosChile)), json);
 });
 
-const { PUBLICADAS } = require('../../test/helpers/publicadas.js');
 const FUENTES_CONTEXTO = {
   7: /^https:\/\/www\.odepa\.gob\.cl\//,
   8: /^https:\/\/www\.subrei\.gob\.cl\/.*#page=45$/,
-  9: /^https:\/\/www\.bcn\.cl\/leychile\/.*idNorma=1202817/,
+  9: /^https:\/\/www\.diariooficial\.interior\.gob\.cl\/publicaciones\/2024\/04\/20\/.*2483438\.pdf$/,
   10: /^https:\/\/www\.dt\.gob\.cl\//,
   11: /^https:\/\/mma\.gob\.cl\//,
   12: /^https:\/\/www\.sag\.gob\.cl\//,
   13: /^https:\/\/www\.ine\.gob\.cl\//,
 };
 
-test('un registro por ciclo; 1 a 6 verificados, 7 a 13 por verificar y sin valor ni cifra', () => {
+test('un registro por ciclo, los 13 verificados; 7 a 13 con enlace oficial', () => {
   assert.deepEqual(json.ciclos.map((c) => c.ciclo), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
   for (const c of json.ciclos) {
     assert.equal(c.titulo, INTRO_ROUTES[c.ciclo].titulo, 'título del Ciclo ' + c.ciclo);
-    if (c.ciclo <= 6) {
-      assert.equal(c.estado, 'verificado');
-      assert.equal(c.laboratorio, INTRO_ROUTES[c.ciclo].laboratorio.tab);
-      assert.ok(C.visible(json, c.ciclo));
-      assert.equal(c.dato.url, '', 'ningún enlace inventado: se completa cuando el profesor lo entregue');
-    } else {
-      assert.equal(c.estado, 'por_verificar');
-      assert.equal(c.dato.valor, null);
-      assert.equal(C.visible(json, c.ciclo), null);
-      // Publicado: muestra la fuente que cita el Volumen II v2.0, sin cifra.
-      const p = C.pendiente(json, c.ciclo);
-      assert.equal(!!p, PUBLICADAS.includes(c.ciclo), 'Ciclo ' + c.ciclo);
-      if (p) {
-        assert.equal(c.laboratorio, INTRO_ROUTES[c.ciclo].laboratorio.tab);
-        assert.match(p.dato.url, FUENTES_CONTEXTO[c.ciclo]);
-        assert.doesNotMatch(p.dato.descripcion, /%|\$|\d[.,]\d/, 'una cifra sin verificar no se publica');
-        assert.equal(p.dato.verificado_en, null);
-      }
-    }
+    assert.equal(c.estado, 'verificado');
+    assert.equal(c.laboratorio, INTRO_ROUTES[c.ciclo].laboratorio.tab);
+    assert.ok(C.visible(json, c.ciclo));
+    assert.equal(C.pendiente(json, c.ciclo), null);
+    if (c.ciclo <= 6) assert.equal(c.dato.url, '', 'ningún enlace inventado: se completa cuando el profesor lo entregue');
+    else assert.match(c.dato.url, FUENTES_CONTEXTO[c.ciclo]);
   }
 });
 
-test('las cifras son las del Anexo A, con su fuente', () => {
+test('un dato por verificar se muestra como contexto: fuente y enlace, sin cifra', () => {
+  const j = copia();
+  Object.assign(ciclo(j, 8), { estado: 'por_verificar' });
+  Object.assign(ciclo(j, 8).dato, { valor: null, verificado_en: null });
+  assert.deepEqual(C.validar(j), []);
+  assert.equal(C.visible(j, 8), null);
+  assert.equal(C.pendiente(j, 8).dato.valor, null);
+  ciclo(j, 8).dato.url = '';
+  assert.equal(C.pendiente(j, 8), null);
+});
+
+test('las cifras son las del Anexo A (1 a 6) y las de cada fuente oficial (7 a 13)', () => {
   const esperado = {
     1: [553553, /Ley 21\.830/], 2: [3000, /Ley 21\.830 y la Ley 21\.561/], 3: [1028.39, /Banco Central de Chile/],
     4: [20000, /ODEPA/], 5: [1.4, /INE/], 6: [2076726, /Junta de Aeronáutica Civil/],
+    7: [87, /ODEPA/], 8: [6, /SUBREI/], 9: [33.5, /decreto exento 161/], 10: [553553, /Dirección del Trabajo/],
+    11: [5, /Medio Ambiente/], 12: [949476173, /SAG/], 13: [93.3, /INE/],
   };
   for (const [n, [valor, fuente]] of Object.entries(esperado)) {
     const d = ciclo(json, +n).dato;
@@ -86,7 +85,7 @@ test('la validación rechaza datos sin fuente, valores sin verificar y enlaces d
     [(j) => { ciclo(j, 4).dato.fuente = ''; }, /Ciclo 4: un dato verificado necesita «fuente»/],
     [(j) => { ciclo(j, 4).dato.fecha_dato = null; ciclo(j, 4).dato.publicado_en = null; }, /Ciclo 4: un dato verificado necesita fecha_dato o publicado_en/],
     [(j) => { ciclo(j, 4).dato.valor = '20.000'; }, /Ciclo 4: un dato verificado necesita un valor numérico/],
-    [(j) => { ciclo(j, 8).dato.valor = 12; }, /Ciclo 8: un dato que no está verificado va sin valor/],
+    [(j) => { ciclo(j, 8).estado = 'por_verificar'; }, /Ciclo 8: un dato que no está verificado va sin valor/],
     [(j) => { ciclo(j, 3).dato.url = 'http://ejemplo.cl'; }, /Ciclo 3: url debe empezar con https:\/\//],
     [(j) => { ciclo(j, 5).dato.fecha_dato = '30-11-2026'; }, /Ciclo 5: fecha_dato debe ser/],
     [(j) => { j.ciclos.push(copia().ciclos[0]); }, /Ciclo 1: aparece dos veces/],
