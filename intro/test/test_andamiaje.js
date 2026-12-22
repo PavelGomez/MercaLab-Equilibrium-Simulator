@@ -53,7 +53,7 @@ describe('andamiaje · estructura', () => {
       for (const id of Object.keys(a.contextos)) assert.ok(ids.includes(id), `${k}: ${id} no es una pregunta de la ruta`);
       const mc = a.mini_caso;
       assert.ok(mc.titulo && mc.epoca);
-      assert.equal(mc.estado, 'por_verificar');
+      assert.equal(mc.estado, 'verificado');
       assert.ok(mc.verificar.length >= 3);
       assert.ok(mc.relato.length >= 2 && mc.relato.length <= 4, `${k}: relato`);
       assert.ok(Array.isArray(mc.abiertas) && mc.docente.length >= 2, `${k}: abiertas y ficha docente`);
@@ -155,14 +155,14 @@ describe('andamiaje · reglas', () => {
         for (const c of d.fuentes) citar(c, 'docente');
       }
       for (const c of claves) assert.ok(usadas.has(c), `${k}: la fuente ${c} no respalda nada`);
-      assert.equal(mc.estado, 'por_verificar', `${k}: el estado lo cambia el profesor`);
+      assert.equal(mc.estado, 'verificado', `${k}: el profesor los dio por revisados el 22-12-2026`);
     }
   });
 
   test('las frases que el dictamen descartó no sobreviven en lo que ve el estudiante', () => {
     const descartadas = [/se cerró/, /calendario/, /primera vez que entendió/, /casi todos sin éxito/, /segundo productor/,
       /más accesible para los consumidores/, /se subió a un avión por primera vez/, /reserva con anticipación/,
-      /grados Richter/, /nadie había ido a sembrar/, /su mejor resultado/];
+      /sin crédito/, /grados Richter/, /nadie había ido a sembrar/, /su mejor resultado/];
     for (const k of PUBLICADAS) {
       const mc = A.CICLOS[k].mini_caso;
       for (const t of textos([mc.titulo, mc.relato, mc.analisis, { ...mc.escena, esquema: { ...mc.escena.esquema, cambia: null } }])) {
