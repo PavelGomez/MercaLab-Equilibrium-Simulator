@@ -55,10 +55,10 @@ const CUENTA = {
       p_exportacion: 70, exportaciones: 20, fisco_exportacion: 200, perdida_exportacion: 100 };
   },
   10: (m) => {
-    // Desde 588 de bienestar, cada lado cede media cuña; la pérdida es el triángulo.
-    const bs = 588 - 0.75 * m * m, imp = 42 - 1.5 * m, sub = 42 + 1.5 * m;
-    return { contratos: 52, sin_contrato: 16, pc_imp: 16 + m / 2, pv_imp: 16 - m / 2, q_imp: imp, g_imp: m * imp, bs_imp: bs,
-      pc_sub: 16 - m / 2, pv_sub: 16 + m / 2, q_sub: sub, g_sub: -m * sub, bs_sub: bs, precio_reventa: 18, renta_reventa: 144, bs_reventa: 576 };
+    // Desde 1.176 de bienestar, el comprador cede 3/4 de la cuña y el vendedor 1/4; la pérdida es el triángulo.
+    const bs = 1176 - 0.375 * m * m, imp = 42 - 0.75 * m, sub = 42 + 0.75 * m;
+    return { contratos: 52, sin_contrato: 16, pc_imp: 16 + 0.75 * m, pv_imp: 16 - 0.25 * m, q_imp: imp, g_imp: m * imp, bs_imp: bs,
+      pc_sub: 16 - 0.75 * m, pv_sub: 16 + 0.25 * m, q_sub: sub, g_sub: -m * sub, bs_sub: bs, precio_reventa: 22, renta_reventa: 288, bs_reventa: 1152 };
   },
   11: (e) => {
     // La mejora se obtiene restando bienestares completos, no con el triángulo.
@@ -165,16 +165,27 @@ print(json.dumps({k: {'lista': {n: [str(x) for x in l] for n, l in r.SETS[k].ite
   });
 });
 
+test('ciclo 10: la carga del impuesto no se reparte en mitades', () => {
+  for (const x of LISTAS[10][1]) {
+    const v = INTRO_ROUTES[10].derivar({ magnitud: x });
+    assert.equal(num(v.pc_imp) - 16, 3 * (16 - num(v.pv_imp)), 'el comprador carga el triple que el vendedor');
+  }
+});
+
 const ANEXO = process.env.MERCALAB_ANEXO;
+// El anexo 1.0 trae el Ciclo 10 con pendientes iguales (3 y 3). El profesor las cambió el 21-12-2026:
+// ese ciclo se vuelve a contrastar cuando el anexo tenga una versión nueva.
+const SIN_CONTRASTE = { 'C07-C13/1.0': [10] };
 test('anexo docente (solo en el equipo que lo tiene)', { skip: !ANEXO && 'define MERCALAB_ANEXO para contrastarlo' }, () => {
   const d = JSON.parse(fs.readFileSync(ANEXO, 'utf8'));
+  const fuera = SIN_CONTRASTE[d.version] || [];
   let n = 0;
-  for (const r of d.rutas.filter((x) => NUEVAS.includes(x.ciclo))) for (const v of r.variantes) {
+  for (const r of d.rutas.filter((x) => NUEVAS.includes(x.ciclo) && !fuera.includes(x.ciclo))) for (const v of r.variantes) {
     calza(INTRO_ROUTES[r.ciclo].derivar({ [r.parametro]: v.valor }), { ...v.formalizacion, ...v.transferencia }, `C${r.ciclo} ${v.letra}`);
     n++;
   }
   for (const a of d.asignaciones.filter((x) => NUEVAS.includes(x.ciclo))) {
     assert.equal(num(parametrosPersonales(a.codigo, a.ciclo, a.sesion)[LISTAS[a.ciclo][0]]), a.valor);
   }
-  assert.equal(n, 3 * NUEVAS.length);
+  assert.equal(n, 3 * (NUEVAS.length - fuera.length));
 });

@@ -176,15 +176,15 @@ def ciclo9(h):
 C10 = dict(magnitud=[2, 4, 6])
 def ciclo10(h):
     m = elegir(h, C10['magnitud'], 0)
-    def con(t):                                  # EC = EP = Q²/6 en este mercado simétrico
-        q = 42 - F(3 * t, 2)
-        return 16 + F(t, 2), 16 - F(t, 2), q, t * q, 2 * q ** 2 / 6 + t * q
+    def con(t):                                  # Qd = 58 − P, Qo = −6 + 3P: el comprador carga 3/4 de la cuña
+        q = 42 - F(3 * t, 4)
+        return 16 + F(3 * t, 4), 16 - F(t, 4), q, t * q, q ** 2 / 2 + q ** 2 / 6 + t * q
     (pc, pv, q, g, bs), (pcs, pvs, qs, gs, bss) = con(m), con(-m)
     qo = -6 + 3 * 14
-    pn = F(90 - qo, 3)
+    pn = F(58 - qo)
     return dict(magnitud=m, contratos=100 - 2 * 24, sin_contrato=(20 + 2 * 24) - (100 - 2 * 24),
                 pc_imp=pc, pv_imp=pv, q_imp=q, g_imp=g, bs_imp=bs, pc_sub=pcs, pv_sub=pvs, q_sub=qs, g_sub=gs, bs_sub=bss,
-                precio_reventa=pn, renta_reventa=(pn - 14) * qo, bs_reventa=2 * F(qo ** 2, 6) + (pn - 14) * qo)
+                precio_reventa=pn, renta_reventa=(pn - 14) * qo, bs_reventa=F(qo ** 2, 2) + F(qo ** 2, 6) + (pn - 14) * qo)
 
 # ------------------------------------------------------------------ Ciclo 11
 C11 = dict(e=[8, 12, 16])
