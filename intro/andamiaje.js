@@ -1003,6 +1003,75 @@
         ],
       },
     },
+    11: {
+      competencia: 'Al terminar este ciclo deberías poder contar los efectos que caen sobre quien no compra ni vende, decir cuándo una medida mejora las cosas y explicar por qué un servicio que todos valoran puede quedarse sin quien lo pague.',
+      lectura: {
+        observa: 'Una chimenea afecta a hogares que no participan en la venta de energía. Un guardia recorre una calle y cuida a todos los locales, también al que no pagó.',
+        modelo: 'Para la generadora, una curva de costo que suma el daño a terceros. Para la calle, una suma de valoraciones sobre las mismas horas. Los elegimos porque muestran lo que un precio de mercado deja fuera.',
+        preguntas: [
+          '¿Quién recibe un efecto sin haber participado en la compra?',
+          '¿Qué unidades valen menos de lo que cuestan cuando se cuenta a todos?',
+          '¿La plata que recauda un impuesto es una ganancia o cambia de manos?',
+          '¿Qué se suma cuando varios usan la misma hora de vigilancia: las horas o lo que valen?',
+          '¿Qué cambiaría si se pudiera dejar fuera a quien no paga?',
+        ],
+      },
+      contextos: {
+        qm: 'La generadora y sus compradores deciden mirando solo sus propias curvas. El daño no aparece en ninguna de las dos.',
+        qs: 'Suma el daño al costo de cada unidad y vuelve a buscar el cruce.',
+        fisco: 'El impuesto se cobra por cada unidad que se sigue produciendo.',
+        dano_final: 'Producir menos no elimina el daño. Este es el que sigue llegando a los vecinos.',
+        mejora: 'Mira solo las unidades que dejan de producirse: cuánto costaban de más, contando a los vecinos.',
+        horas: 'Los tres locales usan las mismas horas. Lo que se suma es cuánto vale cada hora para cada uno.',
+        aporte1: 'Los tres aportes juntos tienen que cubrir el costo de la hora.',
+      },
+      mini_caso: {
+        titulo: 'La primera entrega',
+        epoca: 'Santiago, 1905 a 1910',
+        estado: 'por_verificar',
+        desplazamiento: null,
+        fuentes: {
+          NLL: {
+            autor: 'Nazer Ahumada, R., y Llorca-Jaña, M.',
+            fecha: '2023',
+            titulo: 'Universalización de acceso a agua potable y alcantarillado en un país periférico: el caso chileno, c. 1880-2020',
+            url: 'https://www.scielo.cl/article_plus.php?lng=e&pid=S0717-88322023000100320&tlng=es',
+            apa: 'Nazer Ahumada, R., & Llorca-Jaña, M. (2023). Universalización de acceso a agua potable y alcantarillado en un país periférico: el caso chileno, c. 1880-2020. Revista de Historia (Concepción), 30.',
+            localizador: 'Notas 51 a 53 y el texto que las acompaña.',
+          },
+        },
+        verificar: [
+          { afirmacion: 'Las obras del alcantarillado de Santiago comenzaron en 1905.', respaldo: 'confirma', fuentes: ['NLL'] },
+          { afirmacion: 'La primera entrega de la obra se hizo en 1910.', respaldo: 'confirma', fuentes: ['NLL'] },
+          { afirmacion: 'En 1910 toda la población de Santiago ya tenía alcantarillado y por eso bajaron las enfermedades.', respaldo: 'sin_fuente', fuentes: [], nota: 'Las notas revisadas informan una entrega de obras. No miden hogares conectados ni un efecto sanitario.' },
+        ],
+        abiertas: [
+          'Cuántos hogares se conectaron en los años siguientes y cómo se repartió el costo de la obra entre ellos.',
+        ],
+        relato: [
+          'Santiago, 1905. Comienzan las obras del alcantarillado. Son zanjas largas en calles donde vive gente que no las pidió y que tampoco sabe cuánto va a pagar.',
+          'En 1910 se entrega la primera parte. Hay tubos bajo la calle. Falta saber qué casas están conectadas.',
+          'Imagina que tu casa ya tiene la conexión y la de al lado todavía no. Las aguas de esa casa corren por la acequia que pasa frente a tu puerta. ¿Cuánto de lo que valía la obra para ti depende de que se conecte tu vecino?',
+        ],
+        analisis: {
+          observa: 'La fuente documenta el comienzo de las obras y una primera entrega. Las dos casas son un ejercicio.',
+          modelo: 'Un beneficio que cae sobre terceros. Lo elegimos porque conectarse sirve a quien se conecta y también a quien vive al lado.',
+          lectura: {
+            cambio: 'Una casa más se conecta a la red.',
+            componente: 'El beneficio de los vecinos, que no está en la cuenta de quien decide conectarse.',
+            direccion: 'Si cada casa decide mirando solo su propio beneficio, se conectan menos de las que convendría.',
+            supuestos: 'La red tiene capacidad, la conexión funciona y nada más cambia (ceteris paribus).',
+          },
+          efectos: 'Conectar más casas puede valer más de lo que cada una pagaría. Cuánto más depende de medir el efecto en los vecinos, y eso no lo dice una fecha de entrega.',
+          narracion: 'Se puede inaugurar una obra y que todavía falte casi todo. Los tubos son una cosa, las casas conectadas son otra y la salud de quienes viven en ellas es una tercera. Quien decide conectarse compara la cuenta con su propia comodidad. No anota lo que gana la vecina cuando la acequia deja de traer aguas sucias. Por eso puede convenir ayudar a pagar una conexión ajena. Para decir cuánto, habría que medir algo más que metros de cañería.',
+          limites: 'Una fecha de entrega no prueba cobertura ni mejora sanitaria. Con esta fuente se puede plantear el problema, no calcular el beneficio.',
+        },
+        docente: [
+          { titulo: 'Tres afirmaciones distintas', texto: 'Separar inversión en obras, cobertura de hogares y efecto sanitario demostrado. La fuente solo respalda la primera para estos años.', fuentes: ['NLL'] },
+          { titulo: 'Uso en clase', texto: 'Sirve para hablar de beneficios a terceros. No es el caso de la generadora ni entrega un valor para el daño por unidad.', fuentes: ['NLL'] },
+        ],
+      },
+    },
   };
 
   return { FUENTE: FUENTE, FUENTES_CONSULTA: FUENTES_CONSULTA, METODO: METODO, PAUTA_NARRACION: PAUTA_NARRACION, AHORA_TU: AHORA_TU,

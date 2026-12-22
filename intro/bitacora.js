@@ -388,6 +388,10 @@
       return { direcciones: { contrataciones: 'baja', precio_bolsillo: 'no cambia' },
         explicacion: 'Con un pago mínimo sobre el de equilibrio, más personas se ofrecen a trabajar, pero se contratan las jornadas que las empresas piden, y piden menos. Ceteris paribus, el lado corto del mercado decide. Con el impuesto pasa otra cosa: la diferencia entre lo que paga el comprador y lo que recibe el vendedor es la misma sin importar quién haga el trámite. Por eso el precio de bolsillo no cambia. La carga se reparte según cuánto reacciona cada lado al precio, no según el nombre que aparece en el formulario. En otro modelo del mercado laboral, por ejemplo con pocos empleadores, la primera respuesta podría ser distinta.' };
     },
+    11: function () {
+      return { direcciones: { produccion: 'baja', bienestar: 'sube', vigilancia_voluntaria: 'ninguno la pagaría solo' },
+        explicacion: 'Sin medida, las últimas unidades cuestan más de lo que valen cuando se cuenta el daño a los vecinos. Un impuesto igual a ese daño hace que dejen de producirse, y por eso, ceteris paribus, menos producción puede significar más bienestar. La recaudación no es la mejora: solo cambia de manos. Con la vigilancia pasa lo contrario. La hora vale para los tres a la vez, pero cada local compara el costo completo con lo que vale solo para él. Ninguno la pagaría por su cuenta, aunque entre todos convenga contratar varias.' };
+    },
   };
 
   /** Lo que «cómo vas» muestra de una bitácora cargada. Recalcula los valores desde parametros.valores. */

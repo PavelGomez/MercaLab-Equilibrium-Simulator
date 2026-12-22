@@ -200,19 +200,19 @@
     {
       "ciclo": 11,
       "titulo": "Externalidades y bienes públicos",
-      "organizacion": "",
+      "organizacion": "Una generadora y tres locales comerciales (caso ficticio)",
       "dato": {
-        "descripcion": "",
+        "descripcion": "Impuesto anual a las emisiones de fuentes fijas: material particulado, óxidos de nitrógeno, dióxido de azufre y dióxido de carbono, según las condiciones que describe el Ministerio del Medio Ambiente. Es una descripción institucional: no mide el daño por unidad del ejercicio, que es inventado.",
         "valor": null,
         "unidad": "",
-        "fuente": "",
-        "url": "",
+        "fuente": "Ministerio del Medio Ambiente, preguntas frecuentes de economía ambiental",
+        "url": "https://mma.gob.cl/contacto/preguntas-frecuentes/economia-ambiental/",
         "fecha_dato": null,
         "publicado_en": null,
         "verificado_en": null
       },
-      "actualizar": "El profesor entrega el dato verificado.",
-      "laboratorio": null,
+      "actualizar": "Registrar qué fuentes quedan afectas, los umbrales y el año de la tasa. No usar la tasa como si fuera el daño marginal del ejercicio.",
+      "laboratorio": "externalidades",
       "calibracion": null,
       "estado": "por_verificar"
     },

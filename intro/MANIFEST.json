@@ -151,8 +151,8 @@
       "disponible_desde": "2027-05-18",
       "titulo": "Externalidades y bienes públicos",
       "laboratorio": "L6 · Externalidades y bienes públicos",
-      "tab": null,
-      "estado": "borrador"
+      "tab": "externalidades",
+      "estado": "publicada"
     },
     {
       "ciclo": 12,
@@ -197,6 +197,7 @@
     "test/test_comercio.js",
     "test/test_desborde.js",
     "test/test_eleccion.js",
+    "test/test_externalidades.js",
     "test/test_formato.js",
     "test/test_hash_y_carga.js",
     "test/test_intervenciones_ext.js",

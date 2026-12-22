@@ -62,6 +62,8 @@ const PESTANAS = [
   { clave: 'comercio', esperados: (v) => [v.ci.flujo, v.ci.bienestar], hash: '#/comercio', ambito: 'ci-panel', cifra: 'ci_kFlow', grafico: 'ci_chart' },
   { clave: 'instrumentos', esperados: (v) => [v.instrumentos.precio, v.instrumentos.flujo, v.instrumentos.cobra], hash: '#/comercio?panel=instrumentos', ambito: 'ins-panel', cifra: 'insCuentas', grafico: 'insChart' },
   { clave: 'ventaja', esperados: (v) => [v.ventaja.co1, v.ventaja.co2], hash: '#/ventaja', ambito: 'ventaja', cifra: 'vcCostos', grafico: 'vcChart' },
+  { clave: 'externalidades', esperados: (v) => [v.externalidades.Qm, v.externalidades.Qs, v.externalidades.perdida], hash: '#/externalidades', ambito: 'ext-panel', cifra: 'extCuentas', grafico: 'extChart' },
+  { clave: 'publico', esperados: (v) => [v.publico.Q, v.publico.voluntaria], hash: '#/externalidades?panel=publico', ambito: 'bp-panel', cifra: 'bpCuentas', grafico: 'bpChart' },
   { clave: 'eleccion', esperados: (v) => [v.eleccion.Xmax, v.eleccion.Ymax], hash: '#/eleccion', ambito: 'eleccion', cifra: 'elecXmax', grafico: 'elecChart' },
   { clave: 'asignacion', esperados: (v) => [v.asignacion.Pstar, v.asignacion.exceso, v.asignacion.horas], hash: '#/asignacion', ambito: 'asignacion', cifra: 'asigPstar', grafico: 'asigChart' },
   { clave: 'flujo', esperados: (v) => [v.flujo.filtraciones, v.flujo.inyecciones], hash: '#/flujo', ambito: 'flujo', cifra: 'flujoFiltraciones', grafico: 'flujoChart' },

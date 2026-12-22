@@ -28,6 +28,7 @@ const FICHAS = {
   1: [1, ['A1', 'C1']], 2: [1, ['B3', 'B4']], 3: [2, ['B1', 'A3']],
   4: [2, ['A1', 'A2', 'N1']], 5: [2, ['A2', 'A3']], 6: [2, ['A2', 'C1', 'N1']],
   7: [3, ['A1', 'B3']], 8: [3, ['A3', 'B2']], 9: [3, ['A2', 'B4', 'N1']], 10: [4, ['B2', 'B3']],
+  11: [4, ['B3', 'B4', 'C1']],
 };
 
 // Rasgo de cada pregunta de la formalización: el de la letra del Volumen II
@@ -45,6 +46,7 @@ const RASGOS = {
   8: { p_autarquia: null, m_libre: null, precio: null, qd: null, qo: null, importaciones: null, ec: null, ep: null, fisco: null, bs: null },
   9: { precio: null, qd: null, qo: null, cuota: null, renta: null, perdida_renta_nacional: null, perdida_renta_extranjera: null },
   10: { contratos: null, sin_contrato: null, pc_imp: null, pv_imp: null, q_imp: null, g_imp: null, bs_imp: null, pc_sub: null, pv_sub: null, q_sub: null, g_sub: null },
+  11: { qm: null, qs: null, pc: null, pv: null, fisco: null, dano_final: null, mejora: null, horas: null, aporte1: null, aporte2: null, aporte3: null },
 };
 
 // Procedencia de las rutas nuevas: segunda edición de la guía y nota de estudio.
@@ -53,6 +55,7 @@ const FUENTES = {
   8: 'Volumen II v2.0, semana 9; nota U3-2 (III-B v1.1)',
   9: 'Volumen II v2.0, semana 10; nota U3-3 (III-B v1.1)',
   10: 'Volumen II v2.0, semana 11; nota U4-1 (III-B v1.1)',
+  11: 'Volumen II v2.0, semana 12; nota U4-2 (III-B v1.1)',
 };
 
 describe('INTRO_ROUTES · estructura', () => {

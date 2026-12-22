@@ -1,6 +1,6 @@
 {
  "schema": "mercalab-intro-vectores/1.0",
- "descripcion": "Vectores de referencia del generador de parámetros personales y de las respuestas esperadas, Ciclos 7 a 10. Generados con ciclos_referencia.py. MercaLab · Trayectoria (JavaScript) y el consolidador (Python) deben reproducirlos exactamente, incluida la normalización.",
+ "descripcion": "Vectores de referencia del generador de parámetros personales y de las respuestas esperadas, Ciclos 7 a 11. Generados con ciclos_referencia.py. MercaLab · Trayectoria (JavaScript) y el consolidador (Python) deben reproducirlos exactamente, incluida la normalización.",
  "generador": "semilla = SHA-256(f'{codigo}|C{ciclo:02d}|{sesion}') con codigo = norm_codigo(...) y sesion = norm_sesion(...); u(i) = int(semilla[8i:8i+8], 16); elegir(lista, i) = lista[u(i) mod len(lista)]",
  "fracciones": "Los valores no enteros van como fracción exacta {num, den} con su aproximación decimal.",
  "casos": [
@@ -109,6 +109,30 @@
   },
   {
    "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "K7P2",
+   "texto_semilla": "IE27-7KQM-4RTD|C11|K7P2",
+   "ciclo": 11,
+   "semilla_sha256": "c6fe53171fb591c718dd7c9dfb23ff149797b0b2a7247663fbe3092410afbada",
+   "resultado": {
+    "e": 8,
+    "qm": 40,
+    "qs": 36,
+    "pc": 64,
+    "pv": 56,
+    "fisco": 288,
+    "dano_final": 288,
+    "mejora": 16,
+    "horas": 4,
+    "aporte1": 5,
+    "aporte2": 3,
+    "aporte3": 1,
+    "qs_beneficio": 46,
+    "gasto_subsidio": 552,
+    "perdida_con_impuesto": 144
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
    "sesion_ingresada": "sin sesion",
    "texto_semilla": "IE27-7KQM-4RTD|C07|SIN-SESION",
    "ciclo": 7,
@@ -211,6 +235,30 @@
    }
   },
   {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "sin sesion",
+   "texto_semilla": "IE27-7KQM-4RTD|C11|SIN-SESION",
+   "ciclo": 11,
+   "semilla_sha256": "f4680ca48cf0301bce8247edcb9ec84f0686ed7d1553e171e031561794910c11",
+   "resultado": {
+    "e": 16,
+    "qm": 40,
+    "qs": 32,
+    "pc": 68,
+    "pv": 52,
+    "fisco": 512,
+    "dano_final": 512,
+    "mejora": 64,
+    "horas": 4,
+    "aporte1": 5,
+    "aporte2": 3,
+    "aporte3": 1,
+    "qs_beneficio": 46,
+    "gasto_subsidio": 552,
+    "perdida_con_impuesto": 144
+   }
+  },
+  {
    "codigo_ingresado": "IE27-B3XW-9HNC",
    "sesion_ingresada": "M4T8",
    "texto_semilla": "IE27-B3XW-9HNC|C07|M4T8",
@@ -314,6 +362,30 @@
    }
   },
   {
+   "codigo_ingresado": "IE27-B3XW-9HNC",
+   "sesion_ingresada": "M4T8",
+   "texto_semilla": "IE27-B3XW-9HNC|C11|M4T8",
+   "ciclo": 11,
+   "semilla_sha256": "ad17d45df351c7e38e68dff6ce7c32ddc195913dc582042076cfa02ab2bb2a29",
+   "resultado": {
+    "e": 8,
+    "qm": 40,
+    "qs": 36,
+    "pc": 64,
+    "pv": 56,
+    "fisco": 288,
+    "dano_final": 288,
+    "mejora": 16,
+    "horas": 4,
+    "aporte1": 5,
+    "aporte2": 3,
+    "aporte3": 1,
+    "qs_beneficio": 46,
+    "gasto_subsidio": 552,
+    "perdida_con_impuesto": 144
+   }
+  },
+  {
    "codigo_ingresado": "ie27 b3xw 9hnc",
    "sesion_ingresada": "m4t8",
    "texto_semilla": "IE27-B3XW-9HNC|C07|M4T8",
@@ -414,6 +486,30 @@
     "precio_reventa": 18,
     "renta_reventa": 144,
     "bs_reventa": 576
+   }
+  },
+  {
+   "codigo_ingresado": "ie27 b3xw 9hnc",
+   "sesion_ingresada": "m4t8",
+   "texto_semilla": "IE27-B3XW-9HNC|C11|M4T8",
+   "ciclo": 11,
+   "semilla_sha256": "ad17d45df351c7e38e68dff6ce7c32ddc195913dc582042076cfa02ab2bb2a29",
+   "resultado": {
+    "e": 8,
+    "qm": 40,
+    "qs": 36,
+    "pc": 64,
+    "pv": 56,
+    "fisco": 288,
+    "dano_final": 288,
+    "mejora": 16,
+    "horas": 4,
+    "aporte1": 5,
+    "aporte2": 3,
+    "aporte3": 1,
+    "qs_beneficio": 46,
+    "gasto_subsidio": 552,
+    "perdida_con_impuesto": 144
    }
   }
  ]

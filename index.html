@@ -354,6 +354,8 @@ hr.sep {
 .elec-marco .body { font-size:14px; line-height:1.65; }
 /* Laboratorios L4 a L7 (shared/mercalab-lab.js) */
 .lab-campos { grid-template-columns:repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.lab-entrada input { width:100%; min-width:64px; }
+#bpMatriz td.activa { background:var(--soft-gold); font-weight:700; outline:2px solid var(--navy); }
 .lab-campos select, .lab-linea select { font:inherit; max-width:100%; padding:7px 8px; border:1px solid #cad8ee; border-radius:10px; background:#fff; color:var(--ink); }
 .lab-linea { margin:8px 0; }
 .lab-linea label { font-weight:700; font-size:13px; margin-right:6px; }
@@ -815,13 +817,13 @@ hr.sep {
 <div id="rutaAviso" class="warning" role="status" aria-live="polite" style="display:none;margin:12px 24px;"></div>
 <!-- Navegación por grupos (§6): un clic abre el grupo y otro abre la
      pestaña. Los ids y data-target no cambian. Un grupo con una sola
-     pestaña va como pestaña directa; los grupos sin laboratorios publicados
-     (Fallas de mercado, Empresa) no se muestran. -->
+     pestaña va como pestaña directa, con el nombre del grupo (Fallas de mercado). -->
 <nav aria-label="Secciones de MercaLab">
   <button class="tab active" data-target="inicio">Inicio</button>
   <button type="button" class="nav-grupo" data-grupo="fundamentos" aria-expanded="false" aria-controls="menu-fundamentos">Fundamentos <span aria-hidden="true">▾</span></button>
   <button type="button" class="nav-grupo" data-grupo="mercados" aria-expanded="false" aria-controls="menu-mercados">Mercados <span aria-hidden="true">▾</span></button>
   <button type="button" class="nav-grupo" data-grupo="comercio" aria-expanded="false" aria-controls="menu-comercio">Comercio <span aria-hidden="true">▾</span></button>
+  <button class="tab" data-target="externalidades">Fallas de mercado</button>
   <button class="tab" data-target="marco-teorico">Marco teórico</button>
   <div class="nav-menu" id="menu-fundamentos" role="group" aria-label="Fundamentos" hidden>
     <button class="tab" data-target="eleccion">Elección</button>
@@ -1889,6 +1891,198 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
         </div>
       </details>
     </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     L6 · EXTERNALIDADES Y BIENES PÚBLICOS
+═══════════════════════════════════════════════════════════════ -->
+<section id="externalidades" class="section">
+  <div class="subtab-bar">
+    <button class="subtab active" data-subtarget="ext-panel">Efectos sobre terceros</button>
+    <button class="subtab" data-subtarget="bp-panel">Bienes públicos</button>
+  </div>
+
+  <div id="ext-panel" class="subsection active">
+  <div class="grid">
+    <div class="card">
+      <h2>Efectos sobre terceros</h2>
+      <p class="note elec-pregunta">¿Por qué el mercado produce de más o de menos cuando hay costos o beneficios que nadie paga ni cobra, y qué lo corrige?</p>
+
+      <div class="table-title">Ejemplos</div>
+      <div class="elec-ejemplos" role="group" aria-label="Ejemplos precargados">
+        <button type="button" class="elec-boton" data-ejemplo="generadora">Generadora y el impuesto verde</button>
+        <button type="button" class="elec-boton" data-ejemplo="huerto">Huerto y apicultor</button>
+        <button type="button" class="elec-boton" data-ejemplo="descargas">Taller y descargas</button>
+        <button type="button" class="elec-boton" data-restablecer>Restablecer</button>
+      </div>
+      <p class="note" id="ext_nota" style="margin:8px 0;"></p>
+
+      <div class="table-title">El mercado · Qd = a − b·P, Qo = c + d·P</div>
+      <div class="abcd-grid">
+        <div class="abcd-group"><label for="ext_a">a (demanda)</label><input id="ext_a" type="number" step="any" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="ext_b">b (demanda)</label><input id="ext_b" type="number" step="any" inputmode="decimal" min="0"></div>
+        <div class="abcd-group"><label for="ext_c">c (oferta)</label><input id="ext_c" type="number" step="any" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="ext_d">d (oferta)</label><input id="ext_d" type="number" step="any" inputmode="decimal" min="0"></div>
+      </div>
+      <p class="output" id="extCurvas" style="margin-top:8px;"></p>
+
+      <div class="table-title" style="margin-top:14px;">El tercero y la medida</div>
+      <div class="abcd-grid lab-campos">
+        <div class="abcd-group"><label for="ext_efecto">Cada unidad le causa a un tercero</label><select id="ext_efecto"><option value="dano">un daño</option><option value="beneficio">un beneficio</option></select></div>
+        <div class="abcd-group"><label for="ext_e">Efecto por unidad (en la unidad de P)</label><input id="ext_e" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="ext_medida">Medida</label><select id="ext_medida"><option value="ninguna">ninguna</option><option value="corrige">una que iguala el efecto</option><option value="impuesto">un impuesto de otro monto</option><option value="subsidio">un subsidio de otro monto</option></select></div>
+        <div class="abcd-group" id="ext_monto_g"><label for="ext_monto">Monto por unidad</label><input id="ext_monto" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="ext_q">Evaluar la unidad (opcional)</label><input id="ext_q" type="number" step="any" min="0" inputmode="decimal" placeholder="ninguna"></div>
+      </div>
+
+      <button type="button" class="ml-enlace" data-ruta="externalidades" data-panel="terceros" title="Copia una dirección que abre esta pestaña con estos mismos valores." style="margin-top:12px;">🔗 Copiar enlace a este escenario</button>
+      <div id="extAviso" class="warning" role="status" aria-live="polite" style="display:none;margin-top:12px;"></div>
+
+      <details class="elec-marco">
+        <summary>Marco teórico · externalidades (Mankiw, 2021, cap. 10)</summary>
+        <div class="body">
+          <p>Quien compra mira su beneficio y quien vende mira su costo. Si una unidad daña o beneficia a un <b>tercero</b> que no participa, ese efecto queda fuera del precio.
+          El <b>costo social</b> es el costo privado más el daño por unidad, o menos el beneficio.</p>
+          <p>La cantidad <b>eficiente</b> iguala lo que vale la última unidad con su costo social. Con daño, el mercado produce de más. Con beneficio, produce de menos.
+          Un impuesto igual al daño por unidad, o un subsidio igual al beneficio, lleva a las partes a esa cantidad sin fijarla por orden.</p>
+          <p><b>Cuentas separadas.</b> La recaudación cambia de manos y no es la mejora. La mejora es el triángulo de las unidades que costaban más de lo que valían. El daño que queda sigue siendo un costo real:
+          que coincida con la recaudación viene de que el daño por unidad es constante y el impuesto lo iguala. No significa que alguien haya compensado a los afectados.</p>
+          <p><b>Límites.</b> El daño por unidad es constante y se conoce. Medirlo es la parte difícil. El modelo dice qué cantidad es eficiente, no quién debería recibir el dinero.</p>
+          <p class="note">Referencia: Mankiw, N. G. (2021). <i>Principles of Economics</i> (9.ª ed.), capítulo 10.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Costo privado y costo social</h2>
+      <svg id="extChart" viewBox="0 0 760 440" role="img" aria-labelledby="extChartT extChartD"><title id="extChartT">Mercado con efecto sobre terceros</title><desc id="extChartD"></desc></svg>
+      <div class="legend" style="margin-top:8px;">
+        <span><i class="swatch" style="background:#355cde"></i> Beneficio marginal privado (demanda)</span>
+        <span><i class="swatch" style="background:#c2410c"></i> Costo marginal privado (oferta)</span>
+        <span><i class="swatch" style="background:#6d28d9"></i> Costo marginal social (trazo largo)</span>
+        <span><i class="swatch" style="background:rgba(183,121,31,.55)"></i> G: flujo fiscal</span>
+        <span><i class="swatch" style="background:rgba(217,79,59,.5)"></i> D: pérdida que queda</span>
+        <span><i class="swatch" style="background:rgba(22,101,52,.4)"></i> M: mejora lograda</span>
+      </div>
+      <div aria-live="polite">
+        <div class="table-title" style="margin-top:14px;">Precios, cantidad y cuentas</div>
+        <div class="elec-tabla"><table class="lab-num">
+          <caption class="elec-oculto">Resultados sin medida, en la cantidad eficiente y con la medida elegida</caption>
+          <thead><tr><th scope="col">Resultado</th><th scope="col">Sin medida</th><th scope="col">Eficiente</th><th scope="col">Con la medida</th></tr></thead>
+          <tbody id="extCuentas"></tbody></table></div>
+        <p class="output" id="extUnidad" style="margin-top:10px;"></p>
+        <p id="extLectura" class="callout" style="margin-top:12px;"></p>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div id="bp-panel" class="subsection">
+  <div class="grid">
+    <div class="card">
+      <h2>Bienes públicos</h2>
+      <p class="note elec-pregunta">Si todos usan las mismas unidades, ¿cuántas conviene pagar entre todos y por qué nadie las pagaría solo?</p>
+
+      <div class="table-title">Ejemplos</div>
+      <div class="elec-ejemplos" role="group" aria-label="Ejemplos precargados">
+        <button type="button" class="elec-boton" data-ejemplo="barrio">Seguridad de un barrio comercial</button>
+        <button type="button" class="elec-boton" data-ejemplo="plaza">Luces de una plaza</button>
+        <button type="button" class="elec-boton" data-restablecer>Restablecer</button>
+      </div>
+      <p class="note" id="bp_nota" style="margin:8px 0;"></p>
+
+      <div class="table-title">Quiénes lo usan</div>
+      <div class="elec-tabla"><table class="lab-num lab-entrada">
+        <caption class="elec-oculto">Tipos de usuarios: cuántos son y cuánto vale cada unidad para cada uno</caption>
+        <thead><tr><th scope="col">Tipo</th><th scope="col">Usuarios</th><th scope="col">Vale la primera</th><th scope="col">Baja con cada una</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Tipo 1</th>
+              <td><input id="bp_n1" aria-label="Tipo 1: usuarios" type="number" step="1" min="1" inputmode="numeric"></td>
+              <td><input id="bp_alfa1" aria-label="Tipo 1: valor de la primera unidad" type="number" step="any" min="0" inputmode="decimal"></td>
+              <td><input id="bp_beta1" aria-label="Tipo 1: cuánto baja con cada unidad" type="number" step="any" min="0" inputmode="decimal"></td></tr>
+            <tr><th scope="row">Tipo 2</th>
+              <td><input id="bp_n2" aria-label="Tipo 2: usuarios" type="number" step="1" min="1" inputmode="numeric"></td>
+              <td><input id="bp_alfa2" aria-label="Tipo 2: valor de la primera unidad" type="number" step="any" min="0" inputmode="decimal"></td>
+              <td><input id="bp_beta2" aria-label="Tipo 2: cuánto baja con cada unidad" type="number" step="any" min="0" inputmode="decimal"></td></tr>
+            <tr><th scope="row">Tipo 3</th>
+              <td><input id="bp_n3" aria-label="Tipo 3: usuarios" type="number" step="1" min="1" inputmode="numeric"></td>
+              <td><input id="bp_alfa3" aria-label="Tipo 3: valor de la primera unidad" type="number" step="any" min="0" inputmode="decimal"></td>
+              <td><input id="bp_beta3" aria-label="Tipo 3: cuánto baja con cada unidad" type="number" step="any" min="0" inputmode="decimal"></td></tr>
+            <tr><th scope="row">Tipo 4</th>
+              <td><input id="bp_n4" aria-label="Tipo 4: usuarios" type="number" step="1" min="1" inputmode="numeric"></td>
+              <td><input id="bp_alfa4" aria-label="Tipo 4: valor de la primera unidad" type="number" step="any" min="0" inputmode="decimal"></td>
+              <td><input id="bp_beta4" aria-label="Tipo 4: cuánto baja con cada unidad" type="number" step="any" min="0" inputmode="decimal"></td></tr>
+            <tr><th scope="row">Tipo 5</th>
+              <td><input id="bp_n5" aria-label="Tipo 5: usuarios" type="number" step="1" min="1" inputmode="numeric"></td>
+              <td><input id="bp_alfa5" aria-label="Tipo 5: valor de la primera unidad" type="number" step="any" min="0" inputmode="decimal"></td>
+              <td><input id="bp_beta5" aria-label="Tipo 5: cuánto baja con cada unidad" type="number" step="any" min="0" inputmode="decimal"></td></tr>
+        </tbody></table></div>
+      <p class="note">Completa de dos a cinco tipos. Una fila vacía no cuenta. Para cada usuario, la unidad h vale «la primera» menos «lo que baja» por h, y nunca menos de cero.</p>
+      <div class="abcd-grid lab-campos">
+        <div class="abcd-group"><label for="bp_k">Costo por unidad</label><input id="bp_k" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="bp_h">Evaluar la cantidad (opcional)</label><input id="bp_h" type="number" step="any" min="0" inputmode="decimal" placeholder="ninguna"></div>
+      </div>
+
+      <div class="table-title" style="margin-top:14px;">¿Qué tipo de bien es?</div>
+      <div class="abcd-grid lab-campos">
+        <div class="abcd-group"><label for="bp_excluye">¿Se puede dejar fuera a quien no paga?</label><select id="bp_excluye"><option value="no">no</option><option value="si">sí</option></select></div>
+        <div class="abcd-group"><label for="bp_usuarios">Lo usan a la vez</label><input id="bp_usuarios" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="bp_capacidad">Caben sin estorbarse</label><input id="bp_capacidad" type="number" step="any" min="0" inputmode="decimal"></div>
+      </div>
+
+      <button type="button" class="ml-enlace" data-ruta="externalidades" data-panel="publico" title="Copia una dirección que abre esta pestaña con estos mismos valores." style="margin-top:12px;">🔗 Copiar enlace a este escenario</button>
+      <div id="bpAviso" class="warning" role="status" aria-live="polite" style="display:none;margin-top:12px;"></div>
+
+      <details class="elec-marco">
+        <summary>Marco teórico · bienes públicos (Mankiw, 2021, cap. 11)</summary>
+        <div class="body">
+          <p>Un bien es <b>rival</b> si el uso de una persona le quita espacio a otra, y <b>excluible</b> si se puede dejar fuera a quien no paga. Sin rivalidad ni exclusión es un <b>bien público</b>.
+          La rivalidad depende de la capacidad: una calle vacía y la misma calle atochada no son el mismo bien.</p>
+          <p>Todos usan las mismas unidades. Por eso se suman hacia arriba las <b>valoraciones</b> de cada unidad, no las cantidades que pediría cada uno. Conviene agregar unidades mientras esa suma supere el costo.
+          Quien ya no valora otra unidad suma cero, nunca un número negativo.</p>
+          <p>Si cada persona decide sola, compara el costo completo con lo que vale para ella. El resultado de abajo supone que se provee la cantidad que pagaría la persona que más valora el bien, y que las demás la usan sin pagar.</p>
+          <p>Los <b>aportes de Lindahl</b> le cobran a cada persona lo que vale para ella la última unidad. Cubren el costo justo, pero exigen saber cuánto lo valora cada una. A cada persona le conviene decir que lo valora poco. Son una cuenta posible, no una garantía de pago.</p>
+          <p class="note">Referencia: Mankiw, N. G. (2021). <i>Principles of Economics</i> (9.ª ed.), capítulo 11.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Suma vertical</h2>
+      <svg id="bpChart" viewBox="0 0 760 440" role="img" aria-labelledby="bpChartT bpChartD"><title id="bpChartT">Valoraciones individuales y suma</title><desc id="bpChartD"></desc></svg>
+      <div class="legend" style="margin-top:8px;">
+        <span><i class="swatch" style="background:#355cde"></i> Un usuario de cada tipo (trazos distintos)</span>
+        <span><i class="swatch" style="background:#244a7b"></i> Suma de todos</span>
+        <span><i class="swatch" style="background:#c2410c"></i> Costo por unidad</span>
+        <span><i class="swatch" style="background:rgba(22,101,52,.4)"></i> M: lo que se gana al ponerse de acuerdo</span>
+      </div>
+      <div aria-live="polite">
+        <div class="table-title" style="margin-top:14px;">Cuántas unidades</div>
+        <div class="elec-tabla"><table class="lab-num">
+          <caption class="elec-oculto">Cantidad, beneficio, costo y beneficio neto si nadie se coordina y en la cantidad eficiente</caption>
+          <thead><tr><th scope="col">Resultado</th><th scope="col">Cada uno por su cuenta</th><th scope="col">Eficiente</th></tr></thead>
+          <tbody id="bpCuentas"></tbody></table></div>
+        <div class="table-title" style="margin-top:14px;">Aportes de Lindahl</div>
+        <div class="elec-tabla"><table class="lab-num">
+          <caption class="elec-oculto">Aporte de cada tipo por unidad, por usuario y por grupo</caption>
+          <thead><tr><th scope="col">Tipo</th><th scope="col">Por unidad</th><th scope="col">Total por usuario</th><th scope="col">Total del grupo</th></tr></thead>
+          <tbody id="bpAportes"></tbody></table></div>
+        <p class="output" id="bpUnidad" style="margin-top:10px;"></p>
+        <p class="output" id="bpRevisa" style="margin-top:8px;"></p>
+        <p id="bpLectura" class="callout" style="margin-top:12px;"></p>
+        <div class="table-title" style="margin-top:14px;">Clasificación</div>
+        <div class="elec-tabla"><table class="lab-num" id="bpMatriz">
+          <caption class="elec-oculto">Tipos de bien según rivalidad y exclusión</caption>
+          <thead><tr><th scope="col"></th><th scope="col">Se puede excluir</th><th scope="col">No se puede excluir</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Rival</th><td data-clase="privado">Bien privado</td><td data-clase="comun">Recurso común</td></tr>
+            <tr><th scope="row">No rival</th><td data-clase="club">Bien de club</td><td data-clase="publico">Bien público</td></tr>
+          </tbody></table></div>
+        <p class="output" id="bpClase" style="margin-top:8px;"></p>
+      </div>
+    </div>
+  </div>
   </div>
 </section>
 
@@ -3029,7 +3223,7 @@ function applyTeachingMode(mode) {
 
   // Paneles cuyo display no es reescrito por sus render functions en cada ciclo:
   // se controlan directamente aquí.
-  ['simRespecPanel', 'simElastApplied', 'simElastInterp', 'elecLectura', 'asigLectura', 'flujoLectura', 'flujoSueldoLectura', 'vcLectura', 'insLectura', 'asgLectura', 'ladoLectura', 'apuLectura'].forEach(id => {
+  ['simRespecPanel', 'simElastApplied', 'simElastInterp', 'elecLectura', 'asigLectura', 'flujoLectura', 'flujoSueldoLectura', 'vcLectura', 'insLectura', 'asgLectura', 'ladoLectura', 'apuLectura', 'extLectura', 'bpLectura', 'bpRevisa', 'extUnidad'].forEach(id => {
     const el = $(id);
     if (el) el.style.display = evalMode ? 'none' : '';
   });
@@ -6473,6 +6667,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
 <script src="shared/mercalab-ventaja.js"></script>
 <script src="shared/mercalab-comercio.js"></script>
 <script src="shared/mercalab-intervenciones.js"></script>
+<script src="shared/mercalab-externalidades.js"></script>
 <script>
 /* ================================================================
    «RESUELVE PRIMERO» (§7.1 del encargo)
@@ -6597,6 +6792,25 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     ocultar: ['insFlujos', 'insCuentas', 'insPerdida', 'insLectura', 'insChartD']
   };
 
+  TABLA.externalidades = {
+    ambito: 'ext-panel', nombre: 'Efectos sobre terceros',
+    campos: [
+      { clave: 'Qm', etiqueta: 'Cantidad sin medida', valor: V('externalidades', 'Qm') },
+      { clave: 'Qs', etiqueta: 'Cantidad eficiente', valor: V('externalidades', 'Qs') },
+      { clave: 'perdida', etiqueta: 'Bienestar que se pierde sin medida', valor: V('externalidades', 'perdida') }
+    ],
+    ocultar: ['extCuentas', 'extUnidad', 'extLectura', 'extChartD']
+  };
+
+  TABLA.publico = {
+    ambito: 'bp-panel', ruta: 'externalidades', panel: 'publico', nombre: 'Bienes públicos',
+    campos: [
+      { clave: 'Q', etiqueta: 'Cantidad eficiente', valor: V('publico', 'Q') },
+      { clave: 'voluntaria', etiqueta: 'Cantidad si cada uno decide por su cuenta', valor: V('publico', 'voluntaria') }
+    ],
+    ocultar: ['bpCuentas', 'bpAportes', 'bpUnidad', 'bpRevisa', 'bpLectura', 'bpClase', 'bpChartD']
+  };
+
   var CONTROLES = {};
   Object.keys(TABLA).forEach(function (k) {
     var t = TABLA[k];
@@ -6615,6 +6829,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     de: function (ruta, panel) {
       if (ruta === 'intervenciones') return CONTROLES[panel === 'impuestos' ? 'impuestos' : 'precios'] || null;
       if (ruta === 'comercio' && panel === 'instrumentos') return CONTROLES.instrumentos || null;
+      if (ruta === 'externalidades' && panel === 'publico') return CONTROLES.publico || null;
       return CONTROLES[ruta] || null;
     }
   };
@@ -6776,6 +6991,13 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     window.MercaLabComercio.aplicar(obj, null);
   }
 
+  function aplicarExternalidades(v) {
+    var publico = v.panel === 'publico';
+    var sub = document.querySelector('.subtab[data-subtarget="' + (publico ? 'bp-panel' : 'ext-panel') + '"]');
+    if (sub) sub.click();
+    (publico ? window.MercaLabPublico : window.MercaLabTerceros).aplicarURL(v);
+  }
+
   var APLICAR = {
     simulador: aplicarSimulador,
     comparador: aplicarComparador,
@@ -6785,7 +7007,8 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     eleccion: function (v) { window.MercaLabEleccion.aplicarURL(v); },
     asignacion: function (v) { window.MercaLabAsignacion.aplicarURL(v); },
     flujo: function (v) { window.MercaLabFlujo.aplicarURL(v); },
-    ventaja: function (v) { window.MercaLabVentaja.aplicarURL(v); }
+    ventaja: function (v) { window.MercaLabVentaja.aplicarURL(v); },
+    externalidades: aplicarExternalidades
   };
 
   var RESTABLECER = {
@@ -6795,7 +7018,8 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     eleccion: function () { window.MercaLabEleccion.restablecer(); },
     asignacion: function () { window.MercaLabAsignacion.restablecer(); },
     flujo: function () { window.MercaLabFlujo.restablecer(); },
-    ventaja: function () { window.MercaLabVentaja.restablecer(); }
+    ventaja: function () { window.MercaLabVentaja.restablecer(); },
+    externalidades: function () { window.MercaLabTerceros.restablecer(); window.MercaLabPublico.restablecer(); }
   };
 
   // ── Construcción del enlace desde el estado actual ──────────────
@@ -6861,6 +7085,12 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     if (ruta === 'asignacion') return window.MercaLabAsignacion.valoresURL();
     if (ruta === 'flujo') return window.MercaLabFlujo.valoresURL();
     if (ruta === 'ventaja') return window.MercaLabVentaja.valoresURL();
+    if (ruta === 'externalidades') {
+      var publico = boton && boton.dataset.panel === 'publico';
+      var ext = (publico ? window.MercaLabPublico : window.MercaLabTerceros).valoresURL();
+      if (publico) ext.panel = 'publico';
+      return ext;
+    }
     if (ruta === 'comercio' && boton && boton.dataset.panel === 'instrumentos') {
       var ins = window.MercaLabInstrumentos.valoresURL();
       ins.panel = 'instrumentos';

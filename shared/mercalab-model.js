@@ -852,6 +852,117 @@
       perdida: ecEq + epEq - ec.EC - ep.EP - G, parteComprador: r.d / (r.b + r.d), parteVendedor: r.b / (r.b + r.d) };
   }
 
+  // ── L6 · Efectos sobre terceros ────────────────────────────────────
+  /**
+   * El tercero sufre un daño constante x por unidad (x > 0) o recibe un
+   * beneficio constante (x < 0). Con una cuña t entre lo que paga el comprador
+   * y lo que recibe el vendedor, se transa la cantidad en que la disposición a
+   * pagar iguala el costo privado más t. El óptimo es ese mismo problema con t = x.
+   */
+  function cantidadConCuna(r, t) {
+    var Q = (r.b * r.c + r.d * r.a - r.b * r.d * t) / (r.b + r.d);
+    if (Q < r.c) Q = r.a - r.b * t;                  // las primeras c unidades se ofrecen a precio cero
+    if (Q <= 1e-9 * Math.max(1, Math.abs(r.a))) return { ok: true, Q: 0, Pc: null, Pv: null };
+    var Pc = precioDemanda(r, Q), Pv = Math.max(0, precioOferta(r, Q));
+    if (Pc < -1e-9) return mal('Ese monto es tan grande que habría que pagarle al comprador por llevarse unidades. El laboratorio no cubre ese caso: usa un monto menor.');
+    return { ok: true, Q: Q, Pc: Math.max(0, Pc), Pv: Pv };
+  }
+
+  /**
+   * o: { efecto: 'dano' | 'beneficio', e, medida: 'ninguna' | 'corrige' |
+   *      'impuesto' | 'subsidio', monto, q (unidad que se evalúa, opcional) }
+   */
+  function externalidad(r, o) {
+    var eq = equilibrio(r);
+    if (!eq.ok) return eq;
+    if (eq.P <= 0 || eq.Q <= 0) return mal('El mercado debe tener un precio y una cantidad de equilibrio mayores que cero.');
+    if (!esFinito(o.e) || o.e < 0) return mal('El daño o el beneficio por unidad debe ser un número mayor o igual que cero. El tipo de efecto se elige aparte.');
+    var x = (o.efecto === 'beneficio' ? -1 : 1) * o.e, medida = o.medida || 'ninguna';
+    var t = medida === 'corrige' ? x : medida === 'impuesto' ? o.monto : medida === 'subsidio' ? -o.monto : 0;
+    if (!esFinito(t) || (medida === 'impuesto' || medida === 'subsidio') && o.monto < 0) return mal('Escribe el monto del impuesto o del subsidio: un número mayor o igual que cero.');
+    var cuentas = function (tt) {
+      var m = cantidadConCuna(r, tt);
+      if (!m.ok) return m;
+      var ec = m.Q ? excedenteConsumidor(r, m.Pc, m.Q).EC : 0, ep = m.Q ? excedenteProductor(r, m.Pv, m.Q).EP : 0;
+      return { ok: true, Q: m.Q, Pc: m.Pc, Pv: m.Pv, t: tt, EC: ec, EP: ep, G: tt * m.Q || 0, externo: -x * m.Q || 0, BS: ec + ep + (tt - x) * m.Q };
+    };
+    var mercado = cuentas(0), optimo = cuentas(x), final = cuentas(t);
+    if (!optimo.ok) return optimo;
+    if (!final.ok) return final;
+    // Costo (o disposición) social por unidad: costo privado más el efecto externo.
+    var social = function (q) { return Math.max(0, precioOferta(r, q)) + x; };
+    var franja = function (q1, q2) {                 // entre la demanda y el costo social
+      var lo = Math.min(q1, q2), hi = Math.max(q1, q2);
+      if (hi - lo < 1e-9 * Math.max(1, hi)) return [];
+      var v = [[lo, precioDemanda(r, lo)], [hi, precioDemanda(r, hi)], [hi, social(hi)]];
+      if (r.c > lo && r.c < hi) v.push([r.c, social(r.c)]);
+      if (Math.abs(social(lo) - precioDemanda(r, lo)) > 1e-9 * Math.max(1, Math.abs(social(lo)))) v.push([lo, social(lo)]);
+      return v;
+    };
+    var out = { ok: true, x: x, t: t, medida: medida, mercado: mercado, optimo: optimo, final: final, esquina: optimo.Q === 0,
+      perdidaMercado: optimo.BS - mercado.BS, perdidaFinal: optimo.BS - final.BS, mejora: final.BS - mercado.BS,
+      areaMercado: franja(mercado.Q, optimo.Q), areaFinal: franja(final.Q, optimo.Q), social: social };
+    if (o.q !== null && o.q !== undefined) {
+      if (!esFinito(o.q) || o.q < 0) return mal('La unidad que se evalúa debe ser un número mayor o igual que cero.');
+      var bm = Math.max(0, precioDemanda(r, o.q)), cp = Math.max(0, precioOferta(r, o.q));
+      out.unidad = { q: o.q, beneficio: bm, privado: cp, social: cp + x, neto: bm - cp - x };
+    }
+    return out;
+  }
+
+  // ── L6 · Bien público: suma vertical por tramos ────────────────────
+  /**
+   * p: { tipos: [{ n, alfa, beta }], k, h (cantidad que se evalúa, opcional) }
+   * Cada persona del tipo i valora la unidad h en max(0, alfa − beta·h). Todas
+   * usan la misma cantidad: por eso se suman valoraciones y no cantidades.
+   */
+  function bienPublico(p) {
+    var T = p.tipos || [];
+    if (T.length < 2 || T.length > 5) return mal('Completa entre dos y cinco tipos de usuarios.');
+    for (var i = 0; i < T.length; i++) {
+      if (!esFinito(T[i].n) || T[i].n < 1 || Math.floor(T[i].n) !== T[i].n) return mal('Tipo ' + (i + 1) + ': la cantidad de usuarios debe ser un número entero, de 1 en adelante.');
+      if (!esFinito(T[i].alfa) || T[i].alfa <= 0) return mal('Tipo ' + (i + 1) + ': lo que vale la primera unidad debe ser mayor que cero.');
+      if (!esFinito(T[i].beta) || T[i].beta <= 0) return mal('Tipo ' + (i + 1) + ': lo que baja el valor con cada unidad debe ser mayor que cero.');
+    }
+    if (!esFinito(p.k) || p.k <= 0) return mal('El costo por unidad debe ser mayor que cero.');
+    var uno = function (t, h) { return Math.max(0, t.alfa - t.beta * h); };
+    var suma = function (h) { return T.reduce(function (s, t) { return s + t.n * uno(t, h); }, 0); };
+    var cortes = [0].concat(T.map(function (t) { return t.alfa / t.beta; })).sort(function (x, y) { return x - y; })
+      .filter(function (x, j, l) { return !j || x - l[j - 1] > 1e-12 * Math.max(1, x); });
+    var beneficio = function (h) {                    // área bajo la suma, tramo a tramo
+      return T.reduce(function (s, t) { var m = Math.min(h, t.alfa / t.beta); return s + t.n * (t.alfa * m - t.beta * m * m / 2); }, 0);
+    };
+    var neto = function (h) { return beneficio(h) - p.k * h; };
+    var Q = 0;
+    for (var j = 1; j < cortes.length; j++) {
+      var s0 = suma(cortes[j - 1]), s1 = suma(cortes[j]);
+      if (s0 <= p.k) break;
+      Q = s1 > p.k ? cortes[j] : cortes[j - 1] + (s0 - p.k) * (cortes[j] - cortes[j - 1]) / (s0 - s1);
+    }
+    var voluntaria = Math.max(0, Math.max.apply(null, T.map(function (t) { return (t.alfa - p.k) / t.beta; })));
+    var linea = function (lo, hi) {                   // la suma vertical entre lo y hi, con sus quiebres
+      return [lo].concat(cortes.filter(function (c) { return c > lo && c < hi; }), [hi]).map(function (h) { return [h, suma(h)]; });
+    };
+    var out = { ok: true, k: p.k, Q: Q, voluntaria: voluntaria, sumaCero: suma(0), hMax: cortes[cortes.length - 1],
+      beneficio: beneficio(Q), costo: p.k * Q, neto: neto(Q), netoVoluntario: neto(voluntaria), mejora: neto(Q) - neto(voluntaria),
+      curva: linea(0, cortes[cortes.length - 1]),
+      area: Q - voluntaria > 1e-9 ? linea(voluntaria, Q).concat([[Q, p.k], [voluntaria, p.k]]).filter(function (v, n, l) { return !n || Math.abs(v[0] - l[n - 1][0]) + Math.abs(v[1] - l[n - 1][1]) > 1e-12; }) : [],
+      aportes: T.map(function (t) { var a = uno(t, Q); return { n: t.n, porUnidad: a, total: a * Q, grupo: t.n * a * Q, valora: uno(t, 0) }; }),
+      suma: suma, uno: uno };
+    if (p.h !== null && p.h !== undefined) {
+      if (!esFinito(p.h) || p.h < 0) return mal('La cantidad que se evalúa debe ser un número mayor o igual que cero.');
+      out.enH = { h: p.h, suma: suma(p.h), sinTruncar: T.reduce(function (s, t) { return s + t.n * (t.alfa - t.beta * p.h); }, 0) };
+    }
+    return out;
+  }
+
+  /** Rivalidad según la capacidad: usar no estorba mientras quepan todos. */
+  function clasificarBien(excluye, usuarios, capacidad) {
+    if (!esFinito(usuarios) || usuarios < 0 || !esFinito(capacidad) || capacidad <= 0) return mal('Escribe cuántas personas lo usan a la vez y cuántas caben sin estorbarse (más de cero).');
+    var rival = usuarios > capacidad;
+    return { ok: true, rival: rival, excluye: !!excluye, clase: rival ? (excluye ? 'privado' : 'comun') : (excluye ? 'club' : 'publico') };
+  }
+
   return {
     VERSION: VERSION,
     validarRectas: validarRectas,
@@ -878,6 +989,9 @@
     recorridoSueldo: recorridoSueldo,
     precioRegulado: precioRegulado,
     cuna: cuna,
+    externalidad: externalidad,
+    bienPublico: bienPublico,
+    clasificarBien: clasificarBien,
     comercio: comercio,
     ventajaComparativa: ventajaComparativa
   };
