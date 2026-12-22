@@ -866,6 +866,14 @@ footer a { color:#555; }
         el('p', { class: 'cifra', text: tc.cifra }),
         el('p', { class: 'nota', text: tc.fuente })].concat(tc.url ? [el('p', { class: 'nota' }, [el('a', { href: tc.url, target: '_blank', rel: 'noopener', text: 'Ver la fuente' })])] : [])));
     }
+    // Sin cifra verificada: la fuente se muestra como contexto, sin número.
+    var pend = caso ? null : window.MercaLabCasos && MercaLabCasos.pendiente(window.MercaLabCasosChile, b.ciclo);
+    if (pend) {
+      c1.appendChild(el('aside', { class: 'dato-caso', id: 'datoPendiente', 'aria-labelledby': 'tituloDatoPendiente' }, [
+        el('h3', { id: 'tituloDatoPendiente', text: 'Dato chileno: por actualizar' }),
+        el('p', { text: pend.dato.descripcion }),
+        el('p', { class: 'nota' }, [el('a', { href: pend.dato.url, target: '_blank', rel: 'noopener', text: pend.dato.fuente })])]));
+    }
     if (A.CICLOS[b.ciclo]) c1.appendChild(lecturaSituacion(A.CICLOS[b.ciclo]));
     var bLei = el('button', { type: 'button', id: 'btnLei', text: 'Leí la situación' });
     bLei.addEventListener('click', function () { T.leerSituacion(b); guardar(); actualizar(); });
@@ -969,6 +977,7 @@ footer a { color:#555; }
     if (b.parametros) construirDesdeParametros(r);
   }
 
+  var MANUAL = 'comprobación manual';
   function construirDesdeParametros(r) {
     var v = T.valores(b);
 
@@ -990,11 +999,24 @@ footer a { color:#555; }
         return;
       }
       var a = el('a', { class: 'boton', id: i ? 'linkLab2' : 'linkLab', href: '../index.html' + hash, target: '_blank', rel: 'noopener',
-        text: i ? 'Abrir en el Comparador con mis parámetros' : 'Abrir en el laboratorio con mis parámetros' });
-      a.addEventListener('click', function () { T.escribir(b, 'contraste', 'url_usada', a.getAttribute('href')); guardar(); actualizar(); });
+        text: i ? r.laboratorio_2_texto || 'Abrir en el Comparador con mis parámetros' : 'Abrir en el laboratorio con mis parámetros' });
+      a.addEventListener('click', function () {
+        T.escribir(b, 'contraste', 'url_usada', a.getAttribute('href'));
+        if ($('f-manual')) $('f-manual').checked = false;
+        guardar(); actualizar();
+      });
       c4.appendChild(el('div', { class: 'acciones' }, [a]));
     });
-    if (r.alternativa) c4.appendChild(el('p', { class: 'nota', id: 'alternativaLab', text: r.alternativa }));
+    // Comprobación manual: se registra como origen de los valores leídos, en
+    // vez de una pantalla que no se abrió.
+    if (r.alternativa) {
+      var chkManual = el('input', { type: 'checkbox', id: 'f-manual' });
+      chkManual.checked = b.pasos.contraste.url_usada === MANUAL;
+      chkManual.addEventListener('change', function () { T.escribir(b, 'contraste', 'url_usada', chkManual.checked ? MANUAL : ''); guardar(); actualizar(); });
+      c4.appendChild(el('details', { id: 'alternativaLab' }, [el('summary', { text: '¿No abre el laboratorio? Compruébalo a mano' }),
+        el('p', { text: r.alternativa }),
+        el('label', { class: 'opcion' }, [chkManual, 'Anoté valores de mi comprobación manual, no del laboratorio.'])]));
+    }
     c4.appendChild(el('h3', { text: 'Lo que muestra el laboratorio' }));
     r.contraste.forEach(function (id) {
       var q = r.preguntas.filter(function (x) { return x.id === id; })[0];

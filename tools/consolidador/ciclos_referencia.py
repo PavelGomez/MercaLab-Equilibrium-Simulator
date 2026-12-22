@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Implementación de referencia: parámetros personales y respuestas esperadas, Ciclos 1 a 6.
+"""Implementación de referencia: parámetros personales y respuestas esperadas, Ciclos 1 a 13.
+
+Los Ciclos 7 a 13 tienen un solo parámetro personal (índice 0), con su lista en el orden
+A, B, C del selector del Volumen II v2.0.
 
 Generador común (idéntico en MercaLab · Trayectoria y en el consolidador):
     semilla = SHA-256( f"{codigo}|C{ciclo:02d}|{sesion}" )   (UTF-8; código y sesión normalizados con norm_codigo y norm_sesion)
@@ -125,8 +128,22 @@ def ciclo6(h):
     return dict(Pm=Pm, a=a, b=b, delta=dl, P0=P0, Q0=Q0, eps0=eps0, tramo=('elástico' if abs(eps0) > 1 else 'inelástico'),
                 dP=dP, P1=P1, Q1=Q1, IT0=IT0, IT1=IT1, dIT=IT1 - IT0, arco=arco, Pmax_IT=Pm, b_t=b2, a_t=a_t, Pm_t=Pm_t, IT1_t=IT1_t, Q0_t=Q0t, eps_t=eps_t, tramo_t=('elástico' if abs(eps_t) > 1 else 'inelástico' if abs(eps_t) < 1 else 'unitario'))
 
-CICLOS = {1: ciclo1, 2: ciclo2, 3: ciclo3, 4: ciclo4, 5: ciclo5, 6: ciclo6}
-SETS = {1: C1, 2: C2, 3: C3, 4: C4, 5: C5, 6: C6}
+# ------------------------------------------------------------------ Ciclo 7
+C7 = dict(x=[600, 800, 1000])
+def ciclo7(h):
+    x = elegir(h, C7['x'], 0)
+    H, (nx, ny), (sx, sy) = 400, (10, 8), (4, 6)
+    co_n, co_s, flete = F(ny, nx), F(sy, sx), F(1, 4)
+    # consumo con el trato uno a uno menos lo que cada predio haría solo con la misma cereza
+    uva_n, uva_s = x, sy * H - x
+    solo_n = ny * H - co_n * (nx * H - x)
+    solo_s = sy * H - co_s * x
+    return dict(x=x, co_norte=co_n, co_sur=co_s, quiebre_x=nx * H, quiebre_y=sy * H,
+                extra_norte=uva_n - solo_n, extra_sur=uva_s - solo_s,
+                saldo_norte_flete=uva_n - flete * x - solo_n, limite_inferior=co_n + flete, limite_superior=co_s)
+
+CICLOS = {1: ciclo1, 2: ciclo2, 3: ciclo3, 4: ciclo4, 5: ciclo5, 6: ciclo6, 7: ciclo7}
+SETS = {1: C1, 2: C2, 3: C3, 4: C4, 5: C5, 6: C6, 7: C7}
 
 def params(codigo, ciclo, sesion):
     return CICLOS[ciclo](semilla(codigo, ciclo, sesion))

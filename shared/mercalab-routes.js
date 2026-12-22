@@ -42,6 +42,7 @@
   var EXOGENA = { min: -1e9, max: 1e9 };
   // L1 Elección (§6.1). Horas por semana: a lo más 168.
   var HORAS = { min: 1e-6, max: 168 };
+  var HORAS_TOTALES = { min: 1e-6, max: 1e6 };  // L4: horas agregadas de una parte
   var POR_HORA = { min: 1e-6, max: 1e6 };       // unidades por hora, > 0
   var MARGEN = { min: 0, max: 1e9 };
   var PEDIDO = { min: 1e-6, max: 1e9 };         // > 0
@@ -151,6 +152,21 @@
         sueldo: num(CUENTA), impuestos: num(CUENTA), ahorro: num(CUENTA),
         nacionales: num(CUENTA), importadas: num(CUENTA),
         ejemplo: opcion(['cerrada', 'gobierno', 'abierta', 'sueldo']),
+        resuelve: bandera()
+      }
+    },
+    // L4 Ventaja comparativa. H1 y H2 son horas totales de una temporada, no
+    // de una semana: por eso no usan el tope de 168 de L1. x1…y2 son unidades
+    // por hora u horas por unidad, según `unidad`. precio y flete van en
+    // unidades de Y por unidad de X; envio, prod1 y prod2, en unidades de X.
+    ventaja: {
+      propios: {
+        H1: num(HORAS_TOTALES), x1: num(POR_HORA), y1: num(POR_HORA),
+        H2: num(HORAS_TOTALES), x2: num(POR_HORA), y2: num(POR_HORA),
+        precio: num(POR_HORA), envio: num(CANTIDAD), flete: num(CANTIDAD),
+        prod1: num(CANTIDAD), prod2: num(CANTIDAD),
+        unidad: opcion(['porhora', 'horas']), paga: opcion(['vende', 'compra']),
+        ejemplo: opcion(['predios', 'ricardo', 'estudiantes']),
         resuelve: bandera()
       }
     },

@@ -352,6 +352,13 @@ hr.sep {
 .elec-marco { margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:8px 12px; }
 .elec-marco summary { cursor:pointer; font-weight:700; color:var(--navy-2); }
 .elec-marco .body { font-size:14px; line-height:1.65; }
+/* Laboratorios L4 a L7 (shared/mercalab-lab.js) */
+.lab-campos { grid-template-columns:repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.lab-campos select, .lab-linea select { font:inherit; max-width:100%; padding:7px 8px; border:1px solid #cad8ee; border-radius:10px; background:#fff; color:var(--ink); }
+.lab-linea { margin:8px 0; }
+.lab-linea label { font-weight:700; font-size:13px; margin-right:6px; }
+.lab-num td { text-align:right; font-variant-numeric:tabular-nums; }
+.lab-num th[scope="row"] { text-align:left; }
 #elecChart, #asigChart, #flujoChart { width:100%; height:auto; display:block; }
 #asigChart text, #flujoChart text { font-family:inherit; }
 .flujo-cuentas { grid-template-columns:repeat(4, minmax(0, 1fr)); }
@@ -808,14 +815,13 @@ hr.sep {
 <div id="rutaAviso" class="warning" role="status" aria-live="polite" style="display:none;margin:12px 24px;"></div>
 <!-- Navegación por grupos (§6): un clic abre el grupo y otro abre la
      pestaña. Los ids y data-target no cambian. Un grupo con una sola
-     pestaña (Comercio, hasta que llegue L4) va como pestaña directa; los
-     grupos sin laboratorios publicados (Fallas de mercado, Empresa) no se
-     muestran. -->
+     pestaña va como pestaña directa; los grupos sin laboratorios publicados
+     (Fallas de mercado, Empresa) no se muestran. -->
 <nav aria-label="Secciones de MercaLab">
   <button class="tab active" data-target="inicio">Inicio</button>
   <button type="button" class="nav-grupo" data-grupo="fundamentos" aria-expanded="false" aria-controls="menu-fundamentos">Fundamentos <span aria-hidden="true">▾</span></button>
   <button type="button" class="nav-grupo" data-grupo="mercados" aria-expanded="false" aria-controls="menu-mercados">Mercados <span aria-hidden="true">▾</span></button>
-  <button class="tab" data-target="comercio">Comercio Internacional</button>
+  <button type="button" class="nav-grupo" data-grupo="comercio" aria-expanded="false" aria-controls="menu-comercio">Comercio <span aria-hidden="true">▾</span></button>
   <button class="tab" data-target="marco-teorico">Marco teórico</button>
   <div class="nav-menu" id="menu-fundamentos" role="group" aria-label="Fundamentos" hidden>
     <button class="tab" data-target="eleccion">Elección</button>
@@ -829,6 +835,10 @@ hr.sep {
     <button class="tab" data-target="intervenciones">Intervenciones</button>
     <button class="tab" data-target="casos">Casos</button>
     <button class="tab" data-target="cadenas">Cadenas</button>
+  </div>
+  <div class="nav-menu" id="menu-comercio" role="group" aria-label="Comercio" hidden>
+    <button class="tab" data-target="ventaja">Ventaja comparativa</button>
+    <button class="tab" data-target="comercio">Comercio Internacional</button>
   </div>
 </nav>
 
@@ -1783,6 +1793,98 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 </section>
 
 <!-- ══════════════════════════════════════════════════════════════
+     L4 · VENTAJA COMPARATIVA
+═══════════════════════════════════════════════════════════════ -->
+<section id="ventaja" class="section">
+  <div class="grid">
+    <div class="card">
+      <h2>Ventaja comparativa</h2>
+      <p class="note elec-pregunta">¿Quién debe producir qué, y a qué precio ganan las dos partes?</p>
+
+      <div class="table-title">Ejemplos</div>
+      <div class="elec-ejemplos" role="group" aria-label="Ejemplos precargados">
+        <button type="button" class="elec-boton" data-ejemplo="predios">Dos predios</button>
+        <button type="button" class="elec-boton" data-ejemplo="ricardo">Ricardo (1817)</button>
+        <button type="button" class="elec-boton" data-ejemplo="estudiantes">Dos estudiantes que se reparten un trabajo</button>
+        <button type="button" class="elec-boton" data-restablecer>Restablecer</button>
+      </div>
+      <p class="note" id="vc_nota" style="margin:8px 0;"></p>
+
+      <div class="lab-linea"><label for="vc_unidad">Los rendimientos van en</label>
+        <select id="vc_unidad"><option value="porhora">unidades por hora</option><option value="horas">horas por unidad</option></select></div>
+      <fieldset class="elec-recurso"><legend id="vc_parte1">Norte</legend><div class="abcd-grid lab-campos">
+        <div class="abcd-group"><label for="vc_H1" id="vc_H1_r">Horas disponibles</label><input id="vc_H1" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="vc_x1" id="vc_x1_r">X por hora</label><input id="vc_x1" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="vc_y1" id="vc_y1_r">Y por hora</label><input id="vc_y1" type="number" step="any" min="0" inputmode="decimal"></div>
+      </div></fieldset>
+      <fieldset class="elec-recurso"><legend id="vc_parte2">Sur</legend><div class="abcd-grid lab-campos">
+        <div class="abcd-group"><label for="vc_H2" id="vc_H2_r">Horas disponibles</label><input id="vc_H2" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="vc_x2" id="vc_x2_r">X por hora</label><input id="vc_x2" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="vc_y2" id="vc_y2_r">Y por hora</label><input id="vc_y2" type="number" step="any" min="0" inputmode="decimal"></div>
+      </div></fieldset>
+
+      <div class="table-title" style="margin-top:14px;">El trato</div>
+      <div class="abcd-grid lab-campos">
+        <div class="abcd-group"><label for="vc_precio" id="vc_precio_r">Precio</label><input id="vc_precio" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="vc_envio" id="vc_envio_r">Unidades entregadas</label><input id="vc_envio" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="vc_flete" id="vc_flete_r">Transporte</label><input id="vc_flete" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="vc_paga">El transporte lo paga</label><select id="vc_paga"><option value="vende">quien entrega</option><option value="compra">quien recibe</option></select></div>
+      </div>
+      <details class="elec-marco"><summary>Especialización parcial</summary><div class="body">
+        <p class="note">Vacío: cada parte produce solo el bien en que sacrifica menos. Escribe cuánto produce cada una para probar otra división del trabajo.</p>
+        <div class="abcd-grid lab-campos">
+          <div class="abcd-group"><label for="vc_prod1" id="vc_prod1_r">X que produce la parte 1</label><input id="vc_prod1" type="number" step="any" min="0" inputmode="decimal" placeholder="completa"></div>
+          <div class="abcd-group"><label for="vc_prod2" id="vc_prod2_r">X que produce la parte 2</label><input id="vc_prod2" type="number" step="any" min="0" inputmode="decimal" placeholder="completa"></div>
+        </div></div></details>
+
+      <button type="button" class="ml-enlace" data-ruta="ventaja" title="Copia una dirección que abre esta pestaña con estos mismos valores." style="margin-top:12px;">🔗 Copiar enlace a este escenario</button>
+      <div id="vcAviso" class="warning" role="status" aria-live="polite" style="display:none;margin-top:12px;"></div>
+
+      <details class="elec-marco">
+        <summary>Marco teórico · ventaja comparativa (Mankiw, 2021, cap. 3)</summary>
+        <div class="body">
+          <p><b>Ventaja absoluta</b>: producir más por hora. <b>Ventaja comparativa</b>: sacrificar menos del otro bien por cada unidad.
+          Para una parte que en una hora hace x unidades de X o y unidades de Y, una unidad de X cuesta <b>y/x</b> unidades de Y y una de Y cuesta <b>x/y</b> de X.
+          Son recíprocos: nadie puede tener el menor costo en ambos bienes, salvo que los costos sean iguales.</p>
+          <p>La <b>frontera conjunta</b> empieza a producir X con quien sacrifica menos Y y por eso tiene un quiebre.
+          Un precio de X (en unidades de Y) estrictamente entre los dos costos de oportunidad deja a ambas partes consumiendo fuera de su propia frontera.
+          En cada extremo, una de las dos queda igual que sola. El intercambio no crea unidades: la producción total se reparte, menos lo que gaste el transporte.</p>
+          <p><b>Límites.</b> El modelo supone horas divisibles, rendimientos constantes, igual calidad y ningún riesgo de que una parte incumpla.</p>
+          <p class="note">Referencias: Mankiw, N. G. (2021). <i>Principles of Economics</i> (9.ª ed.), capítulo 3. Ricardo, D. (1817). <i>On the Principles of Political Economy and Taxation</i>, capítulo 7.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Fronteras y consumo</h2>
+      <svg id="vcChart" viewBox="0 0 760 440" role="img" aria-labelledby="vcChartT vcChartD"><title id="vcChartT">Fronteras de producción</title><desc id="vcChartD"></desc></svg>
+      <div class="legend" style="margin-top:8px;">
+        <span><i class="swatch" style="background:#6d28d9"></i> Primera parte (trazo largo)</span>
+        <span><i class="swatch" style="background:#92400e"></i> Segunda parte (punteada)</span>
+        <span><i class="swatch" style="background:#244a7b"></i> Conjunta</span>
+      </div>
+      <div aria-live="polite">
+        <div class="table-title" style="margin-top:14px;">Costos de oportunidad</div>
+        <div class="elec-tabla"><table class="lab-num">
+          <caption class="elec-oculto">Máximos y costos de oportunidad de cada parte</caption>
+          <thead><tr><th scope="col">Parte</th><th scope="col" id="vc_hX">Máximo de X</th><th scope="col" id="vc_hY">Máximo de Y</th><th scope="col" id="vc_cX">1 X cuesta</th><th scope="col" id="vc_cY">1 Y cuesta</th></tr></thead>
+          <tbody id="vcCostos"></tbody></table></div>
+        <p class="output" id="vcAbsoluta" style="margin-top:10px;"></p>
+        <p class="output" id="vcQuiebre" style="margin-top:8px;"></p>
+        <p class="output" id="vcIntervalo" style="margin-top:8px;"></p>
+        <div class="table-title" style="margin-top:14px;">Qué produce, entrega, recibe y consume cada parte</div>
+        <div class="elec-tabla"><table class="lab-num">
+          <caption class="elec-oculto">Producción, intercambio y consumo de cada parte</caption>
+          <thead><tr><th scope="col">Parte</th><th scope="col">Produce</th><th scope="col">Entrega</th><th scope="col">Recibe</th><th scope="col">Consume</th><th scope="col" id="vc_eX">Y de más o de menos</th></tr></thead>
+          <tbody id="vcTrato"></tbody></table></div>
+        <p class="footer-note">La última columna compara lo que consume cada parte con lo que podría producir sola si consumiera la misma cantidad del primer bien.</p>
+        <p id="vcLectura" class="callout" style="margin-top:12px;"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
      COMERCIO INTERNACIONAL
 ═══════════════════════════════════════════════════════════════ -->
 <section id="comercio" class="section">
@@ -1913,6 +2015,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 <script src="shared/mercalab-routes.js"></script>
 <script src="shared/mercalab-formato.js"></script>
 <script src="shared/mercalab-resuelve.js"></script>
+<script src="shared/mercalab-lab.js"></script>
 <script src="intro/casos.js"></script>
 <script src="intro/data/casos-chile-2027.js"></script>
 
@@ -2725,7 +2828,7 @@ function applyTeachingMode(mode) {
 
   // Paneles cuyo display no es reescrito por sus render functions en cada ciclo:
   // se controlan directamente aquí.
-  ['simRespecPanel', 'simElastApplied', 'simElastInterp', 'elecLectura', 'asigLectura', 'flujoLectura', 'flujoSueldoLectura'].forEach(id => {
+  ['simRespecPanel', 'simElastApplied', 'simElastInterp', 'elecLectura', 'asigLectura', 'flujoLectura', 'flujoSueldoLectura', 'vcLectura'].forEach(id => {
     const el = $(id);
     if (el) el.style.display = evalMode ? 'none' : '';
   });
@@ -6165,6 +6268,8 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
   render('sim'); render('exc');
 })();
 </script>
+<!-- Laboratorios L4 a L7: cada uno en su archivo, sobre shared/mercalab-lab.js. -->
+<script src="shared/mercalab-ventaja.js"></script>
 <script>
 /* ================================================================
    «RESUELVE PRIMERO» (§7.1 del encargo)
@@ -6269,6 +6374,14 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       ],
       ocultar: ['flujoAviso', 'flujoFiltraciones', 'flujoInyecciones', 'flujoIdentidades', 'flujoLectura']
     }
+  };
+  TABLA.ventaja = {
+    ambito: 'ventaja', nombre: 'Ventaja comparativa',
+    campos: [
+      { clave: 'co1', etiqueta: 'Lo que cuesta una unidad del primer bien a la primera parte', valor: V('ventaja', 'co1') },
+      { clave: 'co2', etiqueta: 'Lo que cuesta una unidad del primer bien a la segunda parte', valor: V('ventaja', 'co2') }
+    ],
+    ocultar: ['vcCostos', 'vcAbsoluta', 'vcQuiebre', 'vcIntervalo', 'vcTrato', 'vcLectura', 'vcChartD']
   };
 
   var CONTROLES = {};
@@ -6452,7 +6565,8 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     comercio: aplicarComercio,
     eleccion: function (v) { window.MercaLabEleccion.aplicarURL(v); },
     asignacion: function (v) { window.MercaLabAsignacion.aplicarURL(v); },
-    flujo: function (v) { window.MercaLabFlujo.aplicarURL(v); }
+    flujo: function (v) { window.MercaLabFlujo.aplicarURL(v); },
+    ventaja: function (v) { window.MercaLabVentaja.aplicarURL(v); }
   };
 
   var RESTABLECER = {
@@ -6461,7 +6575,8 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     comercio: function () { window.MercaLabComercio.restablecer(); },
     eleccion: function () { window.MercaLabEleccion.restablecer(); },
     asignacion: function () { window.MercaLabAsignacion.restablecer(); },
-    flujo: function () { window.MercaLabFlujo.restablecer(); }
+    flujo: function () { window.MercaLabFlujo.restablecer(); },
+    ventaja: function () { window.MercaLabVentaja.restablecer(); }
   };
 
   // ── Construcción del enlace desde el estado actual ──────────────
@@ -6524,6 +6639,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     if (ruta === 'eleccion') return window.MercaLabEleccion.valoresURL();
     if (ruta === 'asignacion') return window.MercaLabAsignacion.valoresURL();
     if (ruta === 'flujo') return window.MercaLabFlujo.valoresURL();
+    if (ruta === 'ventaja') return window.MercaLabVentaja.valoresURL();
     if (ruta === 'comercio') {
       var ci = window.MercaLabComercio.leer();
       var dir = M.aDirecta({A: ci.A, B: ci.B, C: ci.C, D: ci.D});

@@ -678,7 +678,7 @@
       var mio = item.intentos[item.intentos.length - 1];
       var q = r.preguntas.filter(function (x) { return x.id === id; })[0];
       out.push(rellenar(q.texto, v).replace(/[.?]$/, '') + ': calculaste ' + mostrar(mio) + ' y leíste ' +
-        mostrar(leido) + ' en el laboratorio. ' + (cerca(leido, mio) ? 'Coinciden.' : 'No coinciden.'));
+        mostrar(leido) + (c.url_usada === 'comprobación manual' ? ' en tu comprobación manual. ' : ' en el laboratorio. ') + (cerca(leido, mio) ? 'Coinciden.' : 'No coinciden.'));
     });
     return out;
   }

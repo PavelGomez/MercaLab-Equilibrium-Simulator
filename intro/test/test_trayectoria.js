@@ -286,8 +286,12 @@ describe('casos especiales de los pasos', () => {
 
   test('una ruta en borrador solo se abre en modo demostración', () => {
     assert.equal(T.puedeAbrir(4), true);
-    assert.equal(T.puedeAbrir(7), false);
-    assert.equal(T.puedeAbrir(7, { demostracion: true }), true);
+    const r = require('../rutas-ciclos.js').INTRO_ROUTES[7], antes = r.estado;
+    r.estado = 'borrador';   // no depende de qué ciclo falte por publicar
+    try {
+      assert.equal(T.puedeAbrir(7), false);
+      assert.equal(T.puedeAbrir(7, { demostracion: true }), true);
+    } finally { r.estado = antes; }
     assert.equal(T.puedeAbrir(14), false);
   });
 });

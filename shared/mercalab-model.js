@@ -598,6 +598,79 @@
   }
 
 
+  // ── L4 · Ventaja comparativa ───────────────────────────────────────
+  /**
+   * Dos partes y dos bienes, X e Y.
+   * e: { partes: [{ nombre, H, x, y }, { … }],  x, y: unidades por hora
+   *      precio,       unidades de Y por unidad de X (términos de intercambio)
+   *      envio,        unidades de X que entrega quien tiene menor costo de X
+   *      flete, paga,  Y que se gastan por unidad de X enviada; paga 'vende'
+   *                    (quien entrega X) o 'compra'
+   *      produccion }  [X1, X2] fabricadas; sin ella, especialización completa
+   *
+   * `extra` compara el consumo con la frontera propia al mismo consumo de X:
+   * es la mejora en unidades de Y. null si ese consumo de X no se podía
+   * producir en casa.
+   */
+  function ventajaComparativa(e) {
+    if (!e || !Array.isArray(e.partes) || e.partes.length !== 2) return mal('Faltan las dos partes.');
+    var ps = [], i;
+    for (i = 0; i < 2; i++) {
+      var q = e.partes[i] || {}, de = ' de ' + (q.nombre || 'la parte ' + (i + 1));
+      if (!esFinito(q.H) || q.H <= 0) return mal('Las horas' + de + ' deben ser un número mayor que cero.');
+      if (!esFinito(q.x) || q.x <= 0 || !esFinito(q.y) || q.y <= 0) return mal('Los rendimientos' + de + ' deben ser números mayores que cero.');
+      ps.push({ nombre: q.nombre, H: q.H, x: q.x, y: q.y, Xmax: q.x * q.H, Ymax: q.y * q.H, coX: q.y / q.x, coY: q.x / q.y });
+    }
+    var iguales = cerca(ps[0].coX, ps[1].coX);
+    var v = ps[0].coX <= ps[1].coX ? 0 : 1, c = 1 - v;   // v entrega X; c entrega Y
+    var conjunta = fpp({ recursos: ps.map(function (p) { return { H: p.H, e: p.x, p: p.y }; }) });
+    var flete = e.flete === undefined || e.flete === null ? 0 : e.flete;
+    if (!esFinito(flete) || flete < 0) return mal('El flete debe ser un número mayor o igual que cero.');
+    var pagaVende = e.paga !== 'compra';
+    var absoluta = function (k) { return cerca(ps[0][k], ps[1][k]) ? null : ps[0][k] > ps[1][k] ? 0 : 1; };
+    var out = { ok: true, partes: ps, conjunta: conjunta, iguales: iguales, vende: v, compra: c,
+      absoluta: { x: absoluta('x'), y: absoluta('y') }, comparativa: iguales ? { x: null, y: null } : { x: v, y: c },
+      // Precio bruto de X con que cada parte queda igual que sola, según quién pague el flete.
+      minimo: ps[v].coX + (pagaVende ? flete : 0), maximo: ps[c].coX - (pagaVende ? 0 : flete), flete: flete };
+    out.hayIntervalo = out.maximo > out.minimo && !cerca(out.maximo, out.minimo);
+
+    var X = e.produccion;
+    if (X && (X[0] !== null && X[0] !== undefined || X[1] !== null && X[1] !== undefined)) {
+      X = [0, 1].map(function (k) { return X[k] === null || X[k] === undefined ? (k === v ? ps[k].Xmax : 0) : X[k]; });
+    } else X = [0, 1].map(function (k) { return k === v ? ps[k].Xmax : 0; });
+    for (i = 0; i < 2; i++) {
+      if (!esFinito(X[i]) || X[i] < 0 || X[i] > ps[i].Xmax * (1 + EPS)) {
+        return mal('La producción de X de ' + (ps[i].nombre || 'la parte ' + (i + 1)) + ' debe estar entre 0 y su máximo.');
+      }
+    }
+    out.produccion = X.map(function (x, k) { return { X: x, Y: Math.max(0, ps[k].Ymax - ps[k].coX * x) }; });
+
+    var envio = e.envio, precio = e.precio;
+    if (envio === null || envio === undefined || precio === null || precio === undefined) { out.trato = null; return out; }
+    if (!esFinito(envio) || envio < 0) return mal('Las unidades entregadas deben ser un número mayor o igual que cero.');
+    if (!esFinito(precio) || precio <= 0) return mal('El precio del trato debe ser un número mayor que cero.');
+    var pago = envio * precio, gasto = envio * flete, P = out.produccion;
+    var cons = [];
+    cons[v] = { X: P[v].X - envio, Y: P[v].Y + pago - (pagaVende ? gasto : 0) };
+    cons[c] = { X: P[c].X + envio, Y: P[c].Y - pago - (pagaVende ? 0 : gasto) };
+    var factible = [0, 1].every(function (k) { return cons[k].X >= -EPS * ps[k].Xmax && cons[k].Y >= -EPS * ps[k].Ymax; });
+    if (!factible) {
+      return mal(cons[v].X < 0 ? 'No se puede entregar más de lo que se produce: baja las unidades entregadas o sube la producción.'
+        : 'Quien paga no produce suficiente para ese trato: baja las unidades entregadas o el precio.');
+    }
+    var extra = [0, 1].map(function (k) {
+      return cons[k].X > ps[k].Xmax * (1 + EPS) ? null : cons[k].Y - (ps[k].Ymax - ps[k].coX * cons[k].X);
+    });
+    // Lo que el trato mismo deja, por unidad de X: precio neto menos el costo propio.
+    var margen = [];
+    margen[v] = precio - (pagaVende ? flete : 0) - ps[v].coX;
+    margen[c] = ps[c].coX - precio - (pagaVende ? 0 : flete);
+    var estado = margen.map(function (g, k) { return cerca(g + ps[k].coX, ps[k].coX) ? 'empata' : g > 0 ? 'gana' : 'pierde'; });
+    out.trato = { envio: envio, precio: precio, pago: pago, gastoFlete: gasto, consumo: cons, extra: extra, margen: margen, estado: estado,
+      ambosGanan: estado[0] === 'gana' && estado[1] === 'gana' };
+    return out;
+  }
+
   return {
     VERSION: VERSION,
     validarRectas: validarRectas,
@@ -621,6 +694,7 @@
     fpp: fpp,
     asignacion: asignacion,
     flujoCircular: flujoCircular,
-    recorridoSueldo: recorridoSueldo
+    recorridoSueldo: recorridoSueldo,
+    ventajaComparativa: ventajaComparativa
   };
 }));

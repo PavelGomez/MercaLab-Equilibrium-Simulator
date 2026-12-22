@@ -10,10 +10,8 @@ const assert = require('node:assert/strict');
 
 const { INTRO_ROUTES, parametrosPersonales } = require('../rutas-ciclos.js');
 const Rutas = require('../../shared/mercalab-routes.js');
-const VECTORES = require('./fixtures/vectores_referencia_C01-C06.json');
-
-const PUBLICADAS = [1, 2, 3, 4, 5, 6];
-const BORRADORES = [7, 8, 9, 10, 11, 12, 13];
+const { PUBLICADAS, BORRADORES, CON_ALTERNATIVA } = require('../../test/helpers/publicadas.js');
+const VECTORES = { casos: [...require('./fixtures/vectores_referencia_C01-C06.json').casos, ...require('./fixtures/vectores_referencia_C07-C13.json').casos] };
 
 // Lo que el laboratorio todavía no lee, con la etapa de la fase 1 que lo
 // agrega. Esta lista debe quedar vacía antes de cerrar la fase.
@@ -21,16 +19,15 @@ const PENDIENTES = {
   6: { claves: ['dP', 'panel'], etapa: 14 },
 };
 
-// Rutas que muestran la alternativa del Volumen II porque les falta una pieza
-// del laboratorio. Cuando la etapa la construya, la alternativa se quita.
-// También debe quedar vacía antes de cerrar la fase.
-// Ninguna desde la etapa 14: la Ruta 4 la quitó en la 13 y la Ruta 6 en la 14.
-const ALTERNATIVAS = {};
+// Rutas 1 a 6: ninguna muestra alternativa desde la etapa 14 (la Ruta 4 la
+// quitó en la 13 y la Ruta 6 en la 14). De la 7 en adelante todas traen una
+// comprobación manual por si el laboratorio no abre.
 
-// Fichas del Volumen II (semanas 1 a 6): unidad y rasgos foco.
+// Fichas del Volumen II (semanas 1 a 6 de la versión 1; 8 a 16 de la v2.0): unidad y rasgos foco.
 const FICHAS = {
   1: [1, ['A1', 'C1']], 2: [1, ['B3', 'B4']], 3: [2, ['B1', 'A3']],
   4: [2, ['A1', 'A2', 'N1']], 5: [2, ['A2', 'A3']], 6: [2, ['A2', 'C1', 'N1']],
+  7: [3, ['A1', 'B3']],
 };
 
 // Rasgo de cada pregunta de la formalización: el de la letra del Volumen II
@@ -43,6 +40,13 @@ const RASGOS = {
   4: { P0: 'A2', Q0: 'A2', c1: 'A1', P1: 'A2', Q1: 'A2', pedido0: 'C1', pedido1: 'C1' },
   5: { EC0: 'A2', EP0: 'A2', P1: 'A2', Q1: 'A2', EC1: 'A2', EP1: 'A2', baja_costo: 'A2', traspaso: 'A2' },
   6: { Q0: 'A2', IT0: 'A2', eps0: 'A2', tramo: 'A2', Q1: 'A2', IT1: 'A2', dIT: 'A2', arco: 'A2' },
+  // El Volumen II v2.0 no asigna rasgo a cada actividad.
+  7: { co_norte: null, co_sur: null, quiebre_x: null, quiebre_y: null, extra_norte: null, extra_sur: null },
+};
+
+// Procedencia de las rutas nuevas: segunda edición de la guía y nota de estudio.
+const FUENTES = {
+  7: 'Volumen II v2.0, semana 8; nota U3-1 (III-B v1.1)',
 };
 
 describe('INTRO_ROUTES · estructura', () => {
@@ -56,7 +60,7 @@ describe('INTRO_ROUTES · estructura', () => {
     }
   });
 
-  test('rutas 1 a 6 publicadas y 7 a 13 en borrador, sin parámetros', () => {
+  test('las rutas publicadas y las que siguen en borrador, sin parámetros', () => {
     for (const k of PUBLICADAS) assert.equal(INTRO_ROUTES[k].estado, 'publicada', k);
     for (const k of BORRADORES) {
       const r = INTRO_ROUTES[k];
@@ -123,7 +127,7 @@ describe('INTRO_ROUTES · estructura', () => {
     assert.match(r[6].prediccion.enunciado, /¿De qué depende la respuesta\? Tres líneas y tu confianza\.$/);
     for (const k of PUBLICADAS) {
       assert.ok(r[k].situacion_titulo, k);
-      assert.equal(r[k].fuente_textos, 'Volumen II, versión 1 (17-12-2026)', k);
+      assert.equal(r[k].fuente_textos, FUENTES[k] || 'Volumen II, versión 1 (17-12-2026)', k);
       assert.deepEqual(r[k].sin_fuente, ['narracion.preguntas_guia', 'reglas_presencia'], k);
     }
   });
@@ -143,9 +147,9 @@ describe('INTRO_ROUTES · estructura', () => {
     assert.deepEqual(INTRO_ROUTES[6].visibles.map((v) => v.clave), ['a', 'b', 'P0']);
   });
 
-  test('la alternativa del Volumen II aparece solo donde falta una pieza del laboratorio', () => {
+  test('la alternativa manual aparece solo en las rutas nuevas', () => {
     const con = PUBLICADAS.filter((k) => INTRO_ROUTES[k].alternativa);
-    assert.deepEqual(con, Object.keys(ALTERNATIVAS).map(Number));
+    assert.deepEqual(con, CON_ALTERNATIVA);
   });
 });
 
@@ -211,7 +215,8 @@ describe('INTRO_ROUTES · rutas publicadas', () => {
           for (const [clave, valor] of Object.entries(enviados)) {
             if (pendiente && pendiente.claves && pendiente.claves.includes(clave)) continue;
             assert.ok(clave in leido.valores, `${url}: «${clave}» no llega al laboratorio`);
-            if (clave !== 'resuelve') assert.equal(leido.valores[clave], Number(valor), clave);
+            if (/^-?[0-9.]+$/.test(valor) && clave !== 'resuelve') assert.equal(leido.valores[clave], Number(valor), clave);
+            else if (clave !== 'resuelve') assert.equal(leido.valores[clave], valor, clave);
           }
         }
       }

@@ -1,0 +1,148 @@
+{
+ "schema": "mercalab-intro-vectores/1.0",
+ "descripcion": "Vectores de referencia del generador de parámetros personales y de las respuestas esperadas, Ciclo 7. Generados con ciclos_referencia.py. MercaLab · Trayectoria (JavaScript) y el consolidador (Python) deben reproducirlos exactamente, incluida la normalización.",
+ "generador": "semilla = SHA-256(f'{codigo}|C{ciclo:02d}|{sesion}') con codigo = norm_codigo(...) y sesion = norm_sesion(...); u(i) = int(semilla[8i:8i+8], 16); elegir(lista, i) = lista[u(i) mod len(lista)]",
+ "fracciones": "Los valores no enteros van como fracción exacta {num, den} con su aproximación decimal.",
+ "casos": [
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "K7P2",
+   "texto_semilla": "IE27-7KQM-4RTD|C07|K7P2",
+   "ciclo": 7,
+   "semilla_sha256": "97c0024af9b429bd07462c0ee94da29b1f83254db82e753cba467046a0d67b38",
+   "resultado": {
+    "x": 1000,
+    "co_norte": {
+     "num": 4,
+     "den": 5,
+     "aprox": 0.8
+    },
+    "co_sur": {
+     "num": 3,
+     "den": 2,
+     "aprox": 1.5
+    },
+    "quiebre_x": 4000,
+    "quiebre_y": 2400,
+    "extra_norte": 200,
+    "extra_sur": 500,
+    "saldo_norte_flete": -50,
+    "limite_inferior": {
+     "num": 21,
+     "den": 20,
+     "aprox": 1.05
+    },
+    "limite_superior": {
+     "num": 3,
+     "den": 2,
+     "aprox": 1.5
+    }
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "sin sesion",
+   "texto_semilla": "IE27-7KQM-4RTD|C07|SIN-SESION",
+   "ciclo": 7,
+   "semilla_sha256": "57e705e7db4277d3a44dd33782566b949eaa0647af8544338905ab910d7b52cd",
+   "resultado": {
+    "x": 1000,
+    "co_norte": {
+     "num": 4,
+     "den": 5,
+     "aprox": 0.8
+    },
+    "co_sur": {
+     "num": 3,
+     "den": 2,
+     "aprox": 1.5
+    },
+    "quiebre_x": 4000,
+    "quiebre_y": 2400,
+    "extra_norte": 200,
+    "extra_sur": 500,
+    "saldo_norte_flete": -50,
+    "limite_inferior": {
+     "num": 21,
+     "den": 20,
+     "aprox": 1.05
+    },
+    "limite_superior": {
+     "num": 3,
+     "den": 2,
+     "aprox": 1.5
+    }
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-B3XW-9HNC",
+   "sesion_ingresada": "M4T8",
+   "texto_semilla": "IE27-B3XW-9HNC|C07|M4T8",
+   "ciclo": 7,
+   "semilla_sha256": "2da6a0a108d50be79710a49b8c1ff53e4e14dadf08bedd8c8e4be771e1cfeb7c",
+   "resultado": {
+    "x": 800,
+    "co_norte": {
+     "num": 4,
+     "den": 5,
+     "aprox": 0.8
+    },
+    "co_sur": {
+     "num": 3,
+     "den": 2,
+     "aprox": 1.5
+    },
+    "quiebre_x": 4000,
+    "quiebre_y": 2400,
+    "extra_norte": 160,
+    "extra_sur": 400,
+    "saldo_norte_flete": -40,
+    "limite_inferior": {
+     "num": 21,
+     "den": 20,
+     "aprox": 1.05
+    },
+    "limite_superior": {
+     "num": 3,
+     "den": 2,
+     "aprox": 1.5
+    }
+   }
+  },
+  {
+   "codigo_ingresado": "ie27 b3xw 9hnc",
+   "sesion_ingresada": "m4t8",
+   "texto_semilla": "IE27-B3XW-9HNC|C07|M4T8",
+   "ciclo": 7,
+   "semilla_sha256": "2da6a0a108d50be79710a49b8c1ff53e4e14dadf08bedd8c8e4be771e1cfeb7c",
+   "resultado": {
+    "x": 800,
+    "co_norte": {
+     "num": 4,
+     "den": 5,
+     "aprox": 0.8
+    },
+    "co_sur": {
+     "num": 3,
+     "den": 2,
+     "aprox": 1.5
+    },
+    "quiebre_x": 4000,
+    "quiebre_y": 2400,
+    "extra_norte": 160,
+    "extra_sur": 400,
+    "saldo_norte_flete": -40,
+    "limite_inferior": {
+     "num": 21,
+     "den": 20,
+     "aprox": 1.05
+    },
+    "limite_superior": {
+     "num": 3,
+     "den": 2,
+     "aprox": 1.5
+    }
+   }
+  }
+ ]
+}

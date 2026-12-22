@@ -372,6 +372,10 @@
       return { direcciones: null,
         explicacion: 'Sin dirección que comparar: «depende» puede ser la mejor respuesta si dices de qué depende. Que convenga subir o bajar la tarifa depende del tramo de la demanda en que está la tarifa actual. En el tramo elástico, bajarla aumenta el ingreso, porque los pasajes vendidos crecen proporcionalmente más de lo que cae la tarifa; en el inelástico conviene subirla. Con tus parámetros, la tarifa estaba en el tramo ' + v.tramo + '.' };
     },
+    7: function () {
+      return { direcciones: { intercambio: 'sí' },
+        explicacion: 'Cosechar más por hora es una ventaja absoluta, pero no dice cuánto se sacrifica. Cada hora que Norte pasa en la uva deja de cosechar cereza, y Norte pierde más cereza por caja de uva que Sur. Por eso Sur tiene la ventaja comparativa en la uva. Ceteris paribus, un precio entre los dos costos de oportunidad deja a cada predio con más uva que la que tendría solo con la misma cereza. La ganancia es posible, no segura: un precio fuera de ese intervalo o un flete alto la borran.' };
+    },
   };
 
   /** Lo que «cómo vas» muestra de una bitácora cargada. Recalcula los valores desde parametros.valores. */

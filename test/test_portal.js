@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { abrirTrayectoria } = require('./helpers/trayectoria.js');
+const { PUBLICADAS, BORRADORES } = require('./helpers/publicadas.js');
 const { abrirMercaLab } = require('./helpers/dom.js');
 const { INTRO_ROUTES } = require('../intro/rutas-ciclos.js');
 
@@ -32,7 +33,8 @@ describe('portal · portada', () => {
       assert.equal(f.length, 13);
       assert.deepEqual(f[3], ['4', 'Semana 4: martes 30 de marzo y miércoles 31 de marzo', 'Equilibrio y cambios en el equilibrio', 'Comparador', 'Disponible']);
       assert.equal(f[5][4], 'Disponible desde el 6 de abril', 'la Ruta 6 aún no se abre el 30 de marzo');
-      assert.equal(f[6][4], 'Disponible desde el 20 de abril (contenido en preparación)');
+      assert.equal(f[6][4], 'Disponible desde el 20 de abril');
+      for (const k of BORRADORES) assert.match(f[k - 1][4], /\(contenido en preparación\)$/);
       assert.equal(t.$('estaSemana').textContent,
         'Esta semana: Ciclo 4 · Equilibrio y cambios en el equilibrio (martes 30 de marzo y miércoles 31 de marzo).');
       assert.match(t.$('portada').textContent, /MercaLab no envía datos a ningún servidor\./);
@@ -112,7 +114,7 @@ describe('portal · MANIFEST.json', () => {
         disponible_desde: r.disponible_desde, titulo: r.titulo, laboratorio: r.laboratorio.nombre, tab: r.laboratorio.tab, estado: r.estado };
     });
     assert.deepEqual(MANIFEST.routes, esperadas);
-    assert.deepEqual(MANIFEST.routes.filter((r) => r.estado === 'publicada').map((r) => r.ciclo), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(MANIFEST.routes.filter((r) => r.estado === 'publicada').map((r) => r.ciclo), PUBLICADAS);
   });
 
   test('lista todas las pruebas, y solo las que existen', () => {

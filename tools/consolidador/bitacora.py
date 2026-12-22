@@ -46,6 +46,7 @@ VARIABLES_PREDICCION = {
     4: ('precio', 'cantidad'),
     5: ('precio', 'gana'),
     6: ('tarifa',),
+    7: ('intercambio',),
 }
 
 COLUMNAS = ('codigo', 'ciclo', 'seccion', 'archivo', 'huella_archivo_ok', 'prediccion_sellada',

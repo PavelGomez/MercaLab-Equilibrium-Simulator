@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Genera intro/test/fixtures/vectores_referencia_C01-C06.json con ciclos_referencia.py.
+"""Genera los vectores de referencia de intro/test/fixtures/ con ciclos_referencia.py.
+
+vectores_referencia_C01-C06.json es el histórico (24 casos) y no cambia al
+agregar ciclos. vectores_referencia_C07-C13.json trae los ciclos nuevos.
 
 El Anexo B del encargo pide que, si se regenera, el archivo quede idéntico al
 que lo acompaña. Única diferencia, pedida por el profesor el 18-12-2026: los
@@ -20,7 +23,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import ciclos_referencia as ref  # noqa: E402
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
-DESTINO = RAIZ / 'intro' / 'test' / 'fixtures' / 'vectores_referencia_C01-C06.json'
+FIXTURES = RAIZ / 'intro' / 'test' / 'fixtures'
 
 # Casos del Anexo B: (código como se ingresó, sesión como se ingresó).
 CASOS = [
@@ -40,10 +43,10 @@ def a_json(v):
     return v
 
 
-def documento():
+def documento(ciclos, titulo):
     casos = []
     for codigo, sesion in CASOS:
-        for ciclo in sorted(ref.CICLOS):
+        for ciclo in ciclos:
             texto = f"{ref.norm_codigo(codigo)}|C{ciclo:02d}|{ref.norm_sesion(sesion)}"
             h = ref.semilla(codigo, ciclo, sesion)
             casos.append({
@@ -57,7 +60,7 @@ def documento():
     return {
         'schema': 'mercalab-intro-vectores/1.0',
         'descripcion': ('Vectores de referencia del generador de parámetros personales y de las '
-                        'respuestas esperadas, Ciclos 1 a 6. Generados con ciclos_referencia.py. '
+                        f'respuestas esperadas, {titulo}. Generados con ciclos_referencia.py. '
                         'MercaLab · Trayectoria (JavaScript) y el consolidador (Python) deben '
                         'reproducirlos exactamente, incluida la normalización.'),
         'generador': ("semilla = SHA-256(f'{codigo}|C{ciclo:02d}|{sesion}') con codigo = "
@@ -68,19 +71,26 @@ def documento():
     }
 
 
-def texto():
+def texto(ciclos, titulo):
     # Sin salto de línea final, como el archivo que acompaña el encargo.
-    return json.dumps(documento(), ensure_ascii=False, indent=1)
+    return json.dumps(documento(ciclos, titulo), ensure_ascii=False, indent=1)
+
+
+NUEVOS = [c for c in sorted(ref.CICLOS) if c > 6]
+ARCHIVOS = [('vectores_referencia_C01-C06.json', range(1, 7), 'Ciclos 1 a 6'),
+            ('vectores_referencia_C07-C13.json', NUEVOS, f'Ciclos 7 a {max(NUEVOS)}' if NUEVOS[-1] > 7 else 'Ciclo 7')]
 
 
 if __name__ == '__main__':
-    nuevo = texto()
-    if '--comprobar' in sys.argv:
-        actual = DESTINO.read_text(encoding='utf-8')
-        if actual == nuevo:
-            print('Idéntico:', DESTINO.relative_to(RAIZ))
-            sys.exit(0)
-        print('DIFERENTE:', DESTINO.relative_to(RAIZ))
-        sys.exit(1)
-    DESTINO.write_text(nuevo, encoding='utf-8')
-    print('Escrito:', DESTINO.relative_to(RAIZ))
+    distintos = 0
+    for nombre, ciclos, titulo in ARCHIVOS:
+        destino = FIXTURES / nombre
+        nuevo = texto(ciclos, titulo)
+        if '--comprobar' in sys.argv:
+            igual = destino.exists() and destino.read_text(encoding='utf-8') == nuevo
+            print('Idéntico:' if igual else 'DIFERENTE:', destino.relative_to(RAIZ))
+            distintos += not igual
+        else:
+            destino.write_text(nuevo, encoding='utf-8')
+            print('Escrito:', destino.relative_to(RAIZ))
+    sys.exit(1 if distintos else 0)
