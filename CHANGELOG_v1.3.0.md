@@ -85,6 +85,9 @@ notas III-B v1.1.
   y las cantidades van en una fila y en orden (Qo₀, Qo₁, Q*, Qd₁, Qd₀).
 - **Efectos sobre terceros**: las curvas cruzaban «Mercado» y «Eficiente», y
   los campos quedaban angostos con espacio vacío al lado. Ahora van de a dos.
+  Sin efecto sobre terceros, la lectura ya no repite la pérdida.
+- **Cuotas, sobretasas y exportación**: los dos paneles empiezan a la misma
+  altura y las fórmulas de la introducción no se parten en dos líneas.
 - **Ventanas de más de 1440 px**: el menú, la barra superior y el cierre
   empiezan donde empieza el contenido.
 - **Oferta en esos gráficos y en el simulador**: antes, al llegar al borde

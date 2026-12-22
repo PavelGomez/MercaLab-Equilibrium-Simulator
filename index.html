@@ -744,6 +744,7 @@ hr.sep {
 @media(max-width:900px){#comercio .grid{grid-template-columns:1fr}}
 #comercio .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
 #comercio .card + .card{margin-top:20px}
+#comercio .grid > .card + .card{margin-top:0} /* la cuadrícula ya los separa */
 #comercio .field{margin-bottom:13px}
 #comercio .field label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
 #comercio .field label b{color:var(--navy-2);font-variant-numeric:tabular-nums}
@@ -787,7 +788,7 @@ hr.sep {
 #comercio details .body{padding:0 0 14px;color:var(--ink);font-size:14px}
 #comercio details .body p{margin:0 0 10px}
 #comercio .foot{color:var(--muted);font-size:12px;margin-top:26px;text-align:center}
-#comercio code{background:#eef2f8;padding:1px 6px;border-radius:6px;font-size:13px}
+#comercio code{white-space:nowrap;background:#eef2f8;padding:1px 6px;border-radius:6px;font-size:13px}
 #comercio .eqline{font-size:13.5px;color:var(--muted);margin:2px 0 12px}
 #comercio .eqline b{color:var(--navy-2)}
 #comercio .chart-msg{font-size:13px;fill:#b23a23;font-weight:700}

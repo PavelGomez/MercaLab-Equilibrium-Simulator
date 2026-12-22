@@ -40,8 +40,8 @@
     if (r.medida === 'ninguna') { if (r.x) partes.push('Se pierden ' + fmt(r.perdidaMercado) + '.'); return partes.join(' '); }
     var nombre = r.t > 0 ? 'El impuesto' : r.t < 0 ? 'El subsidio' : 'La medida';
     if (Math.abs(r.perdidaFinal) < 1e-9 * Math.max(1, Math.abs(s.BS))) partes.push(nombre + ' lleva a la cantidad eficiente. El bienestar pasa de ' + K.menos(m.BS) + ' a ' + K.menos(f.BS) + ': una mejora de ' + fmt(r.mejora) + '.');
-    else partes.push(nombre + ' lleva a ' + fmt(f.Q) + ' y el bienestar ' + (r.mejora > 1e-9 ? 'mejora ' : r.mejora < -1e-9 ? 'empeora ' : 'cambia ') + fmt(Math.abs(r.mejora)) + '. Frente a lo eficiente todavía se pierden ' + fmt(r.perdidaFinal) + '.');
-    if (f.G > 0) partes.push('La recaudación de ' + fmt(f.G) + ' cambia de manos: no es la mejora' + (dano ? ' ni una compensación a los afectados.' : '.'));
+    else partes.push(nombre + ' lleva a ' + fmt(f.Q) + ' y el bienestar ' + (r.mejora > 1e-9 ? 'mejora ' : r.mejora < -1e-9 ? 'empeora ' : 'cambia ') + fmt(Math.abs(r.mejora)) + '.' + (r.x ? ' Frente a lo eficiente todavía se pierden ' + fmt(r.perdidaFinal) + '.' : ''));
+    if (f.G > 0) partes.push('La recaudación de ' + fmt(f.G) + ' cambia de manos: no es ' + (r.mejora > 1e-9 ? 'la' : 'una') + ' mejora' + (dano ? ' ni una compensación a los afectados.' : '.'));
     if (f.G < 0) partes.push('El gasto fiscal de ' + fmt(-f.G) + ' tampoco es la pérdida ni la mejora: llega a compradores y vendedores.');
     return partes.join(' ');
   }

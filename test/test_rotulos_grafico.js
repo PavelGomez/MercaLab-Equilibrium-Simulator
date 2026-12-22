@@ -147,4 +147,19 @@ describe('rótulos de aranceles y de efectos sobre terceros', () => {
     }
     assert.ok(n > 1000, 'se recorrieron las curvas');
   });
+
+  test('sin efecto sobre terceros, la pérdida del impuesto se dice una vez', () => {
+    const el = (id) => ml.document.getElementById(id);
+    ml.window.location.hash = '#/externalidades?a=100&b=1&c=-20&d=1&efecto=dano&e=0&medida=impuesto&monto=10';
+    ml.window.dispatchEvent(new ml.window.Event('hashchange'));
+    assert.equal(el('extLectura').textContent, 'Sin efecto sobre terceros, el mercado ya llega a la cantidad eficiente: 40. El impuesto lleva a 35 y el bienestar empeora 25. La recaudación de 350 cambia de manos: no es una mejora.');
+    el('ext_e').value = '4'; el('ext_e').dispatchEvent(new ml.window.Event('input', { bubbles: true }));
+    assert.match(el('extLectura').textContent, /todavía se pierden/);
+  });
+
+  test('en Comercio, los paneles de una cuadrícula empiezan a la misma altura', () => {
+    const [izq, der] = ml.document.querySelectorAll('#ins-panel > .grid > .card');
+    assert.equal(ml.window.getComputedStyle(der).marginTop.replace('px', ''), '0');
+    assert.ok(['', '0px', '0'].includes(ml.window.getComputedStyle(izq).marginTop));
+  });
 });
