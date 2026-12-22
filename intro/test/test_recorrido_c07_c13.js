@@ -77,7 +77,7 @@ for (const k of NUEVAS) {
         const narra = 'Con mis números, ' + cl(valor(r.contraste[0])) + ' ' + r.reglas_presencia.unidades[0] + 's por ' + r.reglas_presencia.parametros[0] +
           ': cambia lo que se sacrifica y por eso la otra parte acepta, si los demás supuestos se mantienen.';
         t.escribir('f-narracion_primera-texto', narra); t.clic('btnSellarNarracion'); t.clic('btnNarracionSi');
-        assert.match(texto('retroNarracion'), /Tu narración menciona estos parámetros: /);
+        assert.match(texto('retroNarracion'), /Tu narración menciona estos conceptos o parámetros: /);
         assert.match(texto('retroNarracion'), /Encontré una unidad de medida/);
         // 6 · Transferencia
         for (const q of r.transferencia.preguntas) { t.escribir('q-' + q.id, cl(valor(q.id))); t.clic('b-' + q.id); assert.match(texto('r-' + q.id), /✓ Correcto/, q.id); }

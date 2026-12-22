@@ -126,7 +126,7 @@ describe('INTRO_ROUTES · estructura', () => {
   test('la predicción usa las variables y opciones que fija el Anexo A', () => {
     const opciones = (k) => INTRO_ROUTES[k].prediccion.variables.map((v) => [v.id, v.opciones || v.tipo]);
     assert.deepEqual(opciones(1), [['empanadas', ['sube', 'se mantiene', 'baja']], ['por10', 'numero']]);
-    assert.deepEqual(opciones(2), [['quien', ['los que más valoran', 'los primeros', 'los con suerte']], ['reventa', ['sí', 'no']]]);
+    assert.deepEqual(opciones(2), [['quien', ['los que más valoran', 'los primeros', 'los que tienen suerte']], ['reventa', ['sí', 'no']]]);
     assert.deepEqual(opciones(4).map((x) => x[0]), ['precio', 'cantidad']);
     assert.deepEqual(opciones(6), [['tarifa', ['subir', 'bajar', 'depende']]]);
   });
@@ -254,4 +254,14 @@ describe('INTRO_ROUTES · rutas publicadas', () => {
   test('la semana 1 deja hacer la transferencia fuera de la sesión', () => {
     assert.equal(INTRO_ROUTES[1].transferencia.autonoma, true);
   });
+});
+
+// Observaciones de la revisión de los 13 ciclos (diciembre de 2026).
+test('cada dato que exige una respuesta está en la pantalla', () => {
+  const q = (k, id) => INTRO_ROUTES[k].preguntas.concat(INTRO_ROUTES[k].transferencia.preguntas).find((x) => x.id === id).texto;
+  assert.match(q(5, 'P1'), /aumenta el intercepto de la oferta en \(b \+ d\)·m/);
+  assert.match(q(6, 'IT1_t'), /cambio de tarifa que calculaste en el paso 3/);
+  for (const id of ['eps0', 'arco', 'eps_t']) assert.match(q(6, id), /con su signo/, id);
+  assert.match(q(13, 'resultado_renovar'), /mismo arriendo/);
+  assert.doesNotMatch(INTRO_ROUTES[2].narracion.consigna, /\bt horas/);
 });

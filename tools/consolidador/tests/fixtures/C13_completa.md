@@ -58,13 +58,13 @@ pasos:
     condicion_de_cambio: ""
     dato_chileno: {"valor": "", "fuente": "", "fecha": ""}
 retroalimentacion_mostrada:
-  - "Tu narración menciona estos parámetros: arriendo."
+  - "Tu narración menciona estos conceptos o parámetros: arriendo."
   - "No encontré una unidad de medida (por ejemplo, «kilos» o «jornadas»)."
   - "No encontré un número de tu ejercicio."
 tiempos:
   inicio: "2027-06-22T10:00:00-04:00"
   exportado_en: "2027-03-30T09:30:00-03:00"
-huella_archivo: "d9c74a519dcedec5e2a7778c05b6b04ba4fe9e7beba347a08a51c09f5168e50c"
+huella_archivo: "d4b37c46f058f6fa3b6211e73543b5ba9091e587171ff749016076b4a6c7f99b"
 ---
 # MercaLab · Ciclo 13 · Costo económico, cierre y salida
 
@@ -86,7 +86,7 @@ Huella: `bb0820e0192ea48ac9b274ffe634dc824842ec722aea091d3e121e2d712d3e1f`
 
 - a. Mañana, si no se prende el horno, ¿cuál es el resultado del día? Usa signo negativo si es una pérdida: -300 (correcto)
 - a. Si se abre con las 32 jornadas, ¿cuál es el resultado contable del día?: -95,2 (correcto)
-- b. Al vencer el contrato, si se renueva, ¿cuál es el resultado económico por día?: -215,2 (correcto)
+- b. Al vencer el contrato, si se renueva con el mismo arriendo y las mismas jornadas, ¿cuál es el resultado económico por día?: -215,2 (correcto)
 - b. ¿Con qué arriendo daría lo mismo renovar o salir?: 84,8 (correcto)
 
 ## 4 · Contraste
@@ -127,6 +127,6 @@ Dato chileno: (vacío)
 
 ## Retroalimentación mostrada
 
-- Tu narración menciona estos parámetros: arriendo.
+- Tu narración menciona estos conceptos o parámetros: arriendo.
 - No encontré una unidad de medida (por ejemplo, «kilos» o «jornadas»).
 - No encontré un número de tu ejercicio.

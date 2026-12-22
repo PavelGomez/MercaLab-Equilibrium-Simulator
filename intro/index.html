@@ -366,10 +366,22 @@ footer a { color:#555; }
   function guardaLocal() { try { return window.localStorage; } catch (e) { return null; } }
 
   // ── Utilidades de DOM ───────────────────────────────────────────────
+  // «m_E» se muestra como m con subíndice E; el texto guardado y exportado no cambia.
+  function ponerTexto(n, t) {
+    var p = String(t == null ? '' : t).split(/\b(m_[A-Z])\b/);
+    n.textContent = p[0];
+    for (var i = 1; i < p.length; i += 2) {
+      var s = document.createElement('sub');
+      s.textContent = p[i].slice(2);
+      n.appendChild(document.createTextNode('m'));
+      n.appendChild(s);
+      n.appendChild(document.createTextNode(p[i + 1]));
+    }
+  }
   function el(tag, attrs, hijos) {
     var n = document.createElement(tag);
     for (var k in (attrs || {})) {
-      if (k === 'text') n.textContent = attrs[k];
+      if (k === 'text') ponerTexto(n, attrs[k]);
       else if (k === 'class') n.className = attrs[k];
       else if (attrs[k] === true) n.setAttribute(k, '');
       else if (attrs[k] !== false && attrs[k] != null) n.setAttribute(k, attrs[k]);
@@ -895,7 +907,7 @@ footer a { color:#555; }
     else if (it.estado === 'incorrecto') { r.textContent = '✗ Sin más intentos (' + T.MAX_INTENTOS + ' de ' + T.MAX_INTENTOS + ').'; r.className = 'mal'; }
     else {
       var quedan = T.MAX_INTENTOS - n;
-      r.textContent = '✗ Revisa tu cálculo. ' + (quedan === 1 ? 'Te queda 1 intento.' : 'Te quedan ' + quedan + ' intentos.');
+      r.textContent = (q.opciones ? '✗ Revisa tu respuesta. ' : '✗ Revisa tu cálculo. ') + (quedan === 1 ? 'Te queda 1 intento.' : 'Te quedan ' + quedan + ' intentos.');
       r.className = 'mal';
     }
   }
@@ -977,7 +989,7 @@ footer a { color:#555; }
     });
     form.appendChild(el('label', { for: 'pv-texto', text: 'Tu predicción, en tres líneas' }));
     form.appendChild(el('textarea', { id: 'pv-texto', rows: 3 }));
-    form.appendChild(el('fieldset', {}, [el('legend', { text: '¿Qué tan seguro estás?' })].concat(T.CONFIANZA.map(function (o) {
+    form.appendChild(el('fieldset', {}, [el('legend', { text: '¿Cuánta confianza tienes en tu predicción?' })].concat(T.CONFIANZA.map(function (o) {
       return el('label', { class: 'opcion' }, [el('input', { type: 'radio', name: 'pv-confianza', value: o }), o]);
     }))));
     var avisoPred = el('p', { id: 'avisoPrediccion', class: 'aviso', role: 'alert' });

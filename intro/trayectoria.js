@@ -550,7 +550,7 @@
 
   function sinTildes(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function escapar(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-  function plural(p) { return /[aeiouáéíóú]$/i.test(p) ? p + 's' : p + 'es'; }
+  function plural(p) { return /[aeiouáéíóúk]$/i.test(p) ? p + 's' : p + 'es'; }
 
   function textoPresencia(texto) {
     return String(texto == null ? '' : texto).normalize('NFC').replace(/[₀-₉]/g, function (c) { return SUBINDICES[c]; })
@@ -639,8 +639,10 @@
   function retroNarracion(b, texto) {
     var r = ruta(b), out = [];
     var ps = parametrosMencionados(texto, r);
-    out.push(ps.length ? 'Tu narración menciona estos parámetros: ' + ps.join(', ') + '.'
-      : 'No encontré en tu narración los parámetros de este ciclo (' + r.reglas_presencia.parametros.join(', ') + ').');
+    // Los ciclos 7 a 13 buscan sobre todo palabras («arancel», «renta»), no símbolos.
+    var que = r.reglas_presencia.parametros.some(function (p) { return p.length > 5; }) ? 'conceptos o parámetros' : 'parámetros';
+    out.push(ps.length ? 'Tu narración menciona estos ' + que + ': ' + ps.join(', ') + '.'
+      : 'No encontré en tu narración los ' + que + ' de este ciclo (' + r.reglas_presencia.parametros.join(', ') + ').');
     var u = unidadMencionada(texto, r);
     var ej = r.reglas_presencia.unidades.slice(0, 2).map(function (x) { return '«' + plural(x) + '»'; });
     out.push(u ? 'Encontré una unidad de medida: «' + u + '».'
@@ -677,7 +679,7 @@
       if (!Number.isFinite(leido) || !item || !item.intentos.length) return;
       var mio = item.intentos[item.intentos.length - 1];
       var q = r.preguntas.filter(function (x) { return x.id === id; })[0];
-      out.push(rellenar(q.texto, v).replace(/[.?]$/, '') + ': calculaste ' + mostrar(mio) + ' y leíste ' +
+      out.push(rellenar(q.texto, v).replace(/\.$/, '') + ': calculaste ' + mostrar(mio) + ' y leíste ' +
         mostrar(leido) + (c.url_usada === 'comprobación manual' ? ' en tu comprobación manual. ' : ' en el laboratorio. ') + (cerca(leido, mio) ? 'Coinciden.' : 'No coinciden.'));
     });
     return out;

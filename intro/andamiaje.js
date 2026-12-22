@@ -208,7 +208,7 @@
             razonar: 'Sembrar conviene si lo que deja el trigo supera lo que dejaría el ganado en ese mismo potrero. Si cambia el comprador, hay que volver a comparar.' },
         },
         analisis: {
-          observa: 'Está documentado que en Talca sobraba trigo, que la fiebre del oro abrió un mercado en California y que, hacia 1855, California ya cosechaba casi todo el trigo que necesitaba. Que sembrar «es pura ganancia» es una opinión, la del hermano. No sabemos cuánto dejaba cada uso de un potrero como este. Rosario, su familia y la oferta del molino son parte de la escena imaginada.',
+          observa: 'Está documentado que en Talca sobraba trigo, que la fiebre del oro abrió un mercado en California y que, hacia 1855, California ya cosechaba casi todo el trigo que necesitaba. Que todo lo que se saque del trigo sea ganancia es una opinión, la del hermano. No sabemos cuánto dejaba cada uso de un potrero como este. Rosario, su familia y la oferta del molino son parte de la escena imaginada.',
           modelo: 'La frontera de posibilidades de producción del predio, con dos usos de la tierra: trigo y ganado. La elegimos porque la decisión es cómo repartir un recurso escaso, el potrero, entre dos usos. Un análisis del precio del trigo diría cuánto se recibe por sembrar, pero no mostraría a qué se renuncia.',
           lectura: {
             cambio: 'Aparece un comprador que paga bien por el trigo: sembrar trigo pasa a rendir más que antes.',
@@ -652,6 +652,7 @@
         EC0: 'El excedente del consumidor mide cuánto más estarían dispuestos a pagar los clientes por el arroz que compran, comparado con lo que efectivamente pagan. En el gráfico es el área entre la demanda y el precio, hasta la cantidad que se transa.',
         EP0: 'El excedente del productor mide cuánto reciben los vendedores por sobre el mínimo que habrían aceptado. Es el área entre el precio y la oferta. Ojo: la oferta no parte necesariamente en precio cero.',
         P1: 'Un menor costo de llevar el arroz hace que, a cada precio, los supermercados estén dispuestos a vender más: la oferta se corre. Con la demanda igual, busca de nuevo el precio que iguala las dos cantidades.',
+        baja_costo: 'Compara las dos ofertas en una misma cantidad: la distancia entre ellas, medida en pesos por kilo, es lo que bajó el costo. Ojo: no es el valor de m.',
         traspaso: 'Compara cuánto cambió el precio con cuánto bajó el costo. Esa fracción te dice qué parte del ahorro llegó a los clientes; el resto se lo quedan los supermercados.',
       },
       mini_caso: {
@@ -759,7 +760,7 @@
             razonar: 'La demanda se movió y la curva de oferta no. Suben el precio y la cantidad: los vendedores ganan, los compradores en conjunto pueden ganar, y quien igual iba a comprar pierde.' },
         },
         analisis: {
-          observa: 'Está documentado que miles de personas vieron los partidos en la calle, que el Mundial generó una notable demanda de televisores, que en Chile se armaban aparatos y que la importación de receptores armados estaba restringida desde enero de 1962. Que «a todos les fue bien» es una opinión. No tenemos los precios de las tiendas en esas semanas. La familia Soto y el vendedor son imaginados.',
+          observa: 'Está documentado que miles de personas vieron los partidos en la calle, que el Mundial generó una notable demanda de televisores, que en Chile se armaban aparatos y que la importación de receptores armados estaba restringida desde enero de 1962. Que «el Mundial fue bueno para todos» es una opinión. No tenemos los precios de las tiendas en esas semanas. La familia Soto y el vendedor son imaginados.',
           modelo: 'Demanda y oferta de televisores, con excedentes. Lo elegimos porque, además de saber qué pasa con el precio y la cantidad, queremos saber quién gana con el cambio. Si nos quedáramos en el nuevo equilibrio, sabríamos que se vendió más, pero no veríamos que la madre de esta escena paga más por lo que ya pensaba comprar.',
           lectura: {
             cambio: 'Aumentan las ganas de tener un televisor antes del próximo partido.',
@@ -1224,7 +1225,7 @@
         pc_imp: 'El impuesto abre una distancia entre dos precios. La cantidad tiene que ser la misma para el comprador y para el vendedor.',
         g_imp: 'El Estado cobra por cada caja que de verdad se vende con el impuesto, no por las que se vendían antes.',
         pc_sub: 'El subsidio es la misma cuña con el signo contrario. Parte otra vez del mercado sin intervención.',
-        g_sub: 'Ahora el dinero sale del Estado. Al sumar el bienestar, esa salida también cuenta.',
+        g_sub: 'Ahora el dinero sale del Estado, por cada caja que se vende con el subsidio.',
       },
       mini_caso: {
         titulo: '¿La mitad de qué arriendo?',
@@ -1439,7 +1440,7 @@
         ],
       },
       contextos: {
-        L_pmg_max: 'Busca el punto donde sumar una jornada agrega más que en cualquier otro. Después de ese punto se sigue ganando, pero menos cada vez.',
+        L_pmg_max: 'Busca el punto donde sumar una jornada agrega más que en cualquier otro. Después de ese punto la cosecha sigue creciendo, pero menos cada vez.',
         L_pme_max: 'El promedio crece mientras la última jornada agrega más que él. Deja de crecer cuando los dos se encuentran.',
         L_q_max: 'El total deja de crecer cuando la última jornada ya no agrega nada.',
         L_opt: 'Aquí entra el dinero: cuánto vale lo que agrega una jornada y cuánto se paga por ella. Compara también con no contratar.',
