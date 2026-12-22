@@ -44,13 +44,12 @@ notas III-B v1.1.
 - Al exportar el Ciclo 13, un aviso recuerda el diagnóstico de salida en
   papel. Sus ítems no están en el sitio.
 
-- Los mini casos históricos abren con una escena: sector, lugar, momento,
-  cambio, voces y una decisión, con un esquema de antes y después. Luego
-  comparan opinar, describir y razonar, y siguen los seis movimientos.
-  Los personajes son imaginados, y la página lo dice.
 
-### Cambia · análisis del mini caso, en los 13 ciclos
+### Cambia · mini casos históricos, en los 13 ciclos
 
+- Abren con una escena: sector, lugar, momento, cambio, voces y una decisión,
+  con un esquema de antes y después. Luego comparan opinar, describir y
+  razonar. Los personajes son imaginados, y la página lo dice.
 - Los seis movimientos van numerados y cada uno abre con una pregunta.
 
 ### Consolidador
