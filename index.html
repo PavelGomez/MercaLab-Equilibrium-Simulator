@@ -153,6 +153,13 @@ nav button.nav-grupo[aria-expanded="true"] { background:var(--soft-blue); }
 nav button:focus-visible { outline:3px solid var(--navy-2); outline-offset:2px; }
 .nav-menu { flex-basis:100%; display:flex; flex-wrap:wrap; gap:8px; padding:8px 0 2px; border-top:1px solid var(--line); }
 .nav-menu[hidden] { display:none; }
+/* Lo que el código oculta queda oculto aunque su clase declare display. */
+[hidden] { display:none !important; }
+/* En ventanas de más de 1440 px, las barras y el cierre empiezan donde empieza
+   el contenido, que va centrado. */
+@media (min-width: 1441px) {
+  body > nav, body > nav.ml-barra, body > .ml-cierre { padding-left:calc((100% - 1440px) / 2 + 24px); padding-right:calc((100% - 1440px) / 2 + 24px); }
+}
 main {
   max-width:1440px; margin:0 auto; padding:24px;
 }
@@ -679,17 +686,46 @@ hr.sep {
 /* ── Teléfono: sin desborde horizontal (§7.6.3) ─────────────────── */
 /* Los hijos de una cuadrícula no bajan de su ancho mínimo de contenido
    (min-width:auto); con min-width:0 la columna se ajusta a la pantalla y
-   lo que no cabe (tablas) se desplaza dentro de su contenedor. Solo bajo
-   1100 px, donde las cuadrículas pasan a una columna: en escritorio la
-   página queda como estaba. */
+   lo que no cabe (tablas) se desplaza dentro de su contenedor. Vale para
+   todo ancho: en escritorio, una tabla larga también sacaba el panel de la
+   pantalla. */
 .tabla-desliza, .ml-cadenas__rep { overflow-x:auto; }
-@media (max-width: 1100px) {
-  .hero > *, .grid > *, .two-cols > *, .grid-3 > *, .grid-4 > *, .abcd-grid > *,
+.hero > *, .grid > *, .two-cols > *, .grid-3 > *, .grid-4 > *, .abcd-grid > *,
   .kpis > *, .surplus-row > *, .welfare-row > *, .ml-supuestos__list > *,
   .ml-politica__casos > *, .cases-grid > *,
   #comercio .grid > *, #comercio .row2 > *, #comercio .kpis > *,
   .rp-campos > *, .rp-campo > *, .tramos-graficos > *, .tramos-kpis > *,
   .ml-politica__resultado dl > *, .ml-cadenas__chain > *, .ml-cadenas__panel-stats > * { min-width:0; }
+/* Laboratorios L4 a L7: tantas columnas como quepan sin cortar los números,
+   y los campos de una fila alineados aunque sus rótulos midan distinto. */
+.lab-campos .abcd-group { justify-content:flex-end; }
+/* Los menús con opciones largas usan la fila entera, o columnas más anchas
+   donde el panel lo permite: la opción elegida se lee completa. */
+.lab-campos .abcd-group.lab-largo { grid-column:1 / -1; }
+.abcd-grid.lab-campos.lab-dos { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+#bpMatriz th, #bp-panel tbody th { white-space:nowrap; }
+.lab-campos select, .lab-campos input[type=number] { min-height:40px; }
+/* Safari ignora el alto de un menú con su aspecto propio: se dibuja aquí, con
+   su flecha, para que quede a la par de los campos numéricos. */
+.lab-campos select {
+  -webkit-appearance:none; appearance:none; padding-right:20px;
+  background-color:#fff;
+  background-image:linear-gradient(45deg, transparent 50%, var(--navy) 50%), linear-gradient(135deg, var(--navy) 50%, transparent 50%);
+  background-position:right 10px center, right 5px center; background-size:5px 5px; background-repeat:no-repeat;
+}
+.abcd-grid.lab-campos.lab-anchos { grid-template-columns:repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+@media (min-width: 1101px) {
+  .lab-campos select { font-size:14px; }
+  .abcd-grid.lab-campos:not(.lab-dos):not(.lab-anchos) { grid-template-columns:repeat(auto-fit, minmax(min(100%, 120px), 1fr)); }
+  .elec-recurso .abcd-grid.lab-campos:not(.lab-dos):not(.lab-anchos) { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  #ventaja > .grid { grid-template-columns:minmax(0, 1fr) minmax(0, 1.6fr); }
+  /* Encabezados y celdas largas bajan de línea antes de esconder columnas. */
+  .elec-tabla td, .elec-tabla th { white-space:normal; }
+  #asigTabla td, #asigTabla th { min-width:7em; }
+}
+/* Los coeficientes del simulador se leen completos junto a las flechas. */
+.param-details td input[type=number] { min-width:74px; padding-right:4px; }
+@media (max-width: 1100px) {
   .kpi .value, .surplus-kpi .value, .welfare-kpi .value, #comercio .kpi .v { overflow-wrap:anywhere; }
   .hero, .grid, .two-cols, .grid-3, .grid-4 { grid-template-columns:minmax(0, 1fr); }
 }
@@ -708,6 +744,7 @@ hr.sep {
 @media(max-width:900px){#comercio .grid{grid-template-columns:1fr}}
 #comercio .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
 #comercio .card + .card{margin-top:20px}
+#comercio .grid > .card + .card{margin-top:0} /* la cuadrícula ya los separa */
 #comercio .field{margin-bottom:13px}
 #comercio .field label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
 #comercio .field label b{color:var(--navy-2);font-variant-numeric:tabular-nums}
@@ -720,8 +757,8 @@ hr.sep {
 #comercio .presets button,#comercio .reset{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--navy-2);
   font-weight:600;font-size:12.5px;padding:7px 11px;border-radius:10px;transition:.15s}
 #comercio .presets button:hover,#comercio .reset:hover{background:var(--soft-blue);border-color:#b9cdf2}
-#comercio .reset{width:100%;margin-top:6px;text-align:center}
-#comercio .badge{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;background:none;border:none}
+#comercio .reset{width:100%;margin:6px 0 8px;text-align:center}
+#comercio .badge{margin:2px 0;display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;background:none;border:none}
 #comercio .b-imp{background:var(--soft-blue);color:var(--navy-2)}
 #comercio .b-exp{background:var(--soft-green);color:#1f7a44}
 #comercio .b-prohib{background:var(--soft-rose);color:#b23a23}
@@ -751,7 +788,7 @@ hr.sep {
 #comercio details .body{padding:0 0 14px;color:var(--ink);font-size:14px}
 #comercio details .body p{margin:0 0 10px}
 #comercio .foot{color:var(--muted);font-size:12px;margin-top:26px;text-align:center}
-#comercio code{background:#eef2f8;padding:1px 6px;border-radius:6px;font-size:13px}
+#comercio code{white-space:nowrap;background:#eef2f8;padding:1px 6px;border-radius:6px;font-size:13px}
 #comercio .eqline{font-size:13.5px;color:var(--muted);margin:2px 0 12px}
 #comercio .eqline b{color:var(--navy-2)}
 #comercio .chart-msg{font-size:13px;fill:#b23a23;font-weight:700}
@@ -1746,7 +1783,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
     <div class="card" id="asg-card" style="margin-top:18px;">
       <h2 id="asgTitulo">¿Quién se queda con las unidades?</h2>
       <p class="note" id="asgNota"></p>
-      <div class="abcd-grid lab-campos">
+      <div class="abcd-grid lab-campos lab-anchos">
         <div class="abcd-group" id="asg_regla_g"><label for="asg_regla">Las unidades se reparten</label><select id="asg_regla">
           <option value="eficiente">a quienes más las valoran, sin costo</option>
           <option value="fila">por fila</option>
@@ -1930,10 +1967,10 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
       <p class="output" id="extCurvas" style="margin-top:8px;"></p>
 
       <div class="table-title" style="margin-top:14px;">El tercero y la medida</div>
-      <div class="abcd-grid lab-campos">
+      <div class="abcd-grid lab-campos lab-dos">
         <div class="abcd-group"><label for="ext_efecto">Cada unidad le causa a un tercero</label><select id="ext_efecto"><option value="dano">un daño</option><option value="beneficio">un beneficio</option></select></div>
         <div class="abcd-group"><label for="ext_e">Efecto por unidad (en la unidad de P)</label><input id="ext_e" type="number" step="any" min="0" inputmode="decimal"></div>
-        <div class="abcd-group"><label for="ext_medida">Medida</label><select id="ext_medida"><option value="ninguna">ninguna</option><option value="corrige">una que iguala el efecto</option><option value="impuesto">un impuesto de otro monto</option><option value="subsidio">un subsidio de otro monto</option></select></div>
+        <div class="abcd-group lab-largo"><label for="ext_medida">Medida</label><select id="ext_medida"><option value="ninguna">ninguna</option><option value="corrige">una que iguala el efecto</option><option value="impuesto">un impuesto de otro monto</option><option value="subsidio">un subsidio de otro monto</option></select></div>
         <div class="abcd-group" id="ext_monto_g"><label for="ext_monto">Monto por unidad</label><input id="ext_monto" type="number" step="any" min="0" inputmode="decimal"></div>
         <div class="abcd-group"><label for="ext_q">Evaluar la unidad (opcional)</label><input id="ext_q" type="number" step="any" min="0" inputmode="decimal" placeholder="ninguna"></div>
       </div>
@@ -2447,15 +2484,15 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
 
       <div class="table-title" style="margin-top:14px;">El instrumento</div>
       <div class="abcd-grid lab-campos">
-        <div class="abcd-group"><label for="ins_instrumento">Se aplica</label><select id="ins_instrumento">
+        <div class="abcd-group lab-largo"><label for="ins_instrumento">Se aplica</label><select id="ins_instrumento">
           <option value="cuota">cuota de importación</option>
-          <option value="arancel">arancel, monto por unidad</option>
+          <option value="arancel">arancel, por unidad</option>
           <option value="arancel_pct">arancel o sobretasa, en %</option>
           <option value="cuota_exp">cuota de exportación</option>
-          <option value="impuesto_exp">impuesto a la exportación, monto por unidad</option>
-          <option value="impuesto_exp_pct">impuesto a la exportación, en %</option></select></div>
-        <div class="abcd-group"><label for="ins_valor" id="ins_valor_r">Unidades autorizadas</label><input id="ins_valor" type="number" step="any" min="0" inputmode="decimal"></div>
-        <div class="abcd-group" id="ins_titular_g"><label for="ins_titular">Los permisos los recibe</label><select id="ins_titular">
+          <option value="impuesto_exp">impuesto a exportar, por unidad</option>
+          <option value="impuesto_exp_pct">impuesto a exportar, en %</option></select></div>
+        <div class="abcd-group lab-largo"><label for="ins_valor" id="ins_valor_r">Unidades autorizadas</label><input id="ins_valor" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group lab-largo" id="ins_titular_g"><label for="ins_titular">Los permisos los recibe</label><select id="ins_titular">
           <option value="estado">el Estado, que los subasta</option>
           <option value="nacional">una empresa del país, gratis</option>
           <option value="extranjero">una empresa no residente, gratis</option></select></div>
@@ -3525,6 +3562,13 @@ function visibleCurvePoints(market, type, pTop, qTop, w, h, m) {
 
     if (!Number.isFinite(Q) || !Number.isFinite(P)) continue;
     if (Q < -1e-9 || P < -1e-9) continue;
+    // La oferta termina donde sale del gráfico. Seguir hasta pTop dibujaba en
+    // el borde derecho un tramo vertical que la curva no tiene.
+    if (type === 'supply' && Q > qTop) {
+      const pBorde = (qTop - market.C) / market.D;
+      if (pBorde >= pMin) points.push(`${xForQ(qTop, qTop, w, m)},${yForP(pBorde, pTop, h, m)}`);
+      break;
+    }
 
     const qClamped = Math.max(0, Math.min(qTop, Q));
     const pClamped = Math.max(0, Math.min(pTop, P));
@@ -4350,8 +4394,59 @@ renderExampleChart();
 // vlines: [{q, color, dash, opacity, label}]
 // eqPoints: [{p, q, color, label}]
 // ═══════════════════════════════════════════════════════════════════
+// Separa posiciones a lo largo de un eje: cada una queda a `medio[i] + medio[j]`
+// o más de la siguiente. Las que ya caben no se mueven.
+function fmtEje(v) { return fmt(v, Math.abs(v) >= 1000 && Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1); }
+function separarRotulos(centros, medios, desde, hasta) {
+  const orden = centros.map((c, i) => i).sort((i, j) => centros[i] - centros[j]);
+  // Cada grupo de rótulos en contacto se centra en el promedio de sus lugares.
+  let grupos = orden.map(i => ({ ids: [i], ini: centros[i] - medios[i], largo: 2 * medios[i] }));
+  for (let k = 0; k < grupos.length - 1;) {
+    const a = grupos[k], b = grupos[k + 1];
+    if (a.ini + a.largo <= b.ini + 1e-9) { k++; continue; }
+    const ids = a.ids.concat(b.ids), largo = a.largo + b.largo;
+    let acum = 0, suma = 0;
+    ids.forEach(i => { suma += centros[i] - (acum + medios[i]); acum += 2 * medios[i]; });
+    grupos.splice(k, 2, { ids, largo, ini: Math.max(desde, Math.min(hasta - largo, suma / ids.length)) });
+    k = Math.max(0, k - 1);
+  }
+  const final = centros.slice();
+  grupos.forEach(g => { let x = g.ini; g.ids.forEach(i => { final[i] = x + medios[i]; x += 2 * medios[i]; }); });
+  return final;
+}
+
+// Ubica rótulos junto a su punto. Si el lugar de siempre está libre, se queda
+// ahí; si no, prueba lugares alrededor, cada vez más lejos, y elige el que
+// menos líneas cruza. Lejos del punto, un trazo fino los une.
+function ubicarRotulo(rot, ocupado, cruces, marco) {
+  const ancho = rot.texto.length * 8 + 2, alto = 13;
+  const caja = (x, y) => ({ x0: x, x1: x + ancho, y0: y - 11, y1: y - 11 + alto });
+  const libre = c => c.x0 >= marco.x0 && c.x1 <= marco.x1 && c.y0 >= marco.y0 && c.y1 <= marco.y1 &&
+    !ocupado.some(o => c.x0 < o.x1 && c.x1 > o.x0 && c.y0 < o.y1 && c.y1 > o.y0);
+  let mejor = { x: rot.x, y: rot.y, caja: caja(rot.x, rot.y), lejos: false };
+  if (rot.fijo !== false && libre(mejor.caja)) return mejor;
+  let costo = Infinity;
+  for (const d of [12, 22, 32, 44, 58, 74]) {
+    for (let g = 0; g < 360; g += 15) {
+      const cx = rot.cx + Math.cos(g * Math.PI / 180) * (d + ancho / 2), cy = rot.cy - Math.sin(g * Math.PI / 180) * (d + alto / 2);
+      const c = caja(cx - ancho / 2, cy + 4.5);
+      if (!libre(c)) continue;
+      // `lado`: 1 prefiere arriba, -1 abajo; `ladoX`: 1 derecha, -1 izquierda.
+      // Así los rótulos repiten el orden de los puntos y sus trazos no se cruzan.
+      const total = cruces(c) * 14 + d + (rot.lado ? Math.max(0, 20 + (cy - rot.cy) * rot.lado) : 0) +
+        (rot.ladoX ? Math.max(0, 20 - (cx - rot.cx) * rot.ladoX) * 1.5 : 0);
+      if (total < costo) { costo = total; mejor = { x: cx - ancho / 2, y: cy + 4.5, caja: c, lejos: d > 12 }; }
+    }
+  }
+  return mejor;
+}
+
 function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
-  const w = 760, h = 420, mg = {l:80, r:24, t:30, b:58};
+  const w = 760, h = 420;
+  // El margen crece con el rótulo de precio más largo (montos de miles), para
+  // que no se corte ni tape el título del eje.
+  const largoP = Math.max(0, ...(hlines||[]).map(hl => (hl.label || '').length));
+  const mg = {l: largoP > 11 ? Math.ceil(largoP * 5.9 + 30) : 80, r:24, t:30, b:58};
 
   // Auto-compute axis ranges from all data
   const pCands = [10];
@@ -4377,6 +4472,15 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
   let out = `<rect width="${w}" height="${h}" fill="white"/>`;
   if (title) out += `<text x="${w/2}" y="18" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#1f2a37">${title}</text>`;
 
+  // Rótulos de los ejes: se separan cuando dos valores quedan muy cerca.
+  const hVis = (hlines||[]).filter(hl => Number.isFinite(hl.p) && hl.p >= 0 && hl.p <= pT && hl.label);
+  const vVis = (vlines||[]).filter(vl => Number.isFinite(vl.q) && vl.q >= 0 && vl.q <= qT && vl.label);
+  const medioV = vl => vl.label.length * 3 + 5;
+  const hY = separarRotulos(hVis.map(hl => yP(hl.p)), hVis.map(() => 6.5), mg.t - 6, h - mg.b + 6);
+  const vX = separarRotulos(vVis.map(vl => xQ(vl.q)), vVis.map(medioV), mg.l - 30, w - 2);
+  const chocaP = y => hY.some(v => Math.abs(v - y) < 12);
+  const chocaQ = (x, t) => vX.some((v, i) => Math.abs(v - x) < medioV(vVis[i]) + t.length * 3.5);
+
   // «Resuelve primero» (§7.1): áreas, equilibrios y líneas de resultado llevan
   // rp-oculta. Una línea con dato:true es un parámetro (el precio regulado) y
   // queda a la vista.
@@ -4400,8 +4504,8 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
     pTicks.forEach(v => {
       const py = yP(v);
       out += `<line ${rpc(rpP.has(v))}x1="${mg.l}" y1="${py}" x2="${w-mg.r}" y2="${py}" stroke="#e7edf5"/>`;
-      if (!alreadyP.has(v))
-        out += `<text x="${mg.l-8}" y="${py+4}" text-anchor="end" class="axis-label">${fmt(v,1)}</text>`;
+      if (!alreadyP.has(v) && !chocaP(py))
+        out += `<text x="${mg.l-8}" y="${py+4}" text-anchor="end" class="axis-label">${fmtEje(v)}</text>`;
     });
   }
   // Semantic X-axis ticks: only meaningful quantity values
@@ -4420,8 +4524,8 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
     qTicks.forEach(v => {
       const px = xQ(v);
       out += `<line ${rpc(rpQ.has(v))}x1="${px}" y1="${mg.t}" x2="${px}" y2="${h-mg.b}" stroke="#e7edf5"/>`;
-      if (!alreadyQ.has(v))
-        out += `<text x="${px}" y="${h-mg.b+20}" text-anchor="middle" class="axis-label">${fmt(v,1)}</text>`;
+      if (!alreadyQ.has(v) && !chocaQ(px, fmtEje(v)))
+        out += `<text x="${px}" y="${h-mg.b+20}" text-anchor="middle" class="axis-label">${fmtEje(v)}</text>`;
     });
   }
   out += `<line x1="${mg.l}" y1="${h-mg.b}" x2="${w-mg.r}" y2="${h-mg.b}" stroke="#64748b" stroke-width="2"/>`;
@@ -4429,17 +4533,55 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
   out += `<text x="${w/2}" y="${h-6}" text-anchor="middle" class="axis-label">Cantidad (Q)</text>`;
   out += `<text x="14" y="${h/2}" transform="rotate(-90 14 ${h/2})" text-anchor="middle" class="axis-label">Precio (P)</text>`;
 
+  // Rótulos de áreas y equilibrios: se ubican todos juntos, antes de dibujar.
+  const puntos = (eqPoints||[]).filter(pt => Number.isFinite(pt.q) && Number.isFinite(pt.p) && pt.p <= pT && pt.q <= qT);
+
+  const ocupado = puntos.map(pt => ({ x0: xQ(pt.q) - 6, x1: xQ(pt.q) + 6, y0: yP(pt.p) - 6, y1: yP(pt.p) + 6 }));
+  const cruces = c => {
+    const corta = (recta) => { const y0 = recta(c.x0), y1 = recta(c.x1); return Math.min(y0, y1) < c.y1 && Math.max(y0, y1) > c.y0; };
+    const aQ = x => (x - mg.l) / (w - mg.l - mg.r) * qT;
+    let n = 0;
+    if (market.B > 0 && corta(x => yP((market.A - aQ(x)) / market.B))) n += 2;
+    if (market.D > 0 && corta(x => yP((aQ(x) - market.C) / market.D))) n += 2;
+    (hlines||[]).forEach(hl => { const y = yP(hl.p); if (y > c.y0 && y < c.y1) n++; });
+    (vlines||[]).forEach(vl => { const x = xQ(vl.q); if (x > c.x0 && x < c.x1) n++; });
+    return n;
+  };
+  const marco = { x0: mg.l + 3, x1: w - 3, y0: mg.t - 6, y1: h - mg.b - 2 };
+  const alturas = puntos.map(pt => pt.p), anchos = puntos.map(pt => pt.q);
+  const rotuloArea = poly => {
+    const xs = poly.pts.map(([q]) => xQ(q)), ys = poly.pts.map(([,p]) => yP(p));
+    const media = v => v.reduce((a, x) => a + x, 0) / v.length;
+    const cx = poly.labelX !== undefined ? xQ(poly.labelX) : media(xs);
+    const cy = poly.labelY !== undefined ? yP(poly.labelY) : media(ys);
+    const largo = poly.label.length * 8 + 2;
+    const cabe = Math.max(...ys) - Math.min(...ys) >= 18 && Math.max(...xs) - Math.min(...xs) >= largo;
+    return { de: poly, texto: poly.label, x: cx - largo / 2, y: cy, cx, cy, color: poly.textColor || '#1f2a37', fijo: cabe };
+  };
+  const rotuloPunto = pt => {
+    const cx = xQ(pt.q), cy = yP(pt.p);
+    const lado = puntos.length < 2 ? 0 : pt.p === Math.max(...alturas) ? 1 : pt.p === Math.min(...alturas) ? -1 : 0;
+    const qMin = Math.min(...anchos), qMax = Math.max(...anchos);
+    const ladoX = qMin === qMax ? 0 : pt.q === qMax ? 1 : pt.q === qMin ? -1 : 0;
+    return { de: pt, texto: pt.label, x: cx + 8, y: cy - 8, cx, cy, color: pt.color, lado, ladoX };
+  };
+  const dibujado = new Map();
+  (polys||[]).filter(p => p.label).map(rotuloArea).concat(puntos.filter(pt => pt.label).map(rotuloPunto)).forEach(rot => {
+    const u = ubicarRotulo(rot, ocupado, cruces, marco);
+    ocupado.push(u.caja);
+    let g = '';
+    if (u.lejos) {
+      const lx = Math.max(u.caja.x0, Math.min(u.caja.x1, rot.cx)), ly = Math.max(u.caja.y0, Math.min(u.caja.y1, rot.cy));
+      g += `<line class="rp-oculta" x1="${rot.cx}" y1="${rot.cy}" x2="${lx}" y2="${ly}" stroke="${rot.color}" stroke-width="1"/>`;
+    }
+    dibujado.set(rot.de, g + `<text class="rp-oculta" x="${u.x}" y="${u.y}" style="font-size:12px;font-weight:700;fill:${rot.color};paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round">${rot.texto}</text>`);
+  });
+
   // Shaded polygons (before curves so curves appear on top)
   (polys||[]).forEach(poly => {
     const pts = poly.pts.map(([q,p]) => `${xQ(q)},${yP(p)}`).join(' ');
     out += `<polygon class="rp-oculta" points="${pts}" fill="${poly.fill}" stroke="${poly.stroke||'none'}" stroke-width="1"/>`;
-    if (poly.label) {
-      const avgQ = poly.pts.reduce((s,[q]) => s+q, 0) / poly.pts.length;
-      const avgP = poly.pts.reduce((s,[,p]) => s+p, 0) / poly.pts.length;
-      const lx = poly.labelX !== undefined ? xQ(poly.labelX) : xQ(avgQ);
-      const ly = poly.labelY !== undefined ? yP(poly.labelY) : yP(avgP);
-      out += `<text class="rp-oculta" x="${lx}" y="${ly}" text-anchor="middle" style="font-size:12px;fill:${poly.textColor||'#1f2a37'};font-weight:700;">${poly.label}</text>`;
-    }
+    if (poly.label) out += dibujado.get(poly);
   });
 
   // Demand curve
@@ -4450,6 +4592,7 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
   if (sPts.length >= 2) out += `<polyline fill="none" stroke="#d94f3b" stroke-width="3" points="${sPts.join(' ')}"/>`;
 
   // Horizontal price lines
+  let ejes = '';
   (hlines||[]).forEach(hl => {
     if (!Number.isFinite(hl.p) || hl.p < 0 || hl.p > pT) return;
     const y = yP(hl.p);
@@ -4458,8 +4601,10 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
     out += `<line ${oc}x1="${mg.l}" y1="${y}" x2="${w-mg.r}" y2="${y}" stroke="${hl.color}" stroke-width="${hl.width||1.5}" ${dashAttr} opacity="${hl.opacity||1}"/>`;
     if (hl.label) {
       const lw = hl.label.length * 6 + 8;
-      out += `<rect ${oc}x="${mg.l-lw-4}" y="${y-8}" width="${lw}" height="14" fill="white" opacity="0.9"/>`;
-      out += `<text ${oc}x="${mg.l-6}" y="${y+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${hl.color};">${hl.label}</text>`;
+      const yr = hY[hVis.indexOf(hl)];
+      out += `<rect ${oc}x="${mg.l-lw-4}" y="${yr-8}" width="${lw}" height="14" fill="white" opacity="0.9"/>`;
+      if (Math.abs(yr - y) > 2) ejes += `<line ${oc}x1="${mg.l-5}" y1="${yr}" x2="${mg.l}" y2="${y}" stroke="${hl.color}" stroke-width="1"/>`;
+      ejes += `<text ${oc}x="${mg.l-6}" y="${yr+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${hl.color};">${hl.label}</text>`;
     }
   });
 
@@ -4471,17 +4616,19 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
     const oc = rpc(!vl.dato);
     out += `<line ${oc}x1="${x}" y1="${fromY}" x2="${x}" y2="${h-mg.b}" stroke="${vl.color}" stroke-width="1" stroke-dasharray="${vl.dash||'4,3'}" opacity="${vl.opacity||0.7}"/>`;
     if (vl.label) {
-      out += `<rect ${oc}x="${x-13}" y="${h-mg.b+5}" width="${vl.label.length*6+6}" height="13" fill="white" opacity="0.9"/>`;
-      out += `<text ${oc}x="${x}" y="${h-mg.b+16}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${vl.color};">${vl.label}</text>`;
+      const xr = vX[vVis.indexOf(vl)], mr = medioV(vl);
+      out += `<rect ${oc}x="${xr-mr}" y="${h-mg.b+5}" width="${2*mr}" height="13" fill="white" opacity="0.9"/>`;
+      if (Math.abs(xr - x) > 2) ejes += `<line ${oc}x1="${xr}" y1="${h-mg.b+7}" x2="${x}" y2="${h-mg.b}" stroke="${vl.color}" stroke-width="1"/>`;
+      ejes += `<text ${oc}x="${xr}" y="${h-mg.b+16}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${vl.color};">${vl.label}</text>`;
     }
   });
 
+  out += ejes;
+
   // Equilibrium circles + labels
-  (eqPoints||[]).forEach(pt => {
-    if (!Number.isFinite(pt.q) || !Number.isFinite(pt.p) || pt.p > pT || pt.q > qT) return;
-    const cx = xQ(pt.q), cy = yP(pt.p);
-    out += `<circle class="rp-oculta" cx="${cx}" cy="${cy}" r="5" fill="${pt.color}"/>`;
-    if (pt.label) out += `<text class="rp-oculta" x="${cx+8}" y="${cy-8}" style="font-size:12px;font-weight:700;fill:${pt.color}">${pt.label}</text>`;
+  puntos.forEach(pt => {
+    out += `<circle class="rp-oculta" cx="${xQ(pt.q)}" cy="${yP(pt.p)}" r="5" fill="${pt.color}"/>`;
+    if (pt.label) out += dibujado.get(pt);
   });
 
   el.innerHTML = out;
@@ -4705,12 +4852,12 @@ function updatePrecios() {
       polys.push({pts:[[Qo,Preg],[Qo,eqP],[eqQ,eqP]], fill:'rgba(217,79,59,0.22)', stroke:'rgba(217,79,59,0.5)', label:'B', labelX:Qo+(eqQ-Qo)*0.35, labelY:Preg+(eqP-Preg)*0.45, textColor:'#b91c1c'});
 
       svgChartPolicy(chartEl, mkt, polys,
-        [{p:eqP,  color:'#64748b', dash:'4,3', width:1, label:`P*=${fmt(eqP,1)}`, opacity:0.8},
-         {p:Preg, color:'#b91c1c', width:2,    label:`Pmáx=${fmt(Preg,1)}`, dato:true},
-         Number.isFinite(Pd_Qo) ? {p:Pd_Qo, color:'#355cde', dash:'3,3', width:1, label:`Pd(Qo)=${fmt(Pd_Qo,1)}`, opacity:0.7} : null].filter(Boolean),
+        [{p:eqP,  color:'#64748b', dash:'4,3', width:1, label:`P*=${fmtEje(eqP)}`, opacity:0.8},
+         {p:Preg, color:'#b91c1c', width:2,    label:`Pmáx=${fmtEje(Preg)}`, dato:true},
+         Number.isFinite(Pd_Qo) ? {p:Pd_Qo, color:'#355cde', dash:'3,3', width:1, label:`Pd(Qo)=${fmtEje(Pd_Qo)}`, opacity:0.7} : null].filter(Boolean),
         [{q:Qd_c, color:'#355cde', label:'Qd', fromP:Preg},
-         {q:Qo,  color:'#166534', label:`Qo=${fmt(Qo,1)}`},
-         {q:eqQ, color:'#64748b', label:`Q*=${fmt(eqQ,1)}`}],
+         {q:Qo,  color:'#166534', label:`Qo=${fmtEje(Qo)}`},
+         {q:eqQ, color:'#64748b', label:`Q*=${fmtEje(eqQ)}`}],
         [{p:eqP, q:eqQ, color:'#0f766e', label:'E*'}],
         'Precio máximo: efectos sobre el bienestar');
 
@@ -4794,16 +4941,16 @@ function updatePrecios() {
         polys.push({pts:[[Qd_f,0],[Qo_f,0],[Qo_f,Preg],[Qd_f,Ps_Qd]], fill:'rgba(30,30,30,0.15)', stroke:'rgba(0,0,0,0.4)', label:'J', labelX:(Qd_f+Qo_f)/2, labelY:(Ps_Qd+Preg)/4, textColor:'#1e293b'});
 
       const vlines = [
-        {q:Qd_f, color:'#355cde', label:`Qd=${fmt(Qd_f,1)}`},
-        {q:eqQ,  color:'#64748b', label:`Q*=${fmt(eqQ,1)}`},
+        {q:Qd_f, color:'#355cde', label:`Qd=${fmtEje(Qd_f)}`},
+        {q:eqQ,  color:'#64748b', label:`Q*=${fmtEje(eqQ)}`},
       ];
       if (Qo_f > Qd_f)
         vlines.push({q:Qo_f, color:'#166534', label:'Qo', fromP:Preg});
 
       svgChartPolicy(chartEl, mkt, polys,
-        [{p:eqP, color:'#64748b', dash:'4,3', width:1, label:`P*=${fmt(eqP,1)}`, opacity:0.8},
-         {p:Preg, color:'#166534', width:2, label:`Pmín=${fmt(Preg,1)}`, dato:true},
-         Number.isFinite(Ps_Qd)&&Ps_Qd>=0 ? {p:Ps_Qd, color:'#d94f3b', dash:'3,3', width:1, label:`Ps(Qd)=${fmt(Ps_Qd,1)}`, opacity:0.7} : null].filter(Boolean),
+        [{p:eqP, color:'#64748b', dash:'4,3', width:1, label:`P*=${fmtEje(eqP)}`, opacity:0.8},
+         {p:Preg, color:'#166534', width:2, label:`Pmín=${fmtEje(Preg)}`, dato:true},
+         Number.isFinite(Ps_Qd)&&Ps_Qd>=0 ? {p:Ps_Qd, color:'#d94f3b', dash:'3,3', width:1, label:`Ps(Qd)=${fmtEje(Ps_Qd)}`, opacity:0.7} : null].filter(Boolean),
         vlines,
         [{p:eqP, q:eqQ, color:'#0f766e', label:'E*'}],
         knowsD ? 'Precio mínimo: caso 1 (productores conocen demanda)' : 'Precio mínimo: caso 2 (productores no conocen demanda)');
@@ -4994,11 +5141,11 @@ function updateImpuesto() {
     }
 
     svgChartPolicy(chartEl, mkt, polys,
-      [{p:eqP, color:'#64748b', dash:'4,3', width:1, label:`P*=${fmt(eqP,1)}`, opacity:0.8},
-       {p:Pc,  color:'#355cde', width:1.5, label:`Pc=${fmt(Pc,1)}`},
-       {p:Pp,  color:'#d94f3b', width:1.5, label:`Pp=${fmt(Pp,1)}`}],
-      [{q:Qt,  color:'#64748b', label:`Q${isTax?'t':'sub'}=${fmt(Qt,1)}`},
-       {q:eqQ, color:'#64748b', dash:'3,2', label:`Q*=${fmt(eqQ,1)}`}],
+      [{p:eqP, color:'#64748b', dash:'4,3', width:1, label:`P*=${fmtEje(eqP)}`, opacity:0.8},
+       {p:Pc,  color:'#355cde', width:1.5, label:`Pc=${fmtEje(Pc)}`},
+       {p:Pp,  color:'#d94f3b', width:1.5, label:`Pp=${fmtEje(Pp)}`}],
+      [{q:Qt,  color:'#64748b', label:`Q${isTax?'t':'sub'}=${fmtEje(Qt)}`},
+       {q:eqQ, color:'#64748b', dash:'3,2', label:`Q*=${fmtEje(eqQ)}`}],
       [{p:eqP, q:eqQ, color:'#0f766e', label:'E*'},
        {p:Pc,  q:Qt,  color:'#355cde',  label:'Ec'},
        {p:Pp,  q:Qt,  color:'#d94f3b',  label:'Ep'}],
@@ -5139,34 +5286,47 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
         // arancel parcial: cantidades finales (a Pd = Pw+t, con arancel)
         // y también las iniciales (a Pw, libre comercio) de oferta y demanda
         markers.push(
-          {q:QsPd,p:Pd,color:COL.sup,qlabel:'Qo₁',qrow:0},
-          {q:QdPd,p:Pd,color:COL.dem,qlabel:'Qd₁',qrow:0},
-          {q:QsPw,p:Pw,color:COL.sup,qlabel:'Qo₀',qrow:1},
-          {q:QdPw,p:Pw,color:COL.dem,qlabel:'Qd₀',qrow:1}
+          {q:QsPd,p:Pd,color:COL.sup,qlabel:'Qo₁'},
+          {q:QdPd,p:Pd,color:COL.dem,qlabel:'Qd₁'},
+          {q:QsPw,p:Pw,color:COL.sup,qlabel:'Qo₀'},
+          {q:QdPw,p:Pw,color:COL.dem,qlabel:'Qd₀'}
         );
       }
       else if(t===0){ markers.push({q:QsPw,p:Pw,color:COL.sup},{q:QdPw,p:Pw,color:COL.dem}); }
     } else if(regime==='exportador'){
       markers.push({q:QdPw,p:Pw,color:COL.dem},{q:QsPw,p:Pw,color:COL.sup});
     }
-    // prices/quantities that get dedicated colored labels → semantic ticks skip them
-    const labeledP=new Set([Pw]); if(Math.abs(Pd-Pw)>1e-6) labeledP.add(Pd); markers.forEach(m=>labeledP.add(m.p));
-    const labeledQ=new Set(); markers.forEach(m=>labeledQ.add(m.q));
-    const nearY=(set,v)=>[...set].some(u=>Math.abs(Y(u)-Y(v))<14);
-    const nearX=(set,v)=>[...set].some(u=>Math.abs(X(u)-X(v))<44);
+    const enCaja=m=>Number.isFinite(m.q)&&Number.isFinite(m.p)&&m.q>=0&&m.q<=qT&&m.p>=0&&m.p<=pT;
+    // Rótulos de los ejes: en una sola fila (o columna) y en el orden de sus
+    // valores; si no caben juntos se separan y un trazo los une a su lugar.
+    const enEje=[];
+    markers.filter(enCaja).forEach(m=>{
+      if(enEje.some(u=>Math.abs(u.x-X(m.q))<1)) return;
+      const lab=m.qlabel?`${m.qlabel}=${fmt(m.q,1)}`:fmt(m.q,1);
+      enEje.push({m,lab,x:X(m.q),medio:lab.length*2.8+4});
+    });
+    separarRotulos(enEje.map(u=>u.x),enEje.map(u=>u.medio),4,W-4).forEach((x,k)=>{ enEje[k].xr=x; });
+    const enP=[];
+    const sumaP=(p,lab)=>{ if(p>=0&&p<=pT&&!enP.some(u=>Math.abs(u.y-Y(p))<1)) enP.push({p,lab,y:Y(p)}); };
+    sumaP(Pw,`Pw=${fmt(Pw,1)}`);
+    if(Math.abs(Pd-Pw)>1e-6) sumaP(Pd,`Pd=${fmt(Pd,1)}`);
+    markers.filter(enCaja).forEach(m=>sumaP(m.p,m.plabel?`${m.plabel}=${fmt(m.p,1)}`:fmt(m.p,1)));
+    separarRotulos(enP.map(u=>u.y),enP.map(()=>6.5),MG.t-6,H-MG.b+6).forEach((y,k)=>{ enP[k].yr=y; });
+    const nearY=v=>enP.some(u=>Math.abs(u.yr-Y(v))<14);
+    const nearX=v=>enEje.some(u=>Math.abs(u.xr-X(v))<u.medio+fmt(v,1).length*3.6);
 
     // ----- semantic gridline ticks (behind everything) -----
     [...new Set([0,A,s.Pe].concat(C>0?[C]:[]))].filter(v=>v>=0&&v<=pT).sort((a,b)=>a-b)
       .reduce((acc,v)=>{ if(acc.length && Math.abs(Y(v)-Y(acc[acc.length-1]))<14) return acc; acc.push(v);
         const oc=v===s.Pe?'class="rp-oculta" ':'';
         const py=Y(v); e.push(`<line ${oc}x1="${MG.l}" y1="${py}" x2="${W-MG.r}" y2="${py}" stroke="${COL.grid}"/>`);
-        if(!nearY(labeledP,v)) e.push(`<text ${oc}x="${MG.l-8}" y="${py+4}" text-anchor="end" class="axis-label">${fmt(v,1)}</text>`);
+        if(!nearY(v)) e.push(`<text ${oc}x="${MG.l-8}" y="${py+4}" text-anchor="end" class="axis-label">${fmt(v,1)}</text>`);
         return acc; },[]);
     [...new Set([0,A/B,s.Qe])].filter(v=>v>=0&&v<=qT).sort((a,b)=>a-b)
       .reduce((acc,v)=>{ if(acc.length && Math.abs(X(v)-X(acc[acc.length-1]))<44) return acc; acc.push(v);
         const oc=v===s.Qe?'class="rp-oculta" ':'';
         const px=X(v); e.push(`<line ${oc}x1="${px}" y1="${MG.t}" x2="${px}" y2="${H-MG.b}" stroke="${COL.grid}"/>`);
-        if(!nearX(labeledQ,v)) e.push(`<text ${oc}x="${px}" y="${H-MG.b+20}" text-anchor="middle" class="axis-label">${fmt(v,1)}</text>`);
+        if(!nearX(v)) e.push(`<text ${oc}x="${px}" y="${H-MG.b+20}" text-anchor="middle" class="axis-label">${fmt(v,1)}</text>`);
         return acc; },[]);
 
     // ----- axes + titles -----
@@ -5181,12 +5341,43 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     if(regime==='importador' && t>0 && !prohib && s.imp>0)
       e.push(`<text x="${W-MG.r}" y="18" text-anchor="end" style="font-size:11px;font-weight:700;fill:${COL.muted}">₀ sin arancel (libre comercio) · ₁ con arancel</text>`);
 
+    // ----- rótulos interiores: se ubican sin tapar puntos ni otros rótulos -----
+    const parcial=regime==='importador' && t>0 && !prohib && s.imp>0;
+    const ocupado=markers.filter(enCaja).map(m=>({x0:X(m.q)-6,x1:X(m.q)+6,y0:Y(m.p)-6,y1:Y(m.p)+6}));
+    // Letras de las curvas: D junto a su corte con el eje, O en su extremo.
+    const qD=Math.min(A/B,qT), qO=Math.min(qT,(pT-C)/D);
+    ocupado.push({x0:X(qD)+3,x1:X(qD)+17,y0:Y(Math.max(0,A-B*qD))-20,y1:Y(Math.max(0,A-B*qD))-4});
+    ocupado.push({x0:X(qO)-26,x1:X(qO)-12,y0:Y(C+D*qO)-8,y1:Y(C+D*qO)+8});
+    const cruces=c=>{
+      const aQ=x=>(x-MG.l)/(W-MG.l-MG.r)*qT, aY=p=>H-MG.b-p/pT*(H-MG.t-MG.b);
+      const corta=f=>{ const y0=aY(f(aQ(c.x0))), y1=aY(f(aQ(c.x1))); return Math.min(y0,y1)<c.y1&&Math.max(y0,y1)>c.y0; };
+      let n=(corta(x=>A-B*x)?2:0)+(corta(x=>C+D*x)?2:0);
+      [Pw,Pd].forEach(p=>{ if(Y(p)>c.y0&&Y(p)<c.y1) n+=2; });
+      markers.filter(enCaja).forEach(m=>{ const x=X(m.q), y=Y(m.p);
+        if(x>c.x0&&x<c.x1&&c.y1>y) n++;
+        if(y>c.y0&&y<c.y1&&c.x0<x) n++; });
+      return n;
+    };
+    const marco={x0:MG.l+3,x1:W-3,y0:MG.t-6,y1:H-MG.b-2};
+    const rotulo=(o,estilo)=>{
+      const u=ubicarRotulo(Object.assign({x:o.cx-(o.texto.length*8+2)/2,y:o.cy+4},o),ocupado,cruces,marco);
+      ocupado.push(u.caja);
+      let str='';
+      if(u.lejos){ const lx=Math.max(u.caja.x0,Math.min(u.caja.x1,o.cx)), ly=Math.max(u.caja.y0,Math.min(u.caja.y1,o.cy));
+        str+=`<line class="rp-oculta" x1="${o.cx}" y1="${o.cy}" x2="${lx}" y2="${ly}" stroke="${o.color}" stroke-width="1"/>`; }
+      return str+`<text class="rp-oculta" x="${(u.caja.x0+u.caja.x1)/2}" y="${u.y}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${o.color};paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round">${o.texto}</text>`;
+    };
+    const banda=Math.abs(Y(Pw)-Y(Pd));
+    let rotuloFlujo='';
+
     // ----- shaded polygons (before curves) -----
     const poly=(pts,fill,label,lc)=>{
       const ps=pts.map(([q,p])=>`${X(q)},${Y(p)}`).join(' ');
       let str=`<polygon class="rp-oculta" points="${ps}" fill="${fill}"/>`;
       if(label){ const aq=pts.reduce((a,[q])=>a+q,0)/pts.length, ap=pts.reduce((a,[,p])=>a+p,0)/pts.length;
-        str+=`<text class="rp-oculta" x="${X(aq)}" y="${Y(ap)+4}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${lc||COL.ink}">${label}</text>`; }
+        const ancho=Math.max(...pts.map(([q])=>X(q)))-Math.min(...pts.map(([q])=>X(q)));
+        const chica='DEF'.includes(label)&&(banda<30||ancho<24);
+        str+=rotulo({texto:label,cx:X(aq),cy:Y(ap),color:lc||COL.ink,fijo:!chica,lado:chica?-1:0,ladoX:label==='D'?-1:label==='F'?1:0}); }
       e.push(str);
     };
     // consumer surplus (above Pd, under demand)
@@ -5206,7 +5397,12 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       // label placed ~58% from the Pw base toward E, clear of the imports/exports bracket on Pw
       const gain=s.total-s.totalA, aq=(s.Qe+QdPw+QsPw)/3, ap=(s.Pe+Pw)/2;
       e.push(`<polygon class="rp-oculta" points="${gps}" fill="rgba(124,58,237,0.16)" stroke="${COL.gain}" stroke-width="1.5" stroke-dasharray="4,3"/>`);
-      e.push(`<text class="rp-oculta" x="${X(aq)}" y="${Y(ap)+4}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${COL.gain}">G = ${fmt(gain)}</text>`);
+      // «importaciones» o «exportaciones» se ubica primero; se dibuja después.
+      const im=regime==='importador', xm=(X(QdPw)+X(QsPw))/2, ym=Y(Pw)+(im?18:-9);
+      const txt=im?`importaciones = ${fmt(s.imp)}`:`exportaciones = ${fmt(s.exp)}`, mw=txt.length*4+1;
+      const limpio=cruces({x0:xm-mw,x1:xm+mw,y0:ym-11,y1:ym+2})<2;
+      rotuloFlujo=rotulo({texto:txt,cx:limpio?xm:X(Math.max(QdPw,QsPw)),cy:Y(Pw),x:xm-mw,y:ym,color:im?COL.navy2:COL.green,fijo:limpio,lado:im?-1:1,ladoX:1});
+      e.push(rotulo({texto:`G = ${fmt(gain)}`,cx:X(aq),cy:Y(ap),color:COL.gain}));
     }
 
     // ----- curves (clipped to box) -----
@@ -5214,53 +5410,56 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     seg(0,A,A/B,0,COL.dem);            // demanda P = A − B·Q
     seg(0,C,qT,C+D*qT,COL.sup);        // oferta   P = C + D·Q
     const qDend=Math.min(A/B,qT);
-    e.push(`<text x="${X(qDend)-6}" y="${Y(Math.max(0,A-B*qDend))-8}" fill="${COL.dem}" font-size="13" font-weight="bold" text-anchor="end">D</text>`);
+    e.push(`<text x="${X(qDend)+5}" y="${Y(Math.max(0,A-B*qDend))-8}" fill="${COL.dem}" font-size="13" font-weight="bold" text-anchor="start">D</text>`);
     const qSend=Math.min(qT,(pT-C)/D);
-    e.push(`<text x="${X(qSend)-6}" y="${Y(C+D*qSend)+14}" fill="${COL.sup}" font-size="13" font-weight="bold" text-anchor="end">O</text>`);
+    e.push(`<text x="${X(qSend)-14}" y="${Y(C+D*qSend)+4}" fill="${COL.sup}" font-size="13" font-weight="bold" text-anchor="end">O</text>`);
 
     // ----- horizontal price lines Pw / Pd (white-bg Y label) -----
-    const hline=(p,col,lab)=>{ if(!(p>=0&&p<=pT)) return; const y=Y(p), lw=lab.length*6+8;
+    const hline=(p,col,lab)=>{ if(!(p>=0&&p<=pT)) return; const y=Y(p), lw=lab.length*6+8, yr=(enP.find(u=>u.lab===lab)||{yr:y}).yr;
       e.push(`<line x1="${MG.l}" y1="${y}" x2="${W-MG.r}" y2="${y}" stroke="${col}" stroke-width="1.5" stroke-dasharray="6 4"/>`);
-      e.push(`<rect x="${MG.l-lw-4}" y="${y-8}" width="${lw}" height="14" fill="white" opacity="0.9"/>`);
-      e.push(`<text x="${MG.l-6}" y="${y+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${col}">${lab}</text>`); };
+      e.push(`<rect x="${MG.l-lw-4}" y="${yr-6}" width="${lw}" height="12" fill="white" opacity="0.9"/>`);
+      if(Math.abs(yr-y)>2) e.push(`<line x1="${MG.l-5}" y1="${yr}" x2="${MG.l}" y2="${y}" stroke="${col}" stroke-width="1"/>`);
+      e.push(`<text x="${MG.l-6}" y="${yr+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${col}">${lab}</text>`); };
     hline(Pw,COL.muted,`Pw=${fmt(Pw,1)}`);
     if(Math.abs(Pd-Pw)>1e-6) hline(Pd,COL.navy2,`Pd=${fmt(Pd,1)}`);
 
     // ----- traded-quantity bracket(s) -----
     if(regime==='importador' && s.imp>0){
       const isPartial = t>0 && !prohib;
-      // imports with tariff (at Pd); in free trade place the label below the line to clear the G triangle
-      const impLabY = (t===0) ? (Y(Pd)+18) : (Y(Pd)-9);
       e.push(`<line class="rp-oculta" x1="${X(QsPd)}" y1="${Y(Pd)}" x2="${X(QdPd)}" y2="${Y(Pd)}" stroke="${COL.navy2}" stroke-width="6" stroke-linecap="round" opacity=".55"/>`);
-      e.push(`<text class="rp-oculta" x="${(X(QsPd)+X(QdPd))/2}" y="${impLabY}" fill="${COL.navy2}" font-size="13" font-weight="bold" text-anchor="middle">importaciones${isPartial?'₁':''} = ${fmt(s.imp)}</text>`);
+      if(isPartial) e.push(rotulo({texto:`importaciones₁ = ${fmt(s.imp)}`,cx:X((QsPd+3*QdPd)/4),cy:Y(Pd),color:COL.navy2,fijo:false,lado:1,ladoX:1}));
+      else e.push(rotuloFlujo);
       if(isPartial){
         // imports without tariff (at Pw, libre comercio)
         const imp0=Math.max(0,QdPw-QsPw);
         e.push(`<line class="rp-oculta" x1="${X(QsPw)}" y1="${Y(Pw)}" x2="${X(QdPw)}" y2="${Y(Pw)}" stroke="${COL.muted}" stroke-width="4" stroke-linecap="round" opacity=".4"/>`);
-        e.push(`<text class="rp-oculta" x="${(X(QsPw)+X(QdPw))/2}" y="${Y(Pw)+16}" fill="${COL.muted}" font-size="12" font-weight="bold" text-anchor="middle">importaciones₀ = ${fmt(imp0)}</text>`);
+        e.push(rotulo({texto:`importaciones₀ = ${fmt(imp0)}`,cx:X((QsPw+7*QdPw)/8),cy:Y(Pw),color:COL.muted,fijo:false,lado:-1,ladoX:1}));
       }
     } else if(regime==='exportador' && s.exp>0){
       e.push(`<line class="rp-oculta" x1="${X(QdPw)}" y1="${Y(Pw)}" x2="${X(QsPw)}" y2="${Y(Pw)}" stroke="${COL.green}" stroke-width="6" stroke-linecap="round" opacity=".55"/>`);
-      e.push(`<text class="rp-oculta" x="${(X(QdPw)+X(QsPw))/2}" y="${Y(Pw)-9}" fill="${COL.green}" font-size="13" font-weight="bold" text-anchor="middle">exportaciones = ${fmt(s.exp)}</text>`);
+      if(rotuloFlujo) e.push(rotuloFlujo);
+      else e.push(rotulo({texto:`exportaciones = ${fmt(s.exp)}`,cx:X(QsPw),cy:Y(Pw),color:COL.green,fijo:false,lado:1,ladoX:1}));
     }
 
     // ----- markers: dashed projections to both axes + white-bg value labels + circle -----
-    const seenP=[], seenQ=[];
+    const seenP=[];
     markers.forEach(m=>{
       if(!(Number.isFinite(m.q)&&Number.isFinite(m.p)&&m.q>=0&&m.q<=qT&&m.p>=0&&m.p<=pT)) return;
       const cx=X(m.q), cy=Y(m.p);
       e.push(`<line class="rp-oculta" x1="${cx}" y1="${cy}" x2="${cx}" y2="${H-MG.b}" stroke="${m.color}" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>`);
       e.push(`<line class="rp-oculta" x1="${MG.l}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="${m.color}" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>`);
-      if(!seenQ.some(u=>Math.abs(u-cx)<12)){ seenQ.push(cx);
-        const lab = m.qlabel ? `${m.qlabel}=${fmt(m.q,1)}` : fmt(m.q,1);
-        const lw=lab.length*5.4+6, ry=(m.qrow===1)?(H-MG.b+19):(H-MG.b+5), ty=(m.qrow===1)?(H-MG.b+29):(H-MG.b+15);
-        e.push(`<rect class="rp-oculta" x="${cx-lw/2}" y="${ry}" width="${lw}" height="13" fill="white" opacity="0.9"/>`);
-        e.push(`<text class="rp-oculta" x="${cx}" y="${ty}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${m.color}">${lab}</text>`); }
+      const u=enEje.find(k=>k.m===m);
+      if(u){
+        e.push(`<rect class="rp-oculta" x="${u.xr-u.medio}" y="${H-MG.b+11}" width="${2*u.medio}" height="13" fill="white" opacity="0.9"/>`);
+        e.push(`<line class="rp-oculta" x1="${cx}" y1="${H-MG.b}" x2="${u.xr}" y2="${H-MG.b+11}" stroke="${m.color}" stroke-width="1"/>`);
+        e.push(`<text class="rp-oculta" x="${u.xr}" y="${H-MG.b+21}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${m.color}">${u.lab}</text>`); }
       const onPriceLine = Math.abs(m.p-Pw)<1e-6 || Math.abs(m.p-Pd)<1e-6;
       if(!onPriceLine && !seenP.some(u=>Math.abs(u-cy)<12)){ seenP.push(cy);
         const lab = m.plabel ? `${m.plabel}=${fmt(m.p,1)}` : fmt(m.p,1), lw=lab.length*6+8;
-        e.push(`<rect class="rp-oculta" x="${MG.l-lw-4}" y="${cy-8}" width="${lw}" height="14" fill="white" opacity="0.9"/>`);
-        e.push(`<text class="rp-oculta" x="${MG.l-6}" y="${cy+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${m.color}">${lab}</text>`); }
+        const yr=(enP.find(k=>k.lab===lab)||{yr:cy}).yr;
+        e.push(`<rect class="rp-oculta" x="${MG.l-lw-4}" y="${yr-6}" width="${lw}" height="12" fill="white" opacity="0.9"/>`);
+        if(Math.abs(yr-cy)>2) e.push(`<line class="rp-oculta" x1="${MG.l-5}" y1="${yr}" x2="${MG.l}" y2="${cy}" stroke="${m.color}" stroke-width="1"/>`);
+        e.push(`<text class="rp-oculta" x="${MG.l-6}" y="${yr+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${m.color}">${lab}</text>`); }
       e.push(`<circle class="rp-oculta" cx="${cx}" cy="${cy}" r="5" fill="${m.color}"/>`);
       if(m.label){
         const lx=cx+(m.dx!==undefined?m.dx:8), ly=cy+(m.dy!==undefined?m.dy:-8);
@@ -6692,10 +6891,12 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     function ejes(svg, W, xTop, sx, rotuloX) {
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       var g = el('g', { 'font-size': '12', fill: '#5d6b7c' });
-      [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
+      // En una pantalla angosta los montos de millones no caben los cinco.
+      var salta = fmt(xTop / 1.08, 0).length * 7 + 8 > (W - m.l - m.r) / 4.32;
+      [0, 0.25, 0.5, 0.75, 1].forEach(function (f, n) {
         var x = xTop * f / 1.08;
         g.appendChild(el('line', { x1: sx(x), x2: sx(x), y1: sy(0), y2: m.t, stroke: '#eef2f7' }));
-        g.appendChild(el('text', { x: sx(x), y: sy(0) + 18, 'text-anchor': 'middle' }, fmt(x, 0)));
+        if (!salta || n % 2 === 0) g.appendChild(el('text', { x: f === 1 ? Math.min(sx(x), W - fmt(x, 0).length * 3.4 - 2) : sx(x), y: sy(0) + 18, 'text-anchor': 'middle' }, fmt(x, 0)));
         var P = r.t.Pmax * f;
         g.appendChild(el('line', { x1: m.l, x2: W - m.r, y1: sy(P), y2: sy(P), stroke: '#eef2f7' }));
         g.appendChild(el('text', { x: m.l - 8, y: sy(P) + 4, 'text-anchor': 'end' }, fmt(P, 0)));
@@ -6744,8 +6945,14 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     svgI.appendChild(el('polyline', { points: pts.join(' '), fill: 'none', stroke: COL.it, 'stroke-width': '3' }));
     svgI.appendChild(el('circle', { 'class': 'rp-oculta', cx: sxI(r.ITmax), cy: sy(Pu), r: '6', fill: '#fff', stroke: COL.it, 'stroke-width': '2.5' }));
     var tMax = 'IT máximo = ' + fmt(r.ITmax) + ' en P = ' + fmt(Pu);
-    svgI.appendChild(el('text', { 'class': 'rp-oculta', x: Math.max(m.l + 4, sxI(r.ITmax) - 10), y: sy(Pu) - 12, 'text-anchor': sxI(r.ITmax) - 10 - tMax.length * 6.6 < m.l ? 'start' : 'end',
-      'font-size': '13', 'font-weight': '700', fill: COL.it, stroke: '#fff', 'stroke-width': '3', 'paint-order': 'stroke' }, tMax));
+    var xMax = sxI(r.ITmax) - 10, cabe = xMax - tMax.length * 7 >= m.l + 4;
+    var rot = el('text', { 'class': 'rp-oculta', x: xMax, y: sy(Pu) - 12, 'text-anchor': 'end',
+      'font-size': '13', 'font-weight': '700', fill: COL.it, stroke: '#fff', 'stroke-width': '3', 'paint-order': 'stroke' }, cabe ? tMax : '');
+    if (!cabe) { // en dos líneas, para que no se salga del gráfico
+      rot.appendChild(el('tspan', { x: xMax, dy: '-15' }, 'IT máximo = ' + fmt(r.ITmax)));
+      rot.appendChild(el('tspan', { x: xMax, dy: '15' }, ' en P = ' + fmt(Pu)));
+    }
+    svgI.appendChild(rot);
     guias(svgI, WI, sxI, function (P) { return M.ingresoTotal(r.dem, Math.min(P, r.t.Pmax)).IT; });
     $(k + 'TramosITT').textContent = 'Ingreso total según el precio: máximo de ' + fmt(r.ITmax) + ' en P = ' + fmt(Pu) + '.';
   }

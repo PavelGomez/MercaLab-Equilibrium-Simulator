@@ -99,7 +99,20 @@
       (x.costoExtra > 0 ? 'Se prepararon todas y las que no se venden costaron ' + fmt(x.costoExtra) + '. Ese costo ya está descontado del excedente del productor.' : 'Se produce contra pedido: nadie gasta en unidades que no vende.');
   }
 
+  // La sanción inicial es la ganancia de revender una unidad, Pn − Pmáx, en el
+  // mercado en pantalla: con 50 % de probabilidad quita la mitad y no frena la
+  // reventa. Deja de seguir al mercado cuando alguien la escribe o la trae un enlace.
+  var multaPropia = false;
+  function sugerirMulta() {
+    if (multaPropia || radio('pregType') === 'min') return;
+    var r = rectas('preg'), P = K.leer('preg_Preg');
+    if (vacio(r) || P === null) return;
+    var x = M.precioRegulado(r, { tipo: 'max', P: P, regla: 'eficiente' });
+    if (x.ok && x.vincula && x.ventas > 0) K.poner('asg_multa', Number(x.brecha.toPrecision(3)));
+  }
+
   function renderRegulado() {
+    sugerirMulta();
     var v = leerRegulado(), techo = v.tipo === 'max', laboral = !techo && sel('asg_mercado') === 'laboral';
     $('asg_regla_g').hidden = !techo; $('asg_mercado_g').hidden = techo;
     document.querySelectorAll('[data-asg="sancion"]').forEach(function (e) { e.hidden = !(techo && v.regla === 'sancion'); });
@@ -169,9 +182,12 @@
     curvas(g, r);
     var mov = enOferta ? function (q) { return (q - m.c) / m.d; } : function (q) { return (m.a - q) / m.b; };
     g.linea(K.recta(mov, g.xMax, g.yMax), C.violeta, { ancho: 2.5, trazo: '8 4' });
-    g.punto(x.Q, x.Pc, C.demanda); g.rotulo(x.Q, x.Pc, 'Pc = ' + fmt(x.Pc), C.demanda, { dy: x.Pc >= x.Pv ? -8 : 18 });
-    g.punto(x.Q, x.Pv, C.oferta); g.rotulo(x.Q, x.Pv, 'Pp = ' + fmt(x.Pv), C.oferta, { dy: x.Pc >= x.Pv ? 18 : -8 });
+    g.punto(x.Q, x.Pc, C.demanda);
+    g.punto(x.Q, x.Pv, C.oferta);
     g.punto(e.Q, e.P, C.teal);
+    var arriba = x.Pc >= x.Pv ? 1 : -1;
+    g.rotuloLibre(x.Q, x.Pc, 'Pc = ' + fmt(x.Pc), C.demanda, arriba);
+    g.rotuloLibre(x.Q, x.Pv, 'Pp = ' + fmt(x.Pv), C.oferta, -arriba);
   }
 
   // ── La apuesta: primero se elige, después se ve ───────────────────
@@ -203,7 +219,8 @@
       $('asg_sancion').value = v.sancion || 'multa';
       $('asg_respaldo').value = v.respaldo || 'sorteo';
       if (typeof v.prob === 'number') K.poner('asg_prob', v.prob);
-      if (typeof v.multa === 'number') K.poner('asg_multa', v.multa);
+      multaPropia = typeof v.multa === 'number';
+      if (multaPropia) K.poner('asg_multa', v.multa);
     }
     render();
   }
@@ -222,6 +239,8 @@
   }
 
   function iniciar() {
+    // Antes que los avisos del panel, para que el primer dibujo ya la respete.
+    ['input', 'change'].forEach(function (ev) { $('asg_multa').addEventListener(ev, function () { multaPropia = true; }); });
     ['preg-panel', 'imp-panel'].forEach(function (id) {
       ['input', 'change', 'click'].forEach(function (ev) {
         $(id).addEventListener(ev, function (e) {

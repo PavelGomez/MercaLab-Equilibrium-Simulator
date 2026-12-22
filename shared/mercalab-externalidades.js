@@ -40,8 +40,8 @@
     if (r.medida === 'ninguna') { if (r.x) partes.push('Se pierden ' + fmt(r.perdidaMercado) + '.'); return partes.join(' '); }
     var nombre = r.t > 0 ? 'El impuesto' : r.t < 0 ? 'El subsidio' : 'La medida';
     if (Math.abs(r.perdidaFinal) < 1e-9 * Math.max(1, Math.abs(s.BS))) partes.push(nombre + ' lleva a la cantidad eficiente. El bienestar pasa de ' + K.menos(m.BS) + ' a ' + K.menos(f.BS) + ': una mejora de ' + fmt(r.mejora) + '.');
-    else partes.push(nombre + ' lleva a ' + fmt(f.Q) + ' y el bienestar ' + (r.mejora > 1e-9 ? 'mejora ' : r.mejora < -1e-9 ? 'empeora ' : 'cambia ') + fmt(Math.abs(r.mejora)) + '. Frente a lo eficiente todavía se pierden ' + fmt(r.perdidaFinal) + '.');
-    if (f.G > 0) partes.push('La recaudación de ' + fmt(f.G) + ' cambia de manos: no es la mejora' + (dano ? ' ni una compensación a los afectados.' : '.'));
+    else partes.push(nombre + ' lleva a ' + fmt(f.Q) + ' y el bienestar ' + (r.mejora > 1e-9 ? 'mejora ' : r.mejora < -1e-9 ? 'empeora ' : 'cambia ') + fmt(Math.abs(r.mejora)) + '.' + (r.x ? ' Frente a lo eficiente todavía se pierden ' + fmt(r.perdidaFinal) + '.' : ''));
+    if (f.G > 0) partes.push('La recaudación de ' + fmt(f.G) + ' cambia de manos: no es ' + (r.mejora > 1e-9 ? 'la' : 'una') + ' mejora' + (dano ? ' ni una compensación a los afectados.' : '.'));
     if (f.G < 0) partes.push('El gasto fiscal de ' + fmt(-f.G) + ' tampoco es la pérdida ni la mejora: llega a compradores y vendedores.');
     return partes.join(' ');
   }
@@ -72,9 +72,12 @@
       if (v.c > 0) g.linea([[0, r.x], [v.c, r.x]], C.violeta, { ancho: 2.5, trazo: '8 4', siempre: true });
       g.linea(K.recta(function (q) { return (q - v.c) / v.d + r.x; }, g.xMax, g.yMax, v.c > 0 ? r.x : Math.min(0, r.social(0))), C.violeta, { ancho: 2.5, trazo: '8 4', siempre: true });
     }
-    g.punto(m.Q, m.Pc, C.teal); g.rotulo(m.Q, m.Pc, 'Mercado', C.teal, { dy: 20 });
-    if (r.x && s.Q) { g.punto(s.Q, s.Pc, C.violeta); g.rotulo(s.Q, s.Pc, 'Eficiente', C.violeta, { dy: -10 }); }
+    var hayS = r.x && s.Q, arriba = hayS && s.Pc < m.Pc ? 1 : -1;
+    g.punto(m.Q, m.Pc, C.teal);
+    if (hayS) g.punto(s.Q, s.Pc, C.violeta);
     if (u) { g.punto(u.q, u.beneficio, C.demanda); g.punto(u.q, u.social, C.violeta); }
+    g.rotuloLibre(m.Q, m.Pc, 'Mercado', C.teal, arriba);
+    if (hayS) g.rotuloLibre(s.Q, s.Pc, 'Eficiente', C.violeta, -arriba);
   }
 
   window.MercaLabTerceros = K.laboratorio({

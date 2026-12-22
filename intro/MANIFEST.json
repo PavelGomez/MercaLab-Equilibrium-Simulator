@@ -208,6 +208,7 @@
     "test/test_navegacion.js",
     "test/test_portal.js",
     "test/test_resuelve_primero.js",
+    "test/test_rotulos_grafico.js",
     "test/test_rutas_url.js",
     "test/test_textos_ep.js",
     "test/test_tramos.js",

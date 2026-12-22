@@ -111,6 +111,24 @@ describe('desborde · MercaLab', () => {
     assert.deepEqual(cuadriculasSinMinimo(reglas, ml.document), []);
   });
 
+  test('lo que el código oculta no se ve, aunque su clase declare display', () => {
+    const r = conSelector(reglas.filter((x) => !x.media), '[hidden]');
+    assert.ok(r.some((x) => declara(x, 'display', 'none\\s*!important')));
+  });
+
+  test('los menús de los laboratorios respetan el alto de los campos en Safari', () => {
+    const r = conSelector(reglas.filter((x) => !x.media), '.lab-campos select');
+    assert.ok(r.some((x) => declara(x, 'min-height', '40px')));
+    assert.ok(r.some((x) => declara(x, '-webkit-appearance', 'none')), 'con su aspecto propio, Safari ignora el alto');
+  });
+
+  test('en escritorio los paneles tampoco pasan del ancho de la pantalla', () => {
+    const siempre = reglas.filter((r) => !r.media);
+    for (const sel of ['.grid > *', '#comercio .grid > *', '.abcd-grid > *']) {
+      assert.ok(conSelector(siempre, sel).some((r) => declara(r, 'min-width', '0')), sel + ' sin límite de ancho');
+    }
+  });
+
   test('cada tabla se desplaza dentro de su contenedor', () => {
     const tablas = [...ml.document.querySelectorAll('table')];
     assert.ok(tablas.length >= 20, 'hay ' + tablas.length + ' tablas');

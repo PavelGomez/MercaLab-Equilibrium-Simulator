@@ -151,6 +151,24 @@ describe('Intervenciones · la página', () => {
     assert.deepEqual(cifrasMalEscritas(ml.document), []);
   });
 
+  test('la sanción inicial es la ganancia de revender en ese mercado, hasta que se escribe otra', () => {
+    const MILES = '#/intervenciones?panel=precios&a=10000&b=0.5&c=-1500&d=0.75&Preg=5000&tipo=max&asigna=sancion';
+    ir(TECHO);
+    assert.equal($('asg_multa').value, '4', 'Pn − Pmáx = 18 − 14');
+    ir(MILES);
+    assert.equal($('asg_multa').value, '10500', 'Pn − Pmáx = 15.500 − 5.000');
+    assert.match(texto('asgLectura'), /11\.812\.500 quedan en los revendedores y 11\.812\.500 son multas/);
+    elegir('preg_Preg', 6000);
+    assert.equal($('asg_multa').value, '8000', 'sigue al precio máximo: Qo = 3.000, Pn = 14.000');
+    elegir('asg_multa', 30000); elegir('preg_Preg', 5000);
+    assert.equal($('asg_multa').value, '30000', 'lo escrito no se pisa');
+    assert.match(texto('asgLectura'), /nadie revende/);
+    ir(MILES + '&prob=50&multa=700');
+    assert.equal($('asg_multa').value, '700', 'el monto del enlace manda');
+    ir(TECHO);
+    assert.equal($('asg_multa').value, '4');
+  });
+
   test('los campos de la sanción aparecen solo con esa regla, y su enlace va y vuelve', () => {
     assert.ok([...ml.document.querySelectorAll('[data-asg="sancion"]')].every((e) => e.hidden));
     elegir('asg_regla', 'sancion'); elegir('asg_prob', 25); elegir('asg_multa', 20); elegir('asg_sancion', 'costo');

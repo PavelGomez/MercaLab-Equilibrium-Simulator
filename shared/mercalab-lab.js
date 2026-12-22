@@ -118,6 +118,18 @@
 
     function puntos(v) { return v.map(function (p) { return sx(p[0]) + ',' + sy(p[1]); }).join(' '); }
     function clase(op) { return op && op.siempre ? null : 'rp-oculta'; }
+    // Lo ya dibujado, en píxeles: lo usa rotuloLibre para no quedar encima.
+    var tramos = [], cajas = [];
+    /** ¿El segmento s pasa por la caja c? (recorte de Liang-Barsky) */
+    function cruza(s, c) {
+      var dx = s[2] - s[0], dy = s[3] - s[1], a = 0, b = 1;
+      return [[-dx, s[0] - c[0]], [dx, c[2] - s[0]], [-dy, s[1] - c[1]], [dy, c[3] - s[1]]].every(function (p) {
+        if (Math.abs(p[0]) < 1e-12) return p[1] >= 0;
+        var t = p[1] / p[0];
+        if (p[0] < 0) a = Math.max(a, t); else b = Math.min(b, t);
+        return a <= b;
+      });
+    }
     var g = {
       svg: svg, xMax: xM, yMax: yM, sx: sx, sy: sy, W: W,
       /** Área: polígono en coordenadas del modelo. `nombre` la identifica en las pruebas. */
@@ -129,10 +141,12 @@
       /** Curva o recta. op: { ancho, trazo, siempre, id }. */
       linea: function (v, color, op) {
         op = op || {};
+        for (var n = 1; n < v.length; n++) tramos.push([sx(v[n - 1][0]), sy(v[n - 1][1]), sx(v[n][0]), sy(v[n][1])]);
         svg.appendChild(el('polyline', { points: puntos(v), fill: 'none', stroke: color, 'stroke-width': op.ancho || 3,
           'stroke-dasharray': op.trazo, 'stroke-linejoin': 'round', 'class': clase(op), id: op.id }));
       },
       punto: function (x, y, color, op) {
+        cajas.push([sx(x) - 6, sy(y) - 6, sx(x) + 6, sy(y) + 6]);
         svg.appendChild(el('circle', { cx: sx(x), cy: sy(y), r: '5', fill: color, 'class': clase(op), id: op && op.id }));
       },
       /** Rótulo junto a (x, y), corrido si se sale por la derecha o la izquierda. */
@@ -143,6 +157,31 @@
         var Y = Math.max(14, Math.min(H - m.b - 6, sy(y) + (op.dy === undefined ? -8 : op.dy)));
         svg.appendChild(el('text', { x: X, y: Y, 'font-size': '13', 'font-weight': '700', fill: color, stroke: '#ffffff',
           'stroke-width': '4', 'paint-order': 'stroke', 'stroke-linejoin': 'round', 'class': clase(op) }, txt));
+      },
+      /**
+       * Rótulo de un punto en el lugar libre más cercano: sin curvas, puntos ni
+       * otros rótulos debajo. `lado`: 1 arriba, -1 abajo. Un trazo fino lo une
+       * a su punto. Se llama después de dibujar las curvas y los puntos.
+       */
+      rotuloLibre: function (x, y, txt, color, lado) {
+        var ancho = txt.length * 13 * 0.56, X = sx(x), Y = sy(y), mejor = null;
+        for (var d = 14; d <= 110; d += 8) {
+          for (var a = 0; a <= 180; a += 10) {
+            var cx = X + Math.cos(a * Math.PI / 180) * (d + ancho / 2), cy = Y - lado * Math.sin(a * Math.PI / 180) * (d + 6);
+            var c = [cx - ancho / 2 - 2, cy - 8, cx + ancho / 2 + 2, cy + 8];
+            if (c[0] < m.l + 3 || c[2] > W - 4 || c[1] < 4 || c[3] > H - m.b - 3) continue;
+            var guia = [X, Y, Math.max(c[0], Math.min(c[2], X)), Math.max(c[1], Math.min(c[3], Y))];
+            var choques = tramos.filter(function (s) { return cruza(s, c); }).length * 200 +
+              cajas.filter(function (o) { return c[0] < o[2] && c[2] > o[0] && c[1] < o[3] && c[3] > o[1]; }).length * 400;
+            var costo = choques + Math.sqrt(Math.pow(guia[2] - X, 2) + Math.pow(guia[3] - Y, 2)) + (lado * (Y - cy) < 8 ? 25 : 0);
+            if (!mejor || costo < mejor.costo) mejor = { costo: costo, x: cx - ancho / 2, y: cy + 4.5, caja: c, guia: guia };
+          }
+        }
+        if (!mejor) { g.rotulo(x, y, txt, color, { dy: lado > 0 ? -8 : 18 }); return; }
+        cajas.push(mejor.caja);
+        svg.appendChild(el('line', { x1: mejor.guia[0], y1: mejor.guia[1], x2: mejor.guia[2], y2: mejor.guia[3], stroke: color, 'class': 'rp-oculta' }));
+        svg.appendChild(el('text', { x: mejor.x, y: mejor.y, 'font-size': '13', 'font-weight': '700', fill: color, stroke: '#ffffff',
+          'stroke-width': '4', 'paint-order': 'stroke', 'stroke-linejoin': 'round', 'class': 'rp-oculta' }, txt));
       }
     };
     return g;
