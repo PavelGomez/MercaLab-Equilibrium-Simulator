@@ -531,7 +531,8 @@ describe('andamiaje: explicar, no solo calcular', () => {
       const mc = t.$('miniCaso');
       assert.equal(mc.open, false);
       assert.match(mc.querySelector('summary').textContent, /^Mini caso de la historia económica de Chile: El cobre cambió de precio/);
-      assert.match(texto(t, 'miniCasoPorVerificar'), /^Relato por verificar/);
+      assert.equal(t.$('miniCasoPorVerificar'), null);
+      assert.doesNotMatch(texto(t, 'miniCaso'), /por verificar/);
       const dts = [...t.$('analisisMiniCaso').children].filter((x) => x.tagName === 'DT').map((x) => x.textContent);
       assert.deepEqual(dts, ['Lo que se observa', 'El modelo que elegimos, y por qué', 'Leer los hechos con el modelo',
         'Los efectos, eslabón por eslabón', 'La narración completa', 'Los límites del modelo']);
@@ -557,8 +558,11 @@ describe('andamiaje: explicar, no solo calcular', () => {
 
   test('ciclo 12: la escena va antes del análisis, y el análisis pregunta en cada parte', async () => {
     const t = await abrirTrayectoria({ silenciar: true, ahora: '2027-06-15T10:00:00-04:00', previo: CON_CODIGO });
+    // Un mini caso sin revisar lleva el aviso antes de la escena.
+    t.window.MercaLabAndamiaje.CICLOS[12].mini_caso.estado = 'por_verificar';
     try {
       ciclo(t, 12).click();
+      assert.match(texto(t, 'miniCasoPorVerificar'), /^Relato por verificar/);
       const orden = ['miniCasoPorVerificar', 'esquemaEscena', 'vocesEscena', 'decisionEscena', 'respuestasEscena', 'analisisMiniCaso'].map((id) => t.$(id));
       for (let i = 1; i < orden.length; i++) assert.ok(orden[i - 1].compareDocumentPosition(orden[i]) & t.window.Node.DOCUMENT_POSITION_FOLLOWING);
       assert.equal(t.$('fichaEscena').querySelectorAll('dt').length, 5);

@@ -33,7 +33,8 @@
  *     21-12-2026): ficha, voces, decisión, esquema de antes y después, y tres
  *     respuestas que distinguen opinar, describir y razonar. Los personajes son
  *     imaginados y la página lo dice; `observa` separa lo documentado.
- *   - El estado sigue «por_verificar» hasta que el profesor lo cambie.
+ *   - El estado lo cambia el profesor: el 22-12-2026 dio por revisados los
+ *     trece mini casos. Uno nuevo parte «por_verificar» y la página lo avisa.
  *
  * UMD: window.MercaLabAndamiaje en el navegador y module.exports en Node.
  */
@@ -121,7 +122,7 @@
       mini_caso: {
         titulo: 'El oro estaba en California. ¿Por qué sembrar más trigo en Chile?',
         epoca: '1848 a 1855, aproximadamente',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: null,
         fuentes: {
           BAU: {
@@ -256,7 +257,7 @@
       mini_caso: {
         titulo: '¿A quién le toca quedarse sin luz?',
         epoca: '1998 y 1999',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: null,
         fuentes: {
           GON20: { autor: 'González, M. I.',
@@ -377,7 +378,7 @@
       mini_caso: {
         titulo: 'Los salmones que no volvieron',
         epoca: 'desde la década de 1970',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: 'la oferta, a la derecha',
         fuentes: {
           FAO: {
@@ -498,7 +499,7 @@
       mini_caso: {
         titulo: 'El cobre cambió de precio antes de que la mina estuviera lista',
         epoca: '2007 a 2011',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: 'la demanda, a la derecha',
         fuentes: {
           AA11: { autor: 'Anglo American',
@@ -658,7 +659,7 @@
       mini_caso: {
         titulo: 'El barco llegó durante el Mundial. ¿Llegaron los televisores a tiempo?',
         epoca: '1962',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: 'la demanda, a la derecha',
         fuentes: {
           RET22: { autor: 'Retamal N., P.',
@@ -809,7 +810,7 @@
       mini_caso: {
         titulo: '¿Un asiento más vendido significa un pasajero nuevo?',
         epoca: '2017 y 2018',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: null,
         fuentes: {
           DGAC: {
@@ -928,7 +929,7 @@
       mini_caso: {
         titulo: '¿Hasta dónde llega un flete más barato?',
         epoca: 'Caldera y Copiapó, 1851',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: null,
         fuentes: {
           GAR: { autor: 'García-Huidobro, C.',
@@ -1042,7 +1043,7 @@
       mini_caso: {
         titulo: '¿Por qué le importaría la frontera a quien vende carne chilena?',
         epoca: 'Santiago, octubre de 1905',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: 'demanda',
         fuentes: {
           RET23: { autor: 'Retamal N., P.',
@@ -1149,7 +1150,7 @@
       mini_caso: {
         titulo: '¿Quién alcanza a comprar cuando la regla reserva la harina?',
         epoca: 'Puente Alto, agosto de 1972',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: null,
         fuentes: {
           COF: {
@@ -1244,7 +1245,7 @@
       mini_caso: {
         titulo: '¿La mitad de qué arriendo?',
         epoca: 'Valparaíso y Santiago, verano de 1925',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: null,
         fuentes: {
           URB: { autor: 'Urbina Carrasco, M. X.',
@@ -1363,7 +1364,7 @@
       mini_caso: {
         titulo: 'La primera entrega',
         epoca: 'Santiago, 1905 a 1910',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: null,
         fuentes: {
           MUA: { autor: 'Muñoz Asenjo, M.',
@@ -1464,7 +1465,7 @@
       mini_caso: {
         titulo: 'La oficina San Antonio',
         epoca: 'Oficina San Antonio, pampa de Tarapacá, 1876',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: null,
         fuentes: {
           MCT: { autor: 'Biblioteca Nacional de Chile',
@@ -1578,7 +1579,7 @@
       mini_caso: {
         titulo: 'Las que cerraron y las que siguieron',
         epoca: 'Pampa salitrera, después de 1929',
-        estado: 'por_verificar',
+        estado: 'verificado',
         desplazamiento: null,
         fuentes: {
           MCI: { autor: 'Biblioteca Nacional de Chile',
@@ -1599,6 +1600,7 @@
         verificar: [
           { afirmacion: 'La aparición de los fertilizantes sintéticos ya reducía el consumo de salitre desde 1914, antes de la crisis de 1929.', respaldo: 'confirma', fuentes: ['MCI'] },
           { afirmacion: 'Tras la crisis, trabajadores de la pampa migraron a Coquimbo, Santiago y Valparaíso, donde tampoco encontraron trabajo.', respaldo: 'confirma', fuentes: ['MCC'], nota: 'Sustituye a «Las familias de las oficinas que cerraban partían a otras ciudades»: la fuente habla de trabajadores.' },
+          { afirmacion: 'Después de la crisis de 1929 la industria del salitre no recuperó sus niveles de producción y venta.', respaldo: 'confirma', fuentes: ['MCC'], nota: 'Sustituye a una frase del relato sobre crédito, pedidos y bodegas que no tenía fuente.' },
           { afirmacion: 'Después de la crisis de 1929 algunas oficinas salitreras cerraron.', respaldo: 'confirma', fuentes: ['MCC'] },
           { afirmacion: 'Otras oficinas siguieron funcionando.', respaldo: 'confirma', fuentes: ['MCC'] },
           { afirmacion: 'Las oficinas que cerraron eran las que no cubrían sus costos variables.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente no trae las cuentas de cada oficina. Es una hipótesis que habría que probar con sus libros.' },
@@ -1608,7 +1610,7 @@
         ],
         relato: [
           'Durante décadas, el norte de Chile vivió del salitre. Alrededor de cada oficina creció un pueblo: casas, escuela, pulpería, a veces un teatro. La gente nace, trabaja y se casa ahí. Todo depende de que en otros países alguien siga comprando el fertilizante. Desde hace años hay un competidor, el fertilizante sintético, que se fabrica sin desierto y sin caliche.',
-          'Entonces llega la crisis de 1929. Los compradores se quedan sin crédito, los pedidos se atrasan y los sacos se acumulan en las bodegas. Algunas oficinas apagan las máquinas y otras siguen funcionando. Quienes trabajaban en las que cierran juntan lo que pueden cargar y parten a buscar trabajo a Coquimbo, Santiago o Valparaíso. Allá tampoco lo encuentran.',
+          'Entonces llega la crisis de 1929. La producción y las ventas de salitre caen, y no se recuperan. Algunas oficinas apagan las máquinas y otras siguen funcionando. Quienes trabajaban en las que cierran juntan lo que pueden cargar y parten a buscar trabajo a Coquimbo, Santiago o Valparaíso. Allá tampoco lo encuentran.',
           'Julián administra una oficina que todavía funciona. Este mes las ventas no cubrieron todos los costos, y el anterior tampoco. Pero no todos sus pagos son iguales. Los jornales y el combustible se pagan solo si se trabaja. Otros compromisos los firmó el año pasado y corren hasta que venza el contrato, con las máquinas encendidas o apagadas.',
           'Desde la ventana ve el campamento. Tiene una carta de los dueños sobre la mesa que pide una respuesta en una línea: ¿seguimos o cerramos?',
         ],
