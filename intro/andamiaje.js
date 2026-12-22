@@ -271,7 +271,7 @@
             titulo: 'Racionamiento eléctrico: Causas y posibles soluciones',
             url: 'https://static.cepchile.cl/uploads/cepchile/2022/09/pder_006_1999_05_n209.pdf#page=2',
             apa: 'Bernstein Letelier, J. S. (1999, mayo). Racionamiento eléctrico: Causas y posibles soluciones (Puntos de Referencia n.º 209). Centro de Estudios Públicos.',
-            localizador: 'P. 2, inicio del racionamiento y coordinación de cortes rotativos.',
+            localizador: 'P. 2, inicio del racionamiento, coordinación de cortes rotativos y fallas de San Isidro y Nehuenco.',
           },
           IPS: {
             autor: 'Corresponsal de IPS',
@@ -296,16 +296,16 @@
           { afirmacion: 'La central térmica Nehuenco estuvo fuera de servicio por un período largo.', respaldo: 'confirma', fuentes: ['dgs_2000'] },
           { afirmacion: 'Los cortes de luz comenzaron en noviembre de 1998 y al principio hubo descoordinación.', respaldo: 'confirma', fuentes: ['BER'] },
           { afirmacion: 'Hubo cortes rotativos en distintos puntos de la red. En Santiago se programaron interrupciones cuya duración cambió durante abril de 1999.', respaldo: 'confirma', fuentes: ['BER', 'IPS'], nota: 'Dictamen del profesor (18-12-2026), n.º 2: precisar la regla. Sustituye a «Los cortes se organizaron por sector y por horario, según un calendario», que no tenía fuente.' },
-          { afirmacion: 'A fines de marzo de 1999 volvió a fallar la central Nehuenco.', respaldo: 'parcial', fuentes: ['dgs_2000'], nota: 'El texto del profesor lo afirma y se conserva. Díaz, Galetovic y Soto documentan una falla prolongada de Nehuenco, sin esa fecha; el artículo de IPS del 27 de abril de 1999 no menciona Nehuenco. Falta una fuente para la fecha.' },
+          { afirmacion: 'A fines de marzo de 1999 volvió a fallar la central Nehuenco.', respaldo: 'confirma', fuentes: ['BER'], nota: 'Bernstein (p. 2) la fecha el 31 de marzo y dice que obligó nuevamente a racionar. Antes figuraba como parcial, sin fuente para la fecha.' },
+          { afirmacion: 'La puesta en servicio de Nehuenco se atrasó durante 1998. Los cortes de noviembre comenzaron con la falla repentina de otra central, San Isidro.', respaldo: 'confirma', fuentes: ['BER'], nota: 'Bernstein, p. 2. El suministro se normalizó entre diciembre y parte de marzo, hasta la falla de Nehuenco.' },
           { afirmacion: 'Los precios no subieron lo suficiente: usuarios y empresas pagaban por la electricidad mucho menos que su costo de oportunidad en la escasez.', respaldo: 'confirma', fuentes: ['dgs_2000'] },
           { afirmacion: 'Hay economistas que sostienen que los cortes se podrían haber evitado con un mejor manejo del agua embalsada y precios más flexibles.', respaldo: 'confirma', fuentes: ['dgs_2000'] },
         ],
         abiertas: [
           'Que todas las comunas conocieran un calendario uniforme de cortes: las fuentes permiten reconstruir la rotación y la programación, no un calendario nacional.',
-          'La fecha de la segunda falla de Nehuenco (fines de marzo de 1999).',
         ],
         relato: [
-          'Buena parte de la electricidad del centro de Chile se genera con agua, y una parte importante de esa agua está guardada en embalses. En 1998 casi no llueve. La sequía es la peor del siglo, y además la central térmica Nehuenco pasa un período largo fuera de servicio. Se puede producir menos electricidad, pero en las casas y en los negocios nadie nota nada todavía: la cuenta sigue llegando con una tarifa parecida.',
+          'Buena parte de la electricidad del centro de Chile se genera con agua, y una parte importante de esa agua está guardada en embalses. En 1998 casi no llueve. La sequía es la peor del siglo, y además se atrasa la puesta en servicio de una central térmica nueva, Nehuenco. Se puede producir menos electricidad, pero en las casas y en los negocios nadie nota nada todavía: la cuenta sigue llegando con una tarifa parecida. El sistema trabaja tan al límite que basta con que falle una central. En noviembre falla San Isidro.',
           'En noviembre de 1998 comenzaron los cortes de luz. Al principio hubo descoordinación. Después se organizaron turnos en distintos puntos de la red. A fines de marzo de 1999 volvió a fallar la central Nehuenco y, en abril, en Santiago se alargaron los cortes programados.',
           'Marcela trabaja en la empresa que reparte la electricidad y tiene que armar los turnos de la semana. Sobre un plano de la ciudad, cada sector es un color. En uno de ellos está la panadería de Norma, que acaba de meter el pan al horno eléctrico. En la misma cuadra hay una casa donde a esa hora no hay nadie. A las dos les cortan la luz durante el mismo tiempo.',
         ],
@@ -329,7 +329,7 @@
             razonar: 'Había menos electricidad de la que se quería usar con esa tarifa. Los turnos repartieron el tiempo sin luz, pero no el daño, porque una hora no vale lo mismo para todos.' },
         },
         analisis: {
-          observa: 'Están documentadas la sequía, la falla prolongada de una central, los cortes por turnos y su cambio de duración en abril de 1999. También, que la tarifa no subió lo suficiente. Que los turnos fueran injustos es una opinión, y depende del criterio de cada uno. No sabemos cuánto perdió cada hogar o negocio. Marcela, Norma y el vecino son imaginados.',
+          observa: 'Están documentadas la sequía, el atraso de una central, las fallas de San Isidro y de Nehuenco, los cortes por turnos y su cambio de duración en abril de 1999. También, que la tarifa no subió lo suficiente. Que los turnos fueran injustos es una opinión, y depende del criterio de cada uno. No sabemos cuánto perdió cada hogar o negocio. Marcela, Norma y el vecino son imaginados.',
           modelo: 'Un mercado con oferta fija en el corto plazo (la electricidad que se puede generar) y una demanda con pendiente negativa. Lo elegimos porque obliga a separar dos cosas: cuánta energía hay disponible y qué regla decide quién debe ajustar su consumo. Una explicación basada solo en la sequía respondería lo primero y dejaría lo segundo sin explicar.',
           lectura: {
             cambio: 'La sequía, y la falla de una central, reducen la electricidad que se puede generar.',
