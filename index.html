@@ -703,6 +703,14 @@ hr.sep {
    donde el panel lo permite: la opción elegida se lee completa. */
 .lab-campos .abcd-group.lab-largo { grid-column:1 / -1; }
 .lab-campos select, .lab-campos input[type=number] { min-height:40px; }
+/* Safari ignora el alto de un menú con su aspecto propio: se dibuja aquí, con
+   su flecha, para que quede a la par de los campos numéricos. */
+.lab-campos select {
+  -webkit-appearance:none; appearance:none; padding-right:20px;
+  background-color:#fff;
+  background-image:linear-gradient(45deg, transparent 50%, var(--navy) 50%), linear-gradient(135deg, var(--navy) 50%, transparent 50%);
+  background-position:right 10px center, right 5px center; background-size:5px 5px; background-repeat:no-repeat;
+}
 .abcd-grid.lab-campos.lab-anchos { grid-template-columns:repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
 @media (min-width: 1101px) {
   .lab-campos select { font-size:14px; }

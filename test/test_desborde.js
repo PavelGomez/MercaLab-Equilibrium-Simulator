@@ -116,6 +116,12 @@ describe('desborde · MercaLab', () => {
     assert.ok(r.some((x) => declara(x, 'display', 'none\\s*!important')));
   });
 
+  test('los menús de los laboratorios respetan el alto de los campos en Safari', () => {
+    const r = conSelector(reglas.filter((x) => !x.media), '.lab-campos select');
+    assert.ok(r.some((x) => declara(x, 'min-height', '40px')));
+    assert.ok(r.some((x) => declara(x, '-webkit-appearance', 'none')), 'con su aspecto propio, Safari ignora el alto');
+  });
+
   test('en escritorio los paneles tampoco pasan del ancho de la pantalla', () => {
     const siempre = reglas.filter((r) => !r.media);
     for (const sel of ['.grid > *', '#comercio .grid > *', '.abcd-grid > *']) {
