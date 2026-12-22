@@ -68,6 +68,15 @@ notas III-B v1.1.
   separan y un trazo fino los une a su punto. Los valores no cambian.
 - **«¿A quién le cobra la ley?»**: las curvas atravesaban los rótulos Pc y Pp.
   Ahora van en el lugar libre más cercano, unidos a su punto.
+- **Campos que no correspondían**: en Precios regulados, Externalidades y
+  Comercio se veían campos que la opción elegida debía ocultar (por ejemplo,
+  la sanción a la reventa sin haber reventa). Ahora solo aparecen los que se
+  usan.
+- **Menús**: la opción elegida se lee completa. Dos opciones de Comercio se
+  acortan: «arancel, por unidad» e «impuesto a exportar».
+- **Montos de miles en los gráficos**: el rótulo «Pd(Qo)» se cortaba y tapaba el
+  título del eje. Las cantidades del gráfico de arancel y los montos de ingreso
+  total en teléfono tampoco se enciman.
 - **Ventanas de más de 1440 px**: el menú, la barra superior y el cierre
   empiezan donde empieza el contenido.
 - **Oferta en esos gráficos y en el simulador**: antes, al llegar al borde

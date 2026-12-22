@@ -74,6 +74,18 @@ describe('rótulos del gráfico de impuestos y subsidios', () => {
     assert.equal(casos.size, 4 * MERCADOS.length * 4);
   });
 
+  test('precio regulado en miles: ningún rótulo se sale ni tapa el título del eje', () => {
+    const v = { preg_A: 10000, preg_B: 0.5, preg_C: -1500, preg_D: 0.75, preg_Preg: 5000 };
+    ml.document.querySelectorAll('input[name="pregType"]').forEach((x) => { x.checked = x.value === 'max'; });
+    Object.keys(v).forEach((k) => poner(k, v[k]));
+    ml.document.getElementById('preg_Preg').dispatchEvent(new ml.window.Event('input', { bubbles: true }));
+    const svg = ml.document.getElementById('pregChart');
+    const c = cajas(svg);
+    assert.ok(c.some((x) => x.texto === 'Pd(Qo)=15.500'), c.map((x) => x.texto).join(' · '));
+    for (const x of c) assert.ok(x.x0 >= 20 && x.x1 <= 760, x.texto + ' se sale');
+    assert.deepEqual(encimados(svg), []);
+  });
+
   test('la oferta no sube en vertical por el borde derecho', () => {
     poner('imp_A', 58); poner('imp_B', 1); poner('imp_C', -6); poner('imp_D', 3); poner('imp_amount', 2);
     ml.document.getElementById('imp_amount').dispatchEvent(new ml.window.Event('input', { bubbles: true }));

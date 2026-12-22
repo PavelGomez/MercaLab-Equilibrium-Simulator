@@ -111,6 +111,11 @@ describe('desborde · MercaLab', () => {
     assert.deepEqual(cuadriculasSinMinimo(reglas, ml.document), []);
   });
 
+  test('lo que el código oculta no se ve, aunque su clase declare display', () => {
+    const r = conSelector(reglas.filter((x) => !x.media), '[hidden]');
+    assert.ok(r.some((x) => declara(x, 'display', 'none\\s*!important')));
+  });
+
   test('en escritorio los paneles tampoco pasan del ancho de la pantalla', () => {
     const siempre = reglas.filter((r) => !r.media);
     for (const sel of ['.grid > *', '#comercio .grid > *', '.abcd-grid > *']) {
