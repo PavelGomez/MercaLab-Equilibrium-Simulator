@@ -1,7 +1,7 @@
 {
   "schema": "mercalab-intro-casos/1.0",
-  "actualizado_en": "2026-12-19",
-  "nota": "Datos de los Ciclos 1 a 6 tomados del Anexo A del encargo v1.1 (17-12-2026), que trae cada cifra con su fuente y fecha; verificado_en es la fecha de ese encargo. fecha_dato: a qué fecha o período corresponde la cifra. url: se completa con la página oficial cuando el profesor la entregue; nunca se inventa. Los registros por verificar pueden traer descripción, fuente y url: la Trayectoria los muestra como «dato por actualizar», con el enlace y sin cifra. Solo se muestran en la Trayectoria los registros con estado «verificado» y un valor.",
+  "actualizado_en": "2026-12-21",
+  "nota": "Datos de los Ciclos 1 a 6 tomados del Anexo A del encargo v1.1 (17-12-2026), que trae cada cifra con su fuente y fecha; verificado_en es la fecha de ese encargo. fecha_dato: a qué fecha o período corresponde la cifra. url: se completa con la página oficial cuando el profesor la entregue; nunca se inventa. Datos de los Ciclos 7 a 13 leídos el 21-12-2026 en el documento oficial que cita cada registro. Los registros por verificar pueden traer descripción, fuente y url: la Trayectoria los muestra como «dato por actualizar», con el enlace y sin cifra. Solo se muestran en la Trayectoria los registros con estado «verificado» y un valor.",
   "ciclos": [
     {
       "ciclo": 1,
@@ -125,133 +125,133 @@
       "titulo": "Ventaja absoluta y comparativa",
       "organizacion": "«Dos Valles», exportadora de fruta (caso ficticio)",
       "dato": {
-        "descripcion": "Boletín de fruta de ODEPA de abril de 2025: parte de las cerezas exportadas entre septiembre de 2024 y marzo de 2025 que tuvo como destino China.",
-        "valor": null,
-        "unidad": "",
-        "fuente": "ODEPA, Boletín de fruta, abril de 2025",
-        "url": "https://www.odepa.gob.cl/publicaciones/boletines/boletin-de-fruta-abril-2025",
-        "fecha_dato": null,
-        "publicado_en": null,
-        "verificado_en": null
+        "descripcion": "Parte de las cerezas chilenas exportadas que tuvo como destino China en la temporada 2025/26 (septiembre de 2025 a marzo de 2026). En la temporada anterior fue el 91 %.",
+        "valor": 87,
+        "unidad": "% del valor y del volumen exportado de cerezas",
+        "fuente": "ODEPA, Boletín de fruta, abril de 2026",
+        "url": "https://www.odepa.gob.cl/publicaciones/boletines/boletin-de-fruta-abril-2026",
+        "fecha_dato": "2026-03",
+        "publicado_en": "2026-05-05",
+        "verificado_en": "2026-12-21"
       },
-      "actualizar": "Revisar el boletín y registrar por separado la participación en valor y en volumen, con su período. Son dos medidas distintas.",
+      "actualizar": "Reemplazar por el boletín de ODEPA que cierre la temporada 2026/27, si ya está publicado. Valor y volumen son dos medidas distintas: en esta temporada coinciden.",
       "laboratorio": "ventaja",
       "calibracion": null,
-      "estado": "por_verificar"
+      "estado": "verificado"
     },
     {
       "ciclo": 8,
       "titulo": "Comercio internacional y aranceles",
       "organizacion": "Importadora de bicicletas de Valparaíso (caso ficticio)",
       "dato": {
-        "descripcion": "Arancel general de Chile según el Informe Comercial 2025 de la SUBREI. La tasa general no acredita la preferencia de una partida en particular.",
-        "valor": null,
-        "unidad": "",
+        "descripcion": "Arancel general que paga una mercancía al ingresar a Chile, vigente desde 2003. Los acuerdos comerciales lo reducen para muchos productos: en 2025, el 75,2 % de las importaciones ingresó con alguno de ellos. La tasa general no dice qué paga un producto en particular.",
+        "valor": 6,
+        "unidad": "% de arancel general",
         "fuente": "SUBREI, Informe Comercial, enero a diciembre de 2025, p. 45",
         "url": "https://www.subrei.gob.cl/docs/default-source/estudios-y-documentos/fichas/informe-comercial_enero_diciembre_2025.pdf#page=45",
-        "fecha_dato": null,
+        "fecha_dato": "2025",
         "publicado_en": null,
-        "verificado_en": null
+        "verificado_en": "2026-12-21"
       },
-      "actualizar": "Revisar la tasa general y su fecha en la p. 45. No usarla como prueba de origen preferente.",
+      "actualizar": "Revisar el informe comercial más reciente de la SUBREI. No usar la tasa general como prueba de origen preferente.",
       "laboratorio": "comercio",
       "calibracion": null,
-      "estado": "por_verificar"
+      "estado": "verificado"
     },
     {
       "ciclo": 9,
       "titulo": "Impuestos a la exportación, cuotas, sobretasas",
       "organizacion": "Siderúrgica, fabricante de bolas y minera (caso ficticio)",
       "dato": {
-        "descripcion": "Dos medidas provisionales de 2024 sobre productos de origen chino: una para bolas convencionales de molienda y otra para las barras con que se fabrican. Son productos distintos y sus tasas no se suman. Segunda fuente: Diario Oficial del 20-04-2024, barras.",
-        "valor": null,
-        "unidad": "",
-        "fuente": "Ley Chile (BCN), norma 1202817, versión del 20-04-2024, bolas de molienda",
-        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1202817&idParte=10497585&idVersion=2024-04-20",
-        "fecha_dato": null,
+        "descripcion": "Derecho antidumping provisional de abril de 2024 a las bolas de acero convencionales para molienda, de menos de 4 pulgadas, originarias de China. Las barras con que se fabrican tuvieron otro, de 24,9 %. Son productos distintos y sus tasas no se suman. Eran medidas provisionales, de seis meses como máximo desde el 27 de marzo de 2024: no muestran lo que rige hoy. En septiembre de 2024 se comunicó el término de la investigación sobre las barras, sin recomendar medidas.",
+        "valor": 33.5,
+        "unidad": "% sobre las bolas de acero para molienda",
+        "fuente": "Ministerio de Hacienda, decreto exento 161, Diario Oficial del 20-04-2024",
+        "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2024/04/20/43831-B/01/2483438.pdf",
+        "fecha_dato": "2024-04-20",
         "publicado_en": null,
-        "verificado_en": null
+        "verificado_en": "2026-12-21"
       },
-      "actualizar": "Verificar cada tasa por el título del producto: en las claves de la guía, «barra» enlaza a las bolas y «bola» enlaza a las barras (https://www.diariooficial.interior.gob.cl/publicaciones/2024/04/20/43831-B/01/2483439.pdf#page=2). No atribuirles vigencia actual.",
+      "actualizar": "Dato histórico: no necesita actualización. Barras: decreto exento 162 (https://www.diariooficial.interior.gob.cl/publicaciones/2024/04/20/43831-B/01/2483439.pdf). Término de la investigación sobre las barras: Diario Oficial del 03-09-2024 (https://www.diariooficial.interior.gob.cl/publicaciones/2024/09/03/43941/01/2539676.pdf). No atribuirles vigencia actual.",
       "laboratorio": "comercio",
       "calibracion": null,
-      "estado": "por_verificar"
+      "estado": "verificado"
     },
     {
       "ciclo": 10,
       "titulo": "Precios regulados, mercado negro, impuestos y subsidios",
       "organizacion": "Una pyme y su embotelladora (caso ficticio)",
       "dato": {
-        "descripcion": "Dos reglas distintas: el ingreso mínimo mensual que informa la Dirección del Trabajo y el impuesto adicional a las bebidas que explica el SII. El ingreso mínimo es mensual y no equivale al pago por jornada del ejercicio. Segunda fuente: SII, bebidas con alto contenido de azúcar.",
-        "valor": null,
-        "unidad": "",
-        "fuente": "Dirección del Trabajo, ingreso mínimo mensual",
-        "url": "https://www.dt.gob.cl/portal/1626/w3-article-60141.html",
-        "fecha_dato": null,
-        "publicado_en": null,
-        "verificado_en": null
+        "descripcion": "Ingreso mínimo mensual para trabajadores mayores de 18 y de hasta 65 años, vigente desde el 1 de mayo de 2026. Es mensual y no equivale al pago por jornada del ejercicio. La otra regla del caso es el impuesto adicional a las bebidas analcohólicas: 18 % si tienen más de 15 gramos de azúcares por cada 240 mililitros y 10 % en los demás casos, según el SII. Ese porcentaje no es el impuesto por caja del ejercicio.",
+        "valor": 553553,
+        "unidad": "pesos al mes",
+        "fuente": "Dirección del Trabajo, ingreso mínimo mensual (Ley 21.830)",
+        "url": "https://www.dt.gob.cl/portal/1628/w3-article-60141.html",
+        "fecha_dato": "2026-05-01",
+        "publicado_en": "2026-06-22",
+        "verificado_en": "2026-12-21"
       },
-      "actualizar": "Registrar monto y fecha de vigencia del ingreso mínimo. Revisar en el SII a qué bebidas alcanza la tasa adicional (https://www.sii.cl/preguntas_frecuentes/impuestos_mensuales/001_130_1250.htm). No convertir ese porcentaje en la cuña del ejercicio.",
+      "actualizar": "Reemplazar por el ingreso mínimo reajustado desde el 1 de enero de 2027 (decreto a más tardar el 15 de enero de 2027), igual que en el Ciclo 1. Impuesto a las bebidas: SII, página actualizada el 16-06-2025 (https://www.sii.cl/preguntas_frecuentes/impuestos_mensuales/001_130_1250.htm).",
       "laboratorio": "intervenciones",
       "calibracion": null,
-      "estado": "por_verificar"
+      "estado": "verificado"
     },
     {
       "ciclo": 11,
       "titulo": "Externalidades y bienes públicos",
       "organizacion": "Una generadora y tres locales comerciales (caso ficticio)",
       "dato": {
-        "descripcion": "Impuesto anual a las emisiones de fuentes fijas: material particulado, óxidos de nitrógeno, dióxido de azufre y dióxido de carbono, según las condiciones que describe el Ministerio del Medio Ambiente. Es una descripción institucional: no mide el daño por unidad del ejercicio, que es inventado.",
-        "valor": null,
-        "unidad": "",
+        "descripcion": "Impuesto anual a las emisiones de dióxido de carbono de fuentes fijas. Alcanza a los establecimientos que emiten 25.000 toneladas o más de CO₂ al año, o 100 toneladas o más de material particulado. Es la tasa que fija la ley: no mide el daño por unidad del ejercicio, que es inventado. La página no trae fecha; se consultó en diciembre de 2026.",
+        "valor": 5,
+        "unidad": "dólares por tonelada de CO₂",
         "fuente": "Ministerio del Medio Ambiente, preguntas frecuentes de economía ambiental",
         "url": "https://mma.gob.cl/contacto/preguntas-frecuentes/economia-ambiental/",
-        "fecha_dato": null,
+        "fecha_dato": "2026-12",
         "publicado_en": null,
-        "verificado_en": null
+        "verificado_en": "2026-12-21"
       },
-      "actualizar": "Registrar qué fuentes quedan afectas, los umbrales y el año de la tasa. No usar la tasa como si fuera el daño marginal del ejercicio.",
+      "actualizar": "Comprobar antes de la clase que la página mantiene la tasa y los umbrales. No usar la tasa como si fuera el daño marginal del ejercicio.",
       "laboratorio": "externalidades",
       "calibracion": null,
-      "estado": "por_verificar"
+      "estado": "verificado"
     },
     {
       "ciclo": 12,
       "titulo": "Producción y costos",
       "organizacion": "Viña El Parrón (caso ficticio)",
       "dato": {
-        "descripcion": "Producción de vino declarada en la cosecha 2024, según el informe del SAG. Es un total del país en litros: no dice cuánto agrega una jornada de cosecha.",
-        "valor": null,
-        "unidad": "",
-        "fuente": "Servicio Agrícola y Ganadero (SAG), Informe Final Cosecha 2024",
-        "url": "https://www.sag.gob.cl/sites/default/files/Informe%20Final%20Cosecha%202024.pdf#page=3",
-        "fecha_dato": null,
-        "publicado_en": null,
-        "verificado_en": null
+        "descripcion": "Producción total de vino declarada en 2026, un 13,2 % más que el año anterior. No incluye el vino para pisco. Es un total del país: no dice cuánto agrega una jornada de cosecha.",
+        "valor": 949476173,
+        "unidad": "litros",
+        "fuente": "Servicio Agrícola y Ganadero (SAG), Informe Final, Producción de Vinos 2026, p. 3",
+        "url": "https://www.sag.gob.cl/sites/default/files/Informe%20Cosecha%202026.pdf#page=3",
+        "fecha_dato": "2026",
+        "publicado_en": "2026-08-12",
+        "verificado_en": "2026-12-21"
       },
-      "actualizar": "Registrar los litros declarados, el año y la variación anual con su base. No usar el dato como producto marginal ni como rendimiento por jornada.",
+      "actualizar": "El informe de 2027 se publicará después del ciclo: este es el último disponible. No usar el dato como producto marginal ni como rendimiento por jornada.",
       "laboratorio": "empresa",
       "calibracion": null,
-      "estado": "por_verificar"
+      "estado": "verificado"
     },
     {
       "ciclo": 13,
       "titulo": "Costo económico, cierre y salida",
       "organizacion": "Una panadería familiar (caso ficticio)",
       "dato": {
-        "descripcion": "Hogares que informaron gasto en pan en la IX Encuesta de Presupuestos Familiares, octubre de 2021 a septiembre de 2022. Mide cuántos hogares compran, no cuánto gana una panadería.",
-        "valor": null,
-        "unidad": "",
-        "fuente": "INE, IX Encuesta de Presupuestos Familiares",
+        "descripcion": "Hogares que informaron gasto en algún tipo de pan, entre octubre de 2021 y septiembre de 2022. Son hogares urbanos de las capitales regionales y sus zonas conurbadas. Mide cuántos hogares compran, no cuánto gana una panadería.",
+        "valor": 93.3,
+        "unidad": "% de los hogares",
+        "fuente": "INE, IX Encuesta de Presupuestos Familiares, principales resultados, p. 24",
         "url": "https://www.ine.gob.cl/docs/default-source/encuesta-de-presupuestos-familiares/publicaciones-y-anuarios/ix-epf-%28octubre-2021---septiembre-2022%29/presentacion-de-resultados-ix-epf.pdf#page=24",
-        "fecha_dato": null,
+        "fecha_dato": "2022",
         "publicado_en": null,
-        "verificado_en": null
+        "verificado_en": "2026-12-21"
       },
-      "actualizar": "Registrar la proporción de hogares, el período y la población estudiada. No leerla como participación en el gasto ni como resultado de un negocio.",
+      "actualizar": "Revisar si el INE publicó una encuesta más reciente. No leerla como participación en el gasto ni como resultado de un negocio.",
       "laboratorio": "empresa",
       "calibracion": null,
-      "estado": "por_verificar"
+      "estado": "verificado"
     }
   ]
 }

@@ -35,10 +35,10 @@ for (const k of NUEVAS) {
       try {
         t.document.querySelector(`#listaCiclos button[data-ciclo="${k}"]`).click();
         assert.equal(texto('tCiclo'), `Ciclo ${k} · ${r.titulo}`);
-        // 1 · Situación: contexto sin cifras y andamiaje; el dato va por actualizar.
-        assert.equal(t.$('datoCaso'), null);
-        assert.match(texto('datoPendiente'), /^Dato chileno: por actualizar/);
-        assert.ok(t.$('datoPendiente').querySelector('a').href.startsWith('https://'));
+        // 1 · Situación: dato chileno con cifra, fuente y enlace, y andamiaje.
+        assert.equal(t.$('datoPendiente'), null);
+        assert.match(texto('datoCaso'), /^Dato chileno.*Fuente: .*Verificado el/);
+        assert.ok(t.$('datoCaso').querySelector('a').href.startsWith('https://'));
         assert.ok(t.$('competencia'));
         assert.doesNotMatch(t.document.body.textContent, /Forma B|salida espejo/i, 'el recordatorio solo sale después de exportar');
         t.clic('btnLei');
