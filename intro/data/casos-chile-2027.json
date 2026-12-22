@@ -180,19 +180,19 @@
     {
       "ciclo": 10,
       "titulo": "Precios regulados, mercado negro, impuestos y subsidios",
-      "organizacion": "",
+      "organizacion": "Una pyme y su embotelladora (caso ficticio)",
       "dato": {
-        "descripcion": "",
+        "descripcion": "Dos reglas distintas: el ingreso mínimo mensual que informa la Dirección del Trabajo y el impuesto adicional a las bebidas que explica el SII. El ingreso mínimo es mensual y no equivale al pago por jornada del ejercicio. Segunda fuente: SII, bebidas con alto contenido de azúcar.",
         "valor": null,
         "unidad": "",
-        "fuente": "",
-        "url": "",
+        "fuente": "Dirección del Trabajo, ingreso mínimo mensual",
+        "url": "https://www.dt.gob.cl/portal/1626/w3-article-60141.html",
         "fecha_dato": null,
         "publicado_en": null,
         "verificado_en": null
       },
-      "actualizar": "El profesor entrega el dato verificado.",
-      "laboratorio": null,
+      "actualizar": "Registrar monto y fecha de vigencia del ingreso mínimo. Revisar en el SII a qué bebidas alcanza la tasa adicional (https://www.sii.cl/preguntas_frecuentes/impuestos_mensuales/001_130_1250.htm). No convertir ese porcentaje en la cuña del ejercicio.",
+      "laboratorio": "intervenciones",
       "calibracion": null,
       "estado": "por_verificar"
     },

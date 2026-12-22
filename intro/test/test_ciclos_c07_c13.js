@@ -27,6 +27,7 @@ const LISTAS = {
   7: ['x', [600, 800, 1000]],
   8: ['arancel_pct', [4, 6, 10]],
   9: ['t', [6, 10, 14]],
+  10: ['magnitud', [2, 4, 6]],
 };
 
 // Otra manera de llegar a cada número. Cada función recibe el parámetro.
@@ -49,6 +50,12 @@ const CUENTA = {
     const cuota = 40 - 2 * t, renta = 200 - 2 * (t - 10) ** 2;   // parábola de la renta, máxima en 10
     return { precio: 40 + t, qd: 60 - t, qo: 20 + t, cuota, renta, perdida_renta_nacional: t * t, perdida_renta_extranjera: t * t + renta,
       p_exportacion: 70, exportaciones: 20, fisco_exportacion: 200, perdida_exportacion: 100 };
+  },
+  10: (m) => {
+    // Desde 588 de bienestar, cada lado cede media cuña; la pérdida es el triángulo.
+    const bs = 588 - 0.75 * m * m, imp = 42 - 1.5 * m, sub = 42 + 1.5 * m;
+    return { contratos: 52, sin_contrato: 16, pc_imp: 16 + m / 2, pv_imp: 16 - m / 2, q_imp: imp, g_imp: m * imp, bs_imp: bs,
+      pc_sub: 16 - m / 2, pv_sub: 16 + m / 2, q_sub: sub, g_sub: -m * sub, bs_sub: bs, precio_reventa: 18, renta_reventa: 144, bs_reventa: 576 };
   },
 };
 

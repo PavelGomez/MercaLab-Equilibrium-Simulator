@@ -919,6 +919,90 @@
         ],
       },
     },
+    10: {
+      competencia: 'Al terminar este ciclo deberías poder distinguir lo que la gente quiere hacer de lo que logra hacer, decir quién paga un impuesto aunque lo entere otro y seguir el destino de cada peso cuando un precio está regulado.',
+      lectura: {
+        observa: 'Llegan más postulantes a una empresa pequeña. Su proveedor reclama por un impuesto que él declara. Son dos mercados distintos y dos reglas distintas.',
+        modelo: 'Dos curvas y una regla que separa precios o cantidades. Lo elegimos porque permite ver el lado corto del mercado y la distancia entre lo que paga uno y lo que recibe el otro.',
+        preguntas: [
+          '¿Querer trabajar es lo mismo que tener un contrato?',
+          '¿Quién decide cuántas unidades se transan cuando un precio está fijado por ley?',
+          '¿Qué separa el precio que paga el comprador del que recibe el vendedor?',
+          '¿Qué pasa con las unidades cuando no alcanzan para todos?',
+          '¿Qué documento mostraría un contrato y cuál solo una postulación?',
+        ],
+      },
+      contextos: {
+        contratos: 'Con un precio fijado por ley, las transacciones las decide el lado que quiere hacer menos. Busca cuál es aquí.',
+        sin_contrato: 'Esta diferencia junta dos cosas: puestos que ya no se piden y personas que antes no se ofrecían. Son razones distintas.',
+        pc_imp: 'El impuesto abre una distancia entre dos precios. La cantidad tiene que ser la misma para el comprador y para el vendedor.',
+        g_imp: 'El Estado cobra por cada caja que de verdad se vende con el impuesto, no por las que se vendían antes.',
+        pc_sub: 'El subsidio es la misma cuña con el signo contrario. Parte otra vez del mercado sin intervención.',
+        g_sub: 'Ahora el dinero sale del Estado. Al sumar el bienestar, esa salida también cuenta.',
+      },
+      mini_caso: {
+        titulo: '¿La mitad de qué arriendo?',
+        epoca: 'Valparaíso y Santiago, 1925',
+        estado: 'por_verificar',
+        desplazamiento: null,
+        fuentes: {
+          ESP: {
+            autor: 'Espinoza, V.',
+            fecha: '1988',
+            titulo: 'Para una historia de los pobres de la ciudad',
+            url: 'https://www.memoriachilena.gob.cl/archivos2/pdfs/MC0033320.pdf#page=85',
+            apa: 'Espinoza, V. (1988). Para una historia de los pobres de la ciudad. Ediciones SUR.',
+            localizador: 'Páginas 85 a 87 del archivo.',
+          },
+          CJA: {
+            autor: 'Camus, P., y Jaksic, F.',
+            fecha: '2020',
+            titulo: 'La extraordinaria sequía de 1924: Crisis socio-ecológica e irrupción del poder militar en Chile',
+            url: 'https://www.scielo.cl/scielo.php?lng=es&nrm=iso&pid=S0718-34022020000300397&script=sci_arttext&tlng=es',
+            apa: 'Camus, P., & Jaksic, F. (2020). La extraordinaria sequía de 1924: Crisis socio-ecológica e irrupción del poder militar en Chile. Revista de Geografía Norte Grande, (77), 397-416.',
+            localizador: 'Página 408.',
+          },
+          DEC: {
+            autor: 'Chile',
+            fecha: '1925',
+            titulo: 'Decreto Ley n.º 261, 19 de febrero de 1925',
+            url: 'https://archivoiinflacso.uy/uploads/r/archivo-historico-del-instituto-interamericano-del-nino-la-nina-y-adolescentes/9/a/d/9ad649aa560738ce3a02cdaa835e160c48a5b8b5a435ddb9d11df93fb19380f1/4285-d_CPN-4_Tomo1General.pdf#page=172',
+            apa: 'Chile. (1925, 19 de febrero). Decreto Ley n.º 261. En Antecedentes, actas y trabajos del Cuarto Congreso Panamericano del Niño (t. 1, pp. 179-182). Imprenta Cervantes.',
+            localizador: 'Artículos 1, 2 y 3.',
+          },
+        },
+        verificar: [
+          { afirmacion: 'En enero de 1925, la Liga de Arrendatarios de Valparaíso acordó pagar solo la mitad del alquiler mientras pedía una rebaja.', respaldo: 'confirma', fuentes: ['ESP', 'CJA'] },
+          { afirmacion: 'El Decreto Ley de febrero de 1925 fijó la rebaja a la mitad para las viviendas declaradas insalubres, sobre el arriendo de diciembre de 1924, con reglas distintas para las demás.', respaldo: 'confirma', fuentes: ['DEC'] },
+          { afirmacion: 'La norma redujo la cantidad de viviendas ofrecidas en arriendo.', respaldo: 'sin_fuente', fuentes: [], nota: 'Las fuentes revisadas no miden la oferta de viviendas. Es una hipótesis que habría que probar.' },
+        ],
+        abiertas: [
+          'Qué pasó con el número de piezas en arriendo y con los pagos fuera de contrato después de la norma.',
+        ],
+        relato: [
+          'Valparaíso, enero de 1925. La Liga de Arrendatarios pide una rebaja. Mientras espera la respuesta, acuerda pagar solo la mitad del alquiler.',
+          'Santiago, febrero del mismo año. Un decreto ley también habla de la mitad. Pero la regla vale para viviendas que la autoridad sanitaria declara insalubres, y la cuenta se hace sobre lo que se pagaba en diciembre de 1924. Para las demás hay otras reglas.',
+          'Imagina que arriendas una pieza y tu vecina arrienda otra. Las dos leyeron «la mitad» en el diario. ¿Qué tendrían que averiguar antes de llevar el dinero?',
+        ],
+        analisis: {
+          observa: 'Las fuentes documentan el acuerdo de la Liga y el texto de la norma. Las dos vecinas son un ejercicio.',
+          modelo: 'Un precio máximo que rige solo para una parte del mercado. Lo elegimos porque obliga a preguntar dos cosas antes de dibujar: a quién alcanza la regla y sobre qué base se calcula.',
+          lectura: {
+            cambio: 'Se fija un tope para algunas viviendas.',
+            componente: 'La regla de precio. Ninguna curva cambia por el solo decreto.',
+            direccion: 'Donde el tope queda bajo el precio que habría sin él, se quieren arrendar más piezas de las que se ofrecen.',
+            supuestos: 'Las piezas son comparables, la regla se cumple y nada más cambia (ceteris paribus).',
+          },
+          efectos: 'Quien conserva su pieza paga menos. Quien busca una puede no encontrarla. Que se ofrezcan menos piezas, o que aparezcan pagos aparte, depende de cuánto dure la regla y de cómo se fiscalice.',
+          narracion: 'La palabra «mitad» parece decirlo todo, pero falta la base y falta saber a quién alcanza. Si la pieza fue declarada insalubre, la cuenta parte del arriendo de diciembre. Si no, la norma dice otra cosa. Dos vecinas del mismo pasillo podrían tener respuestas distintas. Antes de calcular quién gana con un tope, hay que saber si el tope existe para ese contrato.',
+          limites: 'El decreto muestra una regla escrita, no su cumplimiento. Sin datos de arriendos y de piezas ofrecidas no se puede afirmar que faltaran viviendas por esta causa.',
+        },
+        docente: [
+          { titulo: 'Control histórico', texto: 'No confundir el acuerdo de la Liga con la norma. La rebaja a la mitad rige para viviendas insalubres y toma como base el arriendo del 1 de diciembre de 1924.', fuentes: ['ESP', 'DEC'] },
+          { titulo: 'Uso en clase', texto: 'Sirve para revisar el alcance de una regla antes de dibujarla. No reproduce las cuentas de las cajas ni de la pyme.', fuentes: ['CJA'] },
+        ],
+      },
+    },
   };
 
   return { FUENTE: FUENTE, FUENTES_CONSULTA: FUENTES_CONSULTA, METODO: METODO, PAUTA_NARRACION: PAUTA_NARRACION, AHORA_TU: AHORA_TU,

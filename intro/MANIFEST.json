@@ -139,8 +139,8 @@
       "disponible_desde": "2027-05-11",
       "titulo": "Precios regulados, mercado negro, impuestos y subsidios",
       "laboratorio": "Intervenciones",
-      "tab": null,
-      "estado": "borrador"
+      "tab": "intervenciones",
+      "estado": "publicada"
     },
     {
       "ciclo": 11,
@@ -199,6 +199,7 @@
     "test/test_eleccion.js",
     "test/test_formato.js",
     "test/test_hash_y_carga.js",
+    "test/test_intervenciones_ext.js",
     "test/test_modelo.js",
     "test/test_modelo_fundamentos.js",
     "test/test_navegacion.js",

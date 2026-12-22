@@ -180,6 +180,26 @@
     };
   }
 
+  // ── Ciclo 10 · Piso laboral, impuesto y subsidio ──────────────────────
+  // La magnitud es la cuña por caja. El subsidio parte otra vez del caso libre.
+  function ciclo10(p) {
+    var w = F(p.magnitud), a = F(90), b = F(3), c = F(-6), d = F(3), bd = b.mas(d), base = a.menos(c).entre(bd);
+    function con(t) {
+      var pc = base.mas(d.por(t).entre(bd)), pv = pc.menos(t), q = a.menos(b.por(pc)), g = t.por(q);
+      var ec = q.por(q).entre(b.por(2)), ep = q.por(q).entre(d.por(2));
+      return { pc: pc, pv: pv, q: q, g: g, bs: ec.mas(ep).mas(g) };
+    }
+    var i = con(w), s = con(w.neg());
+    var piso = F(24), contratos = F(100).menos(F(2).por(piso)), ofertas = F(20).mas(F(2).por(piso));
+    var techo = F(14), qo = c.mas(d.por(techo)), pn = a.menos(qo).entre(b), renta = pn.menos(techo).por(qo);
+    var ec = qo.por(qo).entre(b.por(2)), ep = qo.por(qo).entre(d.por(2));
+    return {
+      magnitud: w, contratos: contratos, sin_contrato: ofertas.menos(contratos),
+      pc_imp: i.pc, pv_imp: i.pv, q_imp: i.q, g_imp: i.g, bs_imp: i.bs, pc_sub: s.pc, pv_sub: s.pv, q_sub: s.q, g_sub: s.g, bs_sub: s.bs,
+      precio_reventa: pn, renta_reventa: renta, bs_reventa: ec.mas(ep).mas(renta),
+    };
+  }
+
   // Listas y orden de los índices: Anexo A. r = 5/2 se escribe 2.5 y F() lo
   // lee exacto.
   var INTRO_ROUTES = {
@@ -192,6 +212,7 @@
     7: { ciclo: 7, parametros: { listas: { x: [600, 800, 1000] }, orden: ['x'] }, derivar: ciclo7 },
     8: { ciclo: 8, parametros: { listas: { arancel_pct: [4, 6, 10] }, orden: ['arancel_pct'] }, derivar: ciclo8 },
     9: { ciclo: 9, parametros: { listas: { t: [6, 10, 14] }, orden: ['t'] }, derivar: ciclo9 },
+    10: { ciclo: 10, parametros: { listas: { magnitud: [2, 4, 6] }, orden: ['magnitud'] }, derivar: ciclo10 },
   };
 
   // ── Contenido de las rutas (§8.11, Anexos A y A2, Volumen II) ─────────
@@ -640,11 +661,62 @@
       reglas_presencia: { parametros: ['t', 'cuota', 'renta', 'sobretasa', 'precio mundial'], unidades: ['lote', 'peso', 'mil'] },
       alternativa: 'Haz una tabla con una fila por escenario: comercio libre, sobretasa y cuota. Anota precio, compras, producción e importaciones. Busca el precio al que la distancia entre las curvas es igual a la cuota. Después agrega una columna con quién recibe la diferencia de precio: el Estado, una empresa del país o una no residente. Anota esa suma en una sola columna.',
     },
+    10: {
+      id: 'c10-precios-regulados', semana: 11, fechas: { martes: '2027-05-18', miercoles: '2027-05-19' },
+      unidad: 4, rasgos_foco: ['B2', 'B3'], fuente_textos: fuente(11, 'U4-1'),
+      titulo: 'Precios regulados, mercado negro, impuestos y subsidios',
+      laboratorio: { tab: 'intervenciones', nombre: 'Intervenciones', resuelve_primero: false },
+      url_laboratorio: function (v) { return '#/intervenciones?panel=impuestos&a=90&b=3&c=-6&d=3&t=' + n(v.magnitud); },
+      url_laboratorio_2: function () { return '#/intervenciones?panel=precios&a=100&b=2&c=20&d=2&Preg=24&tipo=min&conoce=si&mercado=laboral'; },
+      laboratorio_2_texto: 'Abrir el piso del mercado laboral',
+      situacion_titulo: 'Dos precios para una botella',
+      situacion: 'La dueña de una pyme (caso ficticio) acaba de saber que subirá el pago mínimo por jornada y recibe más postulantes que antes. Quiere contarlos como contrataciones nuevas. Su proveedor, una embotelladora, tiene otro problema: dice que, como ella declara el impuesto a las bebidas, ella lo paga entero. ¿Qué documento y qué precio pedirías en cada reunión?',
+      nota_parametros: 'La magnitud del impuesto y del subsidio por caja es tu parámetro personal. Su valor y las curvas de los dos mercados aparecen en el paso 3, Formalización.',
+      prediccion: {
+        enunciado: '¿Suben las contrataciones si más personas quieren trabajar a un pago mínimo más alto? Y si cambia quién le entrega el impuesto al Estado, ¿cambia el precio que sale del bolsillo del comprador? Da dos razones, en tres líneas, y marca tu confianza.',
+        variables: [{ id: 'contrataciones', etiqueta: 'Contrataciones con un pago mínimo más alto', opciones: DIRECCION },
+          { id: 'precio_bolsillo', etiqueta: 'Precio de bolsillo si cambia quién entera el impuesto', opciones: DIRECCION }],
+      },
+      visibles: [vis('magnitud', 'Impuesto, o subsidio, por caja', 'miles de pesos por caja')],
+      fijos: [{ clave: 'ld', etiqueta: 'Jornadas que se piden: 100 − 2W, con piso W', valor: 24, unidad: 'miles de pesos por jornada' },
+        { clave: 'lo', etiqueta: 'Jornadas que se ofrecen: 20 + 2W, con el mismo piso', valor: 24, unidad: 'miles de pesos por jornada' },
+        { clave: 'a', etiqueta: 'Cajas: intercepto de la demanda (a)', valor: 90, unidad: 'cajas por semana' },
+        { clave: 'b', etiqueta: 'Cajas: pendiente de la demanda (b)', valor: 3, unidad: 'cajas por cada mil pesos' },
+        { clave: 'c', etiqueta: 'Cajas: intercepto de la oferta (c)', valor: -6, unidad: 'cajas por semana' },
+        { clave: 'd', etiqueta: 'Cajas: pendiente de la oferta (d)', valor: 3, unidad: 'cajas por cada mil pesos' }],
+      preguntas: [
+        num('contratos', 'a. La pyme: con el piso, ¿cuántas jornadas se contratan?', 'jornadas por día'),
+        num('sin_contrato', 'a. ¿Cuántas ofertas de trabajo quedan sin contrato?', 'jornadas por día'),
+        num('pc_imp', 'b. La embotelladora, con Qd = a − bPc y Qo = c + dPp: con el impuesto, ¿cuánto paga el comprador por caja (Pc)?', 'miles de pesos por caja'),
+        num('pv_imp', 'b. ¿Cuánto recibe el vendedor por caja (Pp)?', 'miles de pesos por caja'),
+        num('q_imp', 'b. ¿Cuántas cajas se venden?', 'cajas por semana'),
+        num('g_imp', 'b. ¿Cuánto recauda el Estado?', 'miles de pesos por semana'),
+        num('bs_imp', 'b. ¿Cuánto suma el bienestar, con los excedentes y el Estado?', 'miles de pesos por semana'),
+        num('pc_sub', 'c. Vuelve al mercado sin intervención y aplica un subsidio del mismo monto. ¿Cuánto paga el comprador?', 'miles de pesos por caja'),
+        num('pv_sub', 'c. ¿Cuánto recibe el vendedor?', 'miles de pesos por caja'),
+        num('q_sub', 'c. ¿Cuántas cajas se venden?', 'cajas por semana'),
+        num('g_sub', 'c. ¿Cuál es el flujo del Estado? Usa signo negativo si gasta.', 'miles de pesos por semana'),
+      ],
+      contraste: ['contratos', 'pc_imp', 'pv_imp', 'g_sub'],
+      diagnosticos: ['Coincide.', 'Conté a los postulantes como contratados.', 'Le cargué todo el impuesto a un solo lado.', 'Me equivoqué de signo en el subsidio.',
+        'Apliqué el subsidio desde el mercado con impuesto, y no desde el mercado libre.', 'Error aritmético.', 'Otro (explica).'],
+      narracion: { consigna: 'Explícale a la embotelladora por qué la diferencia entre lo que paga el comprador y lo que ella recibe no es una utilidad. Usa tus dos precios. Apóyate en un dato institucional que habría que revisar y di un límite de tu explicación.', preguntas_guia: GUIA },
+      transferencia: {
+        texto: 'Ahora hay un precio máximo de 14 mil pesos por caja y ningún impuesto. Unos intermediarios consiguen las 36 cajas y las revenden a quienes más pagan, sin costos ni sanciones. En la explicación, distingue la renta de los intermediarios de un recurso que se gasta, y compárala con lo que pasaría si las cajas se consiguieran haciendo fila.',
+        preguntas: [
+          num('precio_reventa', '¿A qué precio se agotan esas cajas en la reventa?', 'miles de pesos por caja'),
+          num('renta_reventa', '¿Cuánto suma la renta de los intermediarios?', 'miles de pesos por semana'),
+          num('bs_reventa', '¿Cuánto suma el bienestar, con compradores, productores e intermediarios?', 'miles de pesos por semana'),
+        ],
+      },
+      salida: { consigna: 'Envíale una recomendación a la dueña. Precisa qué contar en la planilla de personal, qué precio usar al presupuestar cada caja y qué dejarías sin resolver.' },
+      reglas_presencia: { parametros: ['impuesto', 'subsidio', 'precio mínimo', 'cuña', 'contratos'], unidades: ['caja', 'jornada', 'peso', 'mil'] },
+      alternativa: 'Haz el mismo ejercicio dos veces. Primero mueve la oferta y calcula Pp = Pc − t. Después mueve la demanda y calcula Pc = Pp + t. Los dos caminos deben dar la misma cantidad. Para el piso, dibuja las dos curvas del mercado laboral, traza la horizontal del pago mínimo y marca el lado corto. Para repartir unidades con un techo, escribe primero la regla de asignación y después suma las cuentas.',
+    },
   };
 
   // Anexo A2: estructura completa, contenido pendiente. Se crean en borrador.
   var BORRADORES = [
-    [10, 'c10-precios-regulados', 11, '2027-05-18', '2027-05-19', 'Precios regulados, mercado negro, impuestos y subsidios', 'Intervenciones', 'Pyme ante el alza del ingreso mínimo; embotelladora ante el impuesto a las bebidas azucaradas.'],
     [11, 'c11-externalidades', 12, '2027-05-25', '2027-05-26', 'Externalidades y bienes públicos', 'L6 · Externalidades y bienes públicos', 'Generadora ante el impuesto verde; comerciantes de un barrio que financian su seguridad.'],
     [12, 'c12-produccion-costos', 15, '2027-06-15', '2027-06-16', 'Producción y costos', 'L7 · Empresa y costos', 'Viña en vendimia: cuántos temporeros contratar.'],
     [13, 'c13-cierre-salida', 16, '2027-06-22', '2027-06-23', 'Costo económico, cierre y salida', 'L7 · Empresa y costos', 'Panadería familiar: ¿sigue o cierra? Incluye la salida espejo del diagnóstico de entrada (Forma B).'],

@@ -2,8 +2,8 @@
 // INTRO_ROUTES: las pruebas comparan la app contra esta lista, y publicar un
 // ciclo exige cambiarla aquí.
 module.exports = {
-  PUBLICADAS: [1, 2, 3, 4, 5, 6, 7, 8, 9],
-  BORRADORES: [10, 11, 12, 13],
+  PUBLICADAS: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  BORRADORES: [11, 12, 13],
   // Rutas con comprobación manual por si el laboratorio no abre (encargo C07–C13).
-  CON_ALTERNATIVA: [7, 8, 9],
+  CON_ALTERNATIVA: [7, 8, 9, 10],
 };
