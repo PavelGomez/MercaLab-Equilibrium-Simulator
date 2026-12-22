@@ -1,6 +1,6 @@
 {
  "schema": "mercalab-intro-vectores/1.0",
- "descripcion": "Vectores de referencia del generador de parámetros personales y de las respuestas esperadas, Ciclo 7. Generados con ciclos_referencia.py. MercaLab · Trayectoria (JavaScript) y el consolidador (Python) deben reproducirlos exactamente, incluida la normalización.",
+ "descripcion": "Vectores de referencia del generador de parámetros personales y de las respuestas esperadas, Ciclos 7 a 9. Generados con ciclos_referencia.py. MercaLab · Trayectoria (JavaScript) y el consolidador (Python) deben reproducirlos exactamente, incluida la normalización.",
  "generador": "semilla = SHA-256(f'{codigo}|C{ciclo:02d}|{sesion}') con codigo = norm_codigo(...) y sesion = norm_sesion(...); u(i) = int(semilla[8i:8i+8], 16); elegir(lista, i) = lista[u(i) mod len(lista)]",
  "fracciones": "Los valores no enteros van como fracción exacta {num, den} con su aproximación decimal.",
  "casos": [
@@ -41,6 +41,49 @@
   },
   {
    "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "K7P2",
+   "texto_semilla": "IE27-7KQM-4RTD|C08|K7P2",
+   "ciclo": 8,
+   "semilla_sha256": "08c9c9e78f1d1cbc83f2d430ced685db6b5bfb99c2adee9971085a5e9b0d22cc",
+   "resultado": {
+    "arancel_pct": 10,
+    "t": 10,
+    "p_autarquia": 120,
+    "m_libre": 80,
+    "precio": 110,
+    "qd": 180,
+    "qo": 140,
+    "importaciones": 40,
+    "ec": 8100,
+    "ep": 4900,
+    "fisco": 400,
+    "bs": 13400,
+    "ahorro_neto": 55
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "K7P2",
+   "texto_semilla": "IE27-7KQM-4RTD|C09|K7P2",
+   "ciclo": 9,
+   "semilla_sha256": "bb061085b7d332344842973948ff863c42696e84793536028b95c50acea99417",
+   "resultado": {
+    "t": 6,
+    "precio": 46,
+    "qd": 54,
+    "qo": 26,
+    "cuota": 28,
+    "renta": 168,
+    "perdida_renta_nacional": 36,
+    "perdida_renta_extranjera": 204,
+    "p_exportacion": 70,
+    "exportaciones": 20,
+    "fisco_exportacion": 200,
+    "perdida_exportacion": 100
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
    "sesion_ingresada": "sin sesion",
    "texto_semilla": "IE27-7KQM-4RTD|C07|SIN-SESION",
    "ciclo": 7,
@@ -72,6 +115,49 @@
      "den": 2,
      "aprox": 1.5
     }
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "sin sesion",
+   "texto_semilla": "IE27-7KQM-4RTD|C08|SIN-SESION",
+   "ciclo": 8,
+   "semilla_sha256": "fe54cc94c20d1a1e434fd4a1b953c7221b4011a9721d65d59e4c10f3854fbe70",
+   "resultado": {
+    "arancel_pct": 4,
+    "t": 4,
+    "p_autarquia": 120,
+    "m_libre": 80,
+    "precio": 104,
+    "qd": 192,
+    "qo": 128,
+    "importaciones": 64,
+    "ec": 9216,
+    "ep": 4096,
+    "fisco": 256,
+    "bs": 13568,
+    "ahorro_neto": -5
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-7KQM-4RTD",
+   "sesion_ingresada": "sin sesion",
+   "texto_semilla": "IE27-7KQM-4RTD|C09|SIN-SESION",
+   "ciclo": 9,
+   "semilla_sha256": "86decfad6509e0ba3ab1c52880ac02bb8374984a998d7efb7d2034cbb33a2dcc",
+   "resultado": {
+    "t": 10,
+    "precio": 50,
+    "qd": 50,
+    "qo": 30,
+    "cuota": 20,
+    "renta": 200,
+    "perdida_renta_nacional": 100,
+    "perdida_renta_extranjera": 300,
+    "p_exportacion": 70,
+    "exportaciones": 20,
+    "fisco_exportacion": 200,
+    "perdida_exportacion": 100
    }
   },
   {
@@ -110,6 +196,49 @@
    }
   },
   {
+   "codigo_ingresado": "IE27-B3XW-9HNC",
+   "sesion_ingresada": "M4T8",
+   "texto_semilla": "IE27-B3XW-9HNC|C08|M4T8",
+   "ciclo": 8,
+   "semilla_sha256": "13a8c653b58f676e81a393cb96752836f4899a8f83b1404d904bf1a1afd782ce",
+   "resultado": {
+    "arancel_pct": 4,
+    "t": 4,
+    "p_autarquia": 120,
+    "m_libre": 80,
+    "precio": 104,
+    "qd": 192,
+    "qo": 128,
+    "importaciones": 64,
+    "ec": 9216,
+    "ep": 4096,
+    "fisco": 256,
+    "bs": 13568,
+    "ahorro_neto": -5
+   }
+  },
+  {
+   "codigo_ingresado": "IE27-B3XW-9HNC",
+   "sesion_ingresada": "M4T8",
+   "texto_semilla": "IE27-B3XW-9HNC|C09|M4T8",
+   "ciclo": 9,
+   "semilla_sha256": "04514cbb55d19b2e6d019fa2462d47c011dd938da944d612cbd2a2374e40d544",
+   "resultado": {
+    "t": 6,
+    "precio": 46,
+    "qd": 54,
+    "qo": 26,
+    "cuota": 28,
+    "renta": 168,
+    "perdida_renta_nacional": 36,
+    "perdida_renta_extranjera": 204,
+    "p_exportacion": 70,
+    "exportaciones": 20,
+    "fisco_exportacion": 200,
+    "perdida_exportacion": 100
+   }
+  },
+  {
    "codigo_ingresado": "ie27 b3xw 9hnc",
    "sesion_ingresada": "m4t8",
    "texto_semilla": "IE27-B3XW-9HNC|C07|M4T8",
@@ -142,6 +271,49 @@
      "den": 2,
      "aprox": 1.5
     }
+   }
+  },
+  {
+   "codigo_ingresado": "ie27 b3xw 9hnc",
+   "sesion_ingresada": "m4t8",
+   "texto_semilla": "IE27-B3XW-9HNC|C08|M4T8",
+   "ciclo": 8,
+   "semilla_sha256": "13a8c653b58f676e81a393cb96752836f4899a8f83b1404d904bf1a1afd782ce",
+   "resultado": {
+    "arancel_pct": 4,
+    "t": 4,
+    "p_autarquia": 120,
+    "m_libre": 80,
+    "precio": 104,
+    "qd": 192,
+    "qo": 128,
+    "importaciones": 64,
+    "ec": 9216,
+    "ep": 4096,
+    "fisco": 256,
+    "bs": 13568,
+    "ahorro_neto": -5
+   }
+  },
+  {
+   "codigo_ingresado": "ie27 b3xw 9hnc",
+   "sesion_ingresada": "m4t8",
+   "texto_semilla": "IE27-B3XW-9HNC|C09|M4T8",
+   "ciclo": 9,
+   "semilla_sha256": "04514cbb55d19b2e6d019fa2462d47c011dd938da944d612cbd2a2374e40d544",
+   "resultado": {
+    "t": 6,
+    "precio": 46,
+    "qd": 54,
+    "qo": 26,
+    "cuota": 28,
+    "renta": 168,
+    "perdida_renta_nacional": 36,
+    "perdida_renta_extranjera": 204,
+    "p_exportacion": 70,
+    "exportaciones": 20,
+    "fisco_exportacion": 200,
+    "perdida_exportacion": 100
    }
   }
  ]

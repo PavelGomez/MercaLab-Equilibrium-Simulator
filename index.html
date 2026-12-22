@@ -1896,6 +1896,12 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
   Esta ventana usa la forma de la Lección 16:
   Demanda <code>P = A − B·Q</code>, Oferta <code>P = C + D·Q</code>.</p>
 
+  <div class="subtab-bar">
+    <button class="subtab active" data-subtarget="ci-panel">Comercio y aranceles</button>
+    <button class="subtab" data-subtarget="ins-panel">Cuotas, sobretasas y exportación</button>
+  </div>
+
+  <div id="ci-panel" class="subsection active">
   <div class="grid">
     <!-- ================= CONTROLES ================= -->
     <div>
@@ -1998,6 +2004,101 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
         </div>
       </details>
     </div>
+  </div>
+  </div>
+
+  <!-- ── L5 · Cuotas, sobretasas e impuesto a la exportación ─── -->
+  <div id="ins-panel" class="subsection">
+  <div class="grid">
+    <div class="card">
+      <h2>Comercio con otros instrumentos</h2>
+      <p class="note elec-pregunta">¿Qué pasa con el precio, las cantidades y el bienestar del país según el instrumento que se use y según quién cobre la diferencia de precios?</p>
+
+      <div class="table-title">Ejemplos</div>
+      <div class="elec-ejemplos" role="group" aria-label="Ejemplos precargados">
+        <button type="button" class="elec-boton" data-ejemplo="cuota">Cuota ilustrativa</button>
+        <button type="button" class="elec-boton" data-ejemplo="bolas">Bolas de molienda de acero, 2024</button>
+        <button type="button" class="elec-boton" data-ejemplo="barras">Barras de acero, 2024</button>
+        <button type="button" class="elec-boton" data-ejemplo="soja">Impuesto a la exportación de soja</button>
+        <button type="button" class="elec-boton" data-restablecer>Restablecer</button>
+      </div>
+      <p class="note" id="ins_nota" style="margin:8px 0;"></p>
+
+      <div class="table-title">El mercado · Qd = a − b·P, Qo = c + d·P</div>
+      <div class="abcd-grid">
+        <div class="abcd-group"><label for="ins_a">a (demanda)</label><input id="ins_a" type="number" step="any" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="ins_b">b (demanda)</label><input id="ins_b" type="number" step="any" inputmode="decimal" min="0"></div>
+        <div class="abcd-group"><label for="ins_c">c (oferta)</label><input id="ins_c" type="number" step="any" inputmode="decimal"></div>
+        <div class="abcd-group"><label for="ins_d">d (oferta)</label><input id="ins_d" type="number" step="any" inputmode="decimal" min="0"></div>
+      </div>
+      <div class="abcd-grid lab-campos">
+        <div class="abcd-group"><label for="ins_Pw">Precio mundial (Pw)</label><input id="ins_Pw" type="number" step="any" inputmode="decimal" min="0"></div>
+      </div>
+      <p class="note">Este panel usa la notación del curso. El de «Comercio y aranceles» usa la forma inversa.</p>
+
+      <div class="table-title" style="margin-top:14px;">El instrumento</div>
+      <div class="abcd-grid lab-campos">
+        <div class="abcd-group"><label for="ins_instrumento">Se aplica</label><select id="ins_instrumento">
+          <option value="cuota">cuota de importación</option>
+          <option value="arancel">arancel, monto por unidad</option>
+          <option value="arancel_pct">arancel o sobretasa, en %</option>
+          <option value="cuota_exp">cuota de exportación</option>
+          <option value="impuesto_exp">impuesto a la exportación, monto por unidad</option>
+          <option value="impuesto_exp_pct">impuesto a la exportación, en %</option></select></div>
+        <div class="abcd-group"><label for="ins_valor" id="ins_valor_r">Unidades autorizadas</label><input id="ins_valor" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group" id="ins_titular_g"><label for="ins_titular">Los permisos los recibe</label><select id="ins_titular">
+          <option value="estado">el Estado, que los subasta</option>
+          <option value="nacional">una empresa del país, gratis</option>
+          <option value="extranjero">una empresa no residente, gratis</option></select></div>
+      </div>
+
+      <button type="button" class="ml-enlace" data-ruta="comercio" data-panel="instrumentos" title="Copia una dirección que abre esta pestaña con estos mismos valores." style="margin-top:12px;">🔗 Copiar enlace a este escenario</button>
+      <div id="insAviso" class="warning" role="status" aria-live="polite" style="display:none;margin-top:12px;"></div>
+
+      <details class="elec-marco">
+        <summary>Marco teórico · instrumentos de comercio (Mankiw, 2021, cap. 9)</summary>
+        <div class="body">
+          <p>El país es pequeño: compra y vende en el exterior al precio mundial <b>Pw</b> sin moverlo.
+          Un <b>arancel</b> deja el precio interno en Pw + t, o en Pw·(1 + tasa) si va en porcentaje. Una <b>sobretasa</b> es otro arancel sobre el mismo precio.
+          Un <b>impuesto a la exportación</b> lo deja en Pw − t, o en Pw·(1 − tasa).</p>
+          <p>Una <b>cuota</b> de k unidades mueve el precio interno hasta que la diferencia entre compras y producción sea k:
+          (a − c − k)/(b + d) si el país importa y (a − c + k)/(b + d) si exporta. Si la cuota alcanza el flujo libre, no cambia nada. Si es cero, el mercado queda como sin comercio.</p>
+          <p>La <b>renta de la cuota</b> es la diferencia entre el precio interno y el mundial, multiplicada por las unidades que de verdad cruzan la frontera.
+          Se cuenta una sola vez: la cobra el Estado si subasta los permisos, una empresa del país si los recibe gratis, o una empresa no residente. En el último caso sale del bienestar nacional.</p>
+          <p>La <b>pérdida de eficiencia</b> son dos áreas: unidades que producirlas o consumirlas cuesta más de lo que valen al precio mundial. No depende de quién cobre la renta.</p>
+          <p><b>Límites.</b> Sin poder de mercado, sin costos de administrar los permisos y sin efectos en otros mercados. Estas curvas no cuentan empleos ni prueban que exista dumping.</p>
+          <p class="note">Referencia: Mankiw, N. G. (2021). <i>Principles of Economics</i> (9.ª ed.), capítulo 9.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2 id="ins_titulo">El mercado con el instrumento</h2>
+      <svg id="insChart" viewBox="0 0 760 440" role="img" aria-labelledby="insChartT insChartD"><title id="insChartT">Mercado con comercio</title><desc id="insChartD"></desc></svg>
+      <div class="legend" style="margin-top:8px;">
+        <span><i class="swatch" style="background:#355cde"></i> Demanda</span>
+        <span><i class="swatch" style="background:#c2410c"></i> Oferta</span>
+        <span><i class="swatch" style="background:rgba(53,92,222,.35)"></i> EC</span>
+        <span><i class="swatch" style="background:rgba(15,118,110,.35)"></i> EP</span>
+        <span><i class="swatch" style="background:rgba(183,121,31,.55)"></i> R: recaudación o renta</span>
+        <span><i class="swatch" style="background:rgba(217,79,59,.5)"></i> D y F: pérdida de eficiencia</span>
+      </div>
+      <div aria-live="polite">
+        <div class="table-title" style="margin-top:14px;">Precio y cantidades</div>
+        <div class="elec-tabla"><table class="lab-num">
+          <caption class="elec-oculto">Precio interno, compras, producción y flujo en cada escenario</caption>
+          <thead><tr><th scope="col">Escenario</th><th scope="col">Precio interno</th><th scope="col">Compras</th><th scope="col">Producción</th><th scope="col" id="ins_hFlujo">Importaciones</th></tr></thead>
+          <tbody id="insFlujos"></tbody></table></div>
+        <div class="table-title" style="margin-top:14px;">Quién gana, quién pierde, cuánto</div>
+        <div class="elec-tabla"><table class="lab-num">
+          <caption class="elec-oculto">Excedentes, recaudación, rentas y bienestar en cada escenario</caption>
+          <thead><tr><th scope="col">Grupo</th><th scope="col">Sin comercio</th><th scope="col">Comercio libre</th><th scope="col">Con el instrumento</th><th scope="col">Cambio frente al libre</th></tr></thead>
+          <tbody id="insCuentas"></tbody></table></div>
+        <p class="output" id="insPerdida" style="margin-top:10px;"></p>
+        <p id="insLectura" class="callout" style="margin-top:12px;"></p>
+      </div>
+    </div>
+  </div>
   </div>
 </section>
 
@@ -2828,7 +2929,7 @@ function applyTeachingMode(mode) {
 
   // Paneles cuyo display no es reescrito por sus render functions en cada ciclo:
   // se controlan directamente aquí.
-  ['simRespecPanel', 'simElastApplied', 'simElastInterp', 'elecLectura', 'asigLectura', 'flujoLectura', 'flujoSueldoLectura', 'vcLectura'].forEach(id => {
+  ['simRespecPanel', 'simElastApplied', 'simElastInterp', 'elecLectura', 'asigLectura', 'flujoLectura', 'flujoSueldoLectura', 'vcLectura', 'insLectura'].forEach(id => {
     const el = $(id);
     if (el) el.style.display = evalMode ? 'none' : '';
   });
@@ -6270,6 +6371,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
 </script>
 <!-- Laboratorios L4 a L7: cada uno en su archivo, sobre shared/mercalab-lab.js. -->
 <script src="shared/mercalab-ventaja.js"></script>
+<script src="shared/mercalab-comercio.js"></script>
 <script>
 /* ================================================================
    «RESUELVE PRIMERO» (§7.1 del encargo)
@@ -6342,7 +6444,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       ocultar: ['impResults', 'impWelfareRow', 'impVerification']
     },
     comercio: {
-      ambito: 'comercio', nombre: 'Comercio Internacional',
+      ambito: 'ci-panel', nombre: 'Comercio Internacional',
       campos: [
         { clave: 'flujo', etiqueta: 'Importaciones o exportaciones', valor: V('ci', 'flujo') },
         { clave: 'bienestar', etiqueta: 'Cambio del bienestar total respecto de la autarquía (negativo si baja)', valor: V('ci', 'bienestar') }
@@ -6384,6 +6486,16 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     ocultar: ['vcCostos', 'vcAbsoluta', 'vcQuiebre', 'vcIntervalo', 'vcTrato', 'vcLectura', 'vcChartD']
   };
 
+  TABLA.instrumentos = {
+    ambito: 'ins-panel', ruta: 'comercio', panel: 'instrumentos', nombre: 'Cuotas, sobretasas y exportación',
+    campos: [
+      { clave: 'precio', etiqueta: 'Precio interno con el instrumento', valor: V('instrumentos', 'precio') },
+      { clave: 'flujo', etiqueta: 'Unidades que cruzan la frontera', valor: V('instrumentos', 'flujo') },
+      { clave: 'cobra', etiqueta: 'Recaudación o renta de los permisos', valor: V('instrumentos', 'cobra') }
+    ],
+    ocultar: ['insFlujos', 'insCuentas', 'insPerdida', 'insLectura', 'insChartD']
+  };
+
   var CONTROLES = {};
   Object.keys(TABLA).forEach(function (k) {
     var t = TABLA[k];
@@ -6401,6 +6513,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     // El control de una ruta de la URL; en Intervenciones, el del subpanel.
     de: function (ruta, panel) {
       if (ruta === 'intervenciones') return CONTROLES[panel === 'impuestos' ? 'impuestos' : 'precios'] || null;
+      if (ruta === 'comercio' && panel === 'instrumentos') return CONTROLES.instrumentos || null;
       return CONTROLES[ruta] || null;
     }
   };
@@ -6548,6 +6661,10 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
   }
 
   function aplicarComercio(v) {
+    var otro = v.panel === 'instrumentos';
+    var sub = document.querySelector('.subtab[data-subtarget="' + (otro ? 'ins-panel' : 'ci-panel') + '"]');
+    if (sub) sub.click();
+    if (otro) { window.MercaLabInstrumentos.aplicarURL(v); return; }
     // La URL viene en la notación del curso; la pestaña trabaja en la inversa.
     var inv = M.aInversa({a: v.a, b: v.b, c: v.c, d: v.d});
     if (!inv.ok) { avisar([inv.motivo]); return; }
@@ -6572,7 +6689,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
   var RESTABLECER = {
     simulador: function () { var b = $('sim_reset'); if (b) b.click(); },
     comparador: function () { var b = $('cmp_reset'); if (b) b.click(); },
-    comercio: function () { window.MercaLabComercio.restablecer(); },
+    comercio: function () { window.MercaLabComercio.restablecer(); window.MercaLabInstrumentos.restablecer(); },
     eleccion: function () { window.MercaLabEleccion.restablecer(); },
     asignacion: function () { window.MercaLabAsignacion.restablecer(); },
     flujo: function () { window.MercaLabFlujo.restablecer(); },
@@ -6640,6 +6757,11 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     if (ruta === 'asignacion') return window.MercaLabAsignacion.valoresURL();
     if (ruta === 'flujo') return window.MercaLabFlujo.valoresURL();
     if (ruta === 'ventaja') return window.MercaLabVentaja.valoresURL();
+    if (ruta === 'comercio' && boton && boton.dataset.panel === 'instrumentos') {
+      var ins = window.MercaLabInstrumentos.valoresURL();
+      ins.panel = 'instrumentos';
+      return ins;
+    }
     if (ruta === 'comercio') {
       var ci = window.MercaLabComercio.leer();
       var dir = M.aDirecta({A: ci.A, B: ci.B, C: ci.C, D: ci.D});
@@ -6727,7 +6849,7 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       }
       // §7.1: &resuelve=1 abre el laboratorio ya en «resuelve primero»; un
       // enlace sin la bandera lo abre en el modo normal.
-      var rp = window.MercaLabResuelveUI && window.MercaLabResuelveUI.de(r.ruta, r.valores.panel === 'impuestos' ? 'impuestos' : 'precios');
+      var rp = window.MercaLabResuelveUI && window.MercaLabResuelveUI.de(r.ruta, r.valores.panel);
       if (rp) rp.activar(!!r.valores.resuelve);
     } finally {
       aplicando = false;

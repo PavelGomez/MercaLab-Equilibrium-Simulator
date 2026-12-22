@@ -174,7 +174,15 @@
       // La pestaña muestra la forma inversa, pero la URL va en la notación del
       // curso, como manda el §4. La conversión la hace mercalab-model.
       curso: mezclar(CURSO, { Pw: num(PRECIO), t: num(MONTO) }),
-      propios: { resuelve: bandera() }
+      // L5: panel de cuotas, sobretasas e impuesto a la exportación. `valor` va
+      // en la unidad del instrumento: monto, puntos porcentuales o unidades.
+      propios: {
+        panel: opcion(['instrumentos']),
+        instrumento: opcion(['cuota', 'arancel', 'arancel_pct', 'cuota_exp', 'impuesto_exp', 'impuesto_exp_pct']),
+        valor: num(CANTIDAD), titular: opcion(['estado', 'nacional', 'extranjero']),
+        ejemplo: opcion(['cuota', 'bolas', 'barras', 'soja']),
+        resuelve: bandera()
+      }
     }
   };
 

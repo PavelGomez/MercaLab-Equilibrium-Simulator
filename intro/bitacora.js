@@ -376,6 +376,14 @@
       return { direcciones: { intercambio: 'sí' },
         explicacion: 'Cosechar más por hora es una ventaja absoluta, pero no dice cuánto se sacrifica. Cada hora que Norte pasa en la uva deja de cosechar cereza, y Norte pierde más cereza por caja de uva que Sur. Por eso Sur tiene la ventaja comparativa en la uva. Ceteris paribus, un precio entre los dos costos de oportunidad deja a cada predio con más uva que la que tendría solo con la misma cereza. La ganancia es posible, no segura: un precio fuera de ese intervalo o un flete alto la borran.' };
     },
+    8: function () {
+      return { direcciones: { compras: 'sube', produccion: 'baja', importaciones: 'sube' },
+        explicacion: 'Sin arancel, el precio interno cae hasta el precio mundial. Ceteris paribus, a ese precio se compran más bicicletas y se fabrican menos en Chile. Las importaciones llenan la distancia entre las dos y por eso cambian más que las compras: sustituyen producción local y además atienden compras nuevas. El arancel se pagaba solo sobre las bicicletas importadas. El ahorro de una empresa depende de sus propias partidas y de si puede acreditar el origen.' };
+    },
+    9: function () {
+      return { direcciones: { precio: 'no cambia', fisco: 'baja', bienestar_nacional: 'baja' },
+        explicacion: 'Si entra la misma cantidad, la distancia entre compras y producción es la misma y el precio interno no cambia. Por eso la minera paga igual. Lo que cambia es quién cobra la diferencia con el precio mundial. Con la sobretasa la recibe el Estado. Con permisos gratuitos para el proveedor extranjero, ese dinero sale del país. Ceteris paribus, el fisco y el bienestar nacional caen en ese monto. La pérdida de eficiencia, en cambio, no depende del titular.' };
+    },
   };
 
   /** Lo que «cómo vas» muestra de una bitácora cargada. Recalcula los valores desde parametros.valores. */

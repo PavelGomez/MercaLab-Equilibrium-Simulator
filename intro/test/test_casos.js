@@ -30,6 +30,8 @@ test('la copia .js que lee la página es la del JSON (si falla: npm run casos)',
 const { PUBLICADAS } = require('../../test/helpers/publicadas.js');
 const FUENTES_CONTEXTO = {
   7: /^https:\/\/www\.odepa\.gob\.cl\//,
+  8: /^https:\/\/www\.subrei\.gob\.cl\/.*#page=45$/,
+  9: /^https:\/\/www\.bcn\.cl\/leychile\/.*idNorma=1202817/,
 };
 
 test('un registro por ciclo; 1 a 6 verificados, 7 a 13 por verificar y sin valor ni cifra', () => {

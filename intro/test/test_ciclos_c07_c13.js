@@ -25,6 +25,8 @@ const PY = spawnSync('python3', ['--version']).status === 0;
 // Parámetro y lista en orden A, B, C (selector de la guía).
 const LISTAS = {
   7: ['x', [600, 800, 1000]],
+  8: ['arancel_pct', [4, 6, 10]],
+  9: ['t', [6, 10, 14]],
 };
 
 // Otra manera de llegar a cada número. Cada función recibe el parámetro.
@@ -35,6 +37,18 @@ const CUENTA = {
     return { co_norte: 8 / 10, co_sur: 6 / 4, quiebre_x: 4000, quiebre_y: 2400,
       extra_norte: x - norteSolo(4000 - x), extra_sur: 2400 - x - surSolo(x), saldo_norte_flete: x * 0.75 - norteSolo(4000 - x),
       limite_inferior: 0.8 + 0.25, limite_superior: 1.5 };
+  },
+  8: (pct) => {
+    // Cuenta de pagos: lo que gastan los compradores va a fábricas, proveedores y Estado.
+    const P = 100 * (1 + pct / 100), qd = 400 - 2 * P, qo = -80 + 2 * P, gasto = P * qd;
+    const fisco = gasto - P * qo - 100 * (qd - qo), perdida = 2 * (P - 100) ** 2;   // dos triángulos iguales
+    return { p_autarquia: 120, m_libre: 80, precio: P, qd, qo, importaciones: qd - qo, fisco, bs: 13600 - perdida,
+      ec: (200 - P) * qd / 2, ep: (P - 40) * qo / 2, ahorro_neto: 10 * pct - 45 };
+  },
+  9: (t) => {
+    const cuota = 40 - 2 * t, renta = 200 - 2 * (t - 10) ** 2;   // parábola de la renta, máxima en 10
+    return { precio: 40 + t, qd: 60 - t, qo: 20 + t, cuota, renta, perdida_renta_nacional: t * t, perdida_renta_extranjera: t * t + renta,
+      p_exportacion: 70, exportaciones: 20, fisco_exportacion: 200, perdida_exportacion: 100 };
   },
 };
 

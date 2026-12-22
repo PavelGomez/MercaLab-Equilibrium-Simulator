@@ -27,7 +27,7 @@ const PENDIENTES = {
 const FICHAS = {
   1: [1, ['A1', 'C1']], 2: [1, ['B3', 'B4']], 3: [2, ['B1', 'A3']],
   4: [2, ['A1', 'A2', 'N1']], 5: [2, ['A2', 'A3']], 6: [2, ['A2', 'C1', 'N1']],
-  7: [3, ['A1', 'B3']],
+  7: [3, ['A1', 'B3']], 8: [3, ['A3', 'B2']], 9: [3, ['A2', 'B4', 'N1']],
 };
 
 // Rasgo de cada pregunta de la formalización: el de la letra del Volumen II
@@ -42,11 +42,15 @@ const RASGOS = {
   6: { Q0: 'A2', IT0: 'A2', eps0: 'A2', tramo: 'A2', Q1: 'A2', IT1: 'A2', dIT: 'A2', arco: 'A2' },
   // El Volumen II v2.0 no asigna rasgo a cada actividad.
   7: { co_norte: null, co_sur: null, quiebre_x: null, quiebre_y: null, extra_norte: null, extra_sur: null },
+  8: { p_autarquia: null, m_libre: null, precio: null, qd: null, qo: null, importaciones: null, ec: null, ep: null, fisco: null, bs: null },
+  9: { precio: null, qd: null, qo: null, cuota: null, renta: null, perdida_renta_nacional: null, perdida_renta_extranjera: null },
 };
 
 // Procedencia de las rutas nuevas: segunda edición de la guía y nota de estudio.
 const FUENTES = {
   7: 'Volumen II v2.0, semana 8; nota U3-1 (III-B v1.1)',
+  8: 'Volumen II v2.0, semana 9; nota U3-2 (III-B v1.1)',
+  9: 'Volumen II v2.0, semana 10; nota U3-3 (III-B v1.1)',
 };
 
 describe('INTRO_ROUTES · estructura', () => {
@@ -196,7 +200,12 @@ describe('INTRO_ROUTES · rutas publicadas', () => {
         for (const f of [r.url_laboratorio, r.url_laboratorio_2].filter(Boolean)) {
           const url = f(v);
           assert.doesNotMatch(url, /IE27|codigo|sesion|texto|K7P2|SIN-SESION/i);
-          assert.match(url, /^#\/[a-z]+\?[A-Za-z0-9]+=-?[0-9.]+(&[A-Za-z0-9]+=-?[0-9.a-z]+)*$/);
+          // Números, o una palabra de una lista cerrada (panel, instrumento…).
+          assert.match(url, /^#\/[a-z]+\?[A-Za-z0-9]+=-?[0-9.a-z_]+(&[A-Za-z0-9]+=-?[0-9.a-z_]+)*$/);
+          const leido = Rutas.leer(url);
+          for (const [clave, valor] of new URLSearchParams(url.split('?')[1])) {
+            if (!/^-?[0-9.]+$/.test(valor)) assert.equal(leido.valores[clave], valor, `${clave}=${valor} no está en la lista de la ruta`);
+          }
         }
       }
     });

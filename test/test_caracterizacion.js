@@ -319,10 +319,11 @@ describe('navegación: ids, alias y modo de enseñanza', () => {
 
   test('las subpestañas de Intervenciones siguen alternando', () => {
     const subtabs = [...ml.document.querySelectorAll('.subtab')].map((b) => b.dataset.subtarget);
-    assert.deepEqual(subtabs, ['preg-panel', 'imp-panel']);
+    assert.deepEqual(subtabs, ['preg-panel', 'imp-panel', 'ci-panel', 'ins-panel']);
     ml.document.querySelector('.subtab[data-subtarget="imp-panel"]').click();
     assert.ok(ml.document.getElementById('imp-panel').classList.contains('active'));
     assert.equal(ml.document.getElementById('preg-panel').classList.contains('active'), false);
+    assert.ok(ml.document.getElementById('ci-panel').classList.contains('active'), 'las de Comercio no se mueven');
   });
 
   test('el modo Práctica vuelve a mostrar lo que Evaluación oculta', () => {

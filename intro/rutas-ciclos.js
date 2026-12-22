@@ -153,6 +153,33 @@
     };
   }
 
+  // ── Ciclo 8 · Arancel sobre bicicletas ────────────────────────────────
+  // La tasa va en puntos porcentuales y se convierte una sola vez a monto (t).
+  function ciclo8(p) {
+    var tasa = F(p.arancel_pct), a = F(400), b = F(2), c = F(-80), d = F(2), pw = F(100);
+    var t = pw.por(tasa).entre(100), pa = a.menos(c).entre(b.mas(d));
+    var qdL = a.menos(b.por(pw)), qoL = c.mas(d.por(pw));
+    var P = pw.mas(t), qd = a.menos(b.por(P)), qo = c.mas(d.por(P)), m = qd.menos(qo);
+    var ec = qd.por(qd).entre(b.por(2)), ep = qo.por(qo).entre(d.por(2)), g = t.por(m);
+    return {
+      arancel_pct: tasa, t: t, p_autarquia: pa, m_libre: qdL.menos(qoL), precio: P, qd: qd, qo: qo, importaciones: m,
+      ec: ec, ep: ep, fisco: g, bs: ec.mas(ep).mas(g), ahorro_neto: t.por(10).menos(45),
+    };
+  }
+
+  // ── Ciclo 9 · Sobretasa, cuota y licencias ────────────────────────────
+  // Monto específico por lote. La transferencia es otro mercado externo.
+  function ciclo9(p) {
+    var t = F(p.t), a = F(100), b = F(1), c = F(-20), d = F(1), pw = F(40), dos = F(2);
+    var P = pw.mas(t), qd = a.menos(b.por(P)), qo = c.mas(d.por(P)), k = qd.menos(qo), renta = t.por(k);
+    var perdida = t.por(t).por(b.mas(d)).entre(dos);
+    var pwx = F(80), tx = F(10), Px = pwx.menos(tx), x = c.mas(d.por(Px)).menos(a.menos(b.por(Px)));
+    return {
+      t: t, precio: P, qd: qd, qo: qo, cuota: k, renta: renta, perdida_renta_nacional: perdida, perdida_renta_extranjera: perdida.mas(renta),
+      p_exportacion: Px, exportaciones: x, fisco_exportacion: tx.por(x), perdida_exportacion: tx.por(tx).por(b.mas(d)).entre(dos),
+    };
+  }
+
   // Listas y orden de los índices: Anexo A. r = 5/2 se escribe 2.5 y F() lo
   // lee exacto.
   var INTRO_ROUTES = {
@@ -163,6 +190,8 @@
     5: { ciclo: 5, parametros: { listas: { Ps: [14, 15, 16, 18], Qs: [240, 480], gs: [6, 8, 10], gd: [12, 16, 20, 24], m: [1, 2] }, orden: ['Ps', 'Qs', 'gs', 'gd', 'm'] }, derivar: ciclo5 },
     6: { ciclo: 6, parametros: { listas: { Pm: [45, 50, 55, 60], b: [20, 30, 40, 50], delta: [-20, -10, 10, 20] }, orden: ['Pm', 'b', 'delta'] }, derivar: ciclo6 },
     7: { ciclo: 7, parametros: { listas: { x: [600, 800, 1000] }, orden: ['x'] }, derivar: ciclo7 },
+    8: { ciclo: 8, parametros: { listas: { arancel_pct: [4, 6, 10] }, orden: ['arancel_pct'] }, derivar: ciclo8 },
+    9: { ciclo: 9, parametros: { listas: { t: [6, 10, 14] }, orden: ['t'] }, derivar: ciclo9 },
   };
 
   // ── Contenido de las rutas (§8.11, Anexos A y A2, Volumen II) ─────────
@@ -516,12 +545,105 @@
       reglas_presencia: { parametros: ['x', 'costo de oportunidad', 'frontera', 'precio'], unidades: ['caja', 'uva', 'cereza', 'hora'] },
       alternativa: 'Haz una tabla con una fila por predio: lo que produce, lo que entrega, lo que recibe y lo que consume. Dibuja la frontera de cada predio con la cereza en el eje horizontal y marca el consumo después del cambio. Compara, a la misma altura de cereza, la uva que tiene con la que le permitiría su propia frontera. Verifica que lo consumido por los dos sume lo producido.',
     },
+    8: {
+      id: 'c08-comercio-aranceles', semana: 9, fechas: { martes: '2027-05-04', miercoles: '2027-05-05' },
+      unidad: 3, rasgos_foco: ['A3', 'B2'], fuente_textos: fuente(9, 'U3-2'),
+      titulo: 'Comercio internacional y aranceles',
+      laboratorio: { tab: 'comercio', nombre: 'Comercio Internacional', resuelve_primero: false },
+      url_laboratorio: function (v) { return '#/comercio?a=400&b=2&c=-80&d=2&Pw=100&t=' + n(v.t); },
+      url_laboratorio_2: function (v) { return '#/comercio?panel=instrumentos&instrumento=arancel_pct&a=400&b=2&c=-80&d=2&Pw=100&valor=' + n(v.arancel_pct); },
+      laboratorio_2_texto: 'Abrir el panel que recibe la tasa en porcentaje',
+      situacion_titulo: 'El certificado de las bicicletas',
+      situacion: 'Una importadora de bicicletas de Valparaíso (caso ficticio) compara dos ofertas con idéntico costo puesto en puerto. Una de ellas podría acogerse a un trato preferente y entrar sin arancel. Su jefe multiplica todas las ventas del país por la tasa general y llama a eso el ahorro de su empresa. ¿A qué unidades se aplica una tasa que ya no corresponde? El país es pequeño: compra afuera todas las bicicletas que quiera al mismo precio mundial.',
+      nota_parametros: 'La tasa del arancel es tu parámetro personal. Su valor y las curvas del mercado aparecen en el paso 3, Formalización.',
+      prediccion: {
+        enunciado: 'El arancel pasa de positivo a cero. ¿Qué pasa con las bicicletas que se compran en total, con las que se fabrican en Chile y con las que se importan? Pronostica cada una por separado, en tres líneas, y marca tu confianza.',
+        variables: [{ id: 'compras', etiqueta: 'Compras totales', opciones: DIRECCION }, { id: 'produccion', etiqueta: 'Producción en Chile', opciones: DIRECCION },
+          { id: 'importaciones', etiqueta: 'Importaciones', opciones: DIRECCION }],
+      },
+      visibles: [vis('arancel_pct', 'Arancel de comparación', '% del precio mundial')],
+      fijos: [{ clave: 'a', etiqueta: 'Intercepto de la demanda (a)', valor: 400, unidad: 'bicicletas por semana' },
+        { clave: 'b', etiqueta: 'Pendiente de la demanda (b)', valor: 2, unidad: 'bicicletas por cada mil pesos' },
+        { clave: 'c', etiqueta: 'Intercepto de la oferta (c)', valor: -80, unidad: 'bicicletas por semana' },
+        { clave: 'd', etiqueta: 'Pendiente de la oferta (d)', valor: 2, unidad: 'bicicletas por cada mil pesos' },
+        { clave: 'pw', etiqueta: 'Precio mundial (Pw)', valor: 100, unidad: 'miles de pesos por bicicleta' }],
+      preguntas: [
+        num('p_autarquia', 'a. Con Qd = a − bP y Qo = c + dP, ¿cuál sería el precio si no hubiera comercio?', 'miles de pesos por bicicleta'),
+        num('m_libre', 'b. Con entrada libre al precio mundial, ¿cuántas bicicletas se importan?', 'bicicletas por semana'),
+        num('precio', 'c. Con tu arancel, ¿cuál es el precio interno?', 'miles de pesos por bicicleta'),
+        num('qd', 'c. ¿Cuántas bicicletas se compran?', 'bicicletas por semana'),
+        num('qo', 'c. ¿Cuántas se fabrican en Chile?', 'bicicletas por semana'),
+        num('importaciones', 'c. ¿Cuántas se importan?', 'bicicletas por semana'),
+        num('ec', 'd. Dibuja el mercado y calcula el excedente del consumidor con el arancel.', 'miles de pesos por semana'),
+        num('ep', 'd. ¿Y el del productor?', 'miles de pesos por semana'),
+        num('fisco', 'd. ¿Cuánto recauda el Estado?', 'miles de pesos por semana'),
+        num('bs', 'd. ¿Cuánto suma el bienestar del país?', 'miles de pesos por semana'),
+      ],
+      contraste: ['precio', 'importaciones', 'fisco', 'bs'],
+      diagnosticos: ['Coincide.', 'Apliqué el arancel a todas las compras y no solo a las importaciones.', 'Leí la distancia entre las curvas como si fuera la producción.',
+        'Escribí la tasa donde iba el monto, o la convertí dos veces.', 'Usé el precio mundial en vez del precio interno.', 'Error aritmético.', 'Otro (explica).'],
+      narracion: { consigna: 'Explícale al importador por qué, con tu arancel, se pierden más importaciones que compras. Usa tus números y di quién recibe cada parte de lo que pagan los compradores: fábricas del país, proveedores de afuera y Estado.', preguntas_guia: GUIA },
+      transferencia: {
+        texto: 'La firma ya comprometió diez bicicletas y su precio de venta está pactado. Acreditar el origen cuesta 45 mil pesos por partida y elimina todo el arancel, si procede. ¿Cuándo conviene? En la explicación, di qué condición debe cumplir la mercadería y quién se queda con el ahorro. El país desde donde se despacha no basta para acreditar el origen.',
+        preguntas: [num('ahorro_neto', 'Con tu arancel, ¿cuánto le queda a la firma después de pagar la acreditación? Usa signo negativo si pierde.', 'miles de pesos por partida')],
+      },
+      salida: { consigna: 'Escríbele al encargado de compras. Distingue el requisito documental, el costo desde el cual deja de convenir y lo que pasaría en el mercado si todos accedieran a la preferencia.' },
+      reglas_presencia: { parametros: ['arancel', 'precio mundial', 'importaciones', 'tasa'], unidades: ['bicicleta', 'peso', 'mil'] },
+      alternativa: 'Dibuja la demanda y la oferta con el precio en el eje vertical y traza dos horizontales: el precio mundial y el precio con arancel. Marca los cuatro cortes. Después arma una cuenta de pagos: lo que gastan los compradores debe ser igual a lo que reciben las fábricas, los proveedores de afuera y el Estado. Si no cierra, revisa a qué unidades aplicaste el arancel.',
+    },
+    9: {
+      id: 'c09-sobretasas', semana: 10, fechas: { martes: '2027-05-11', miercoles: '2027-05-12' },
+      unidad: 3, rasgos_foco: ['A2', 'B4', 'N1'], fuente_textos: fuente(10, 'U3-3'),
+      titulo: 'Impuestos a la exportación, cuotas, sobretasas',
+      laboratorio: { tab: 'comercio', nombre: 'L5 · Comercio ampliado', resuelve_primero: false },
+      url_laboratorio: function (v) { return '#/comercio?panel=instrumentos&instrumento=arancel&a=100&b=1&c=-20&d=1&Pw=40&valor=' + n(v.t); },
+      // La cuota la escribe el estudiante: el enlace no la adelanta.
+      url_laboratorio_2: function () { return '#/comercio?panel=instrumentos&instrumento=cuota&titular=extranjero&a=100&b=1&c=-20&d=1&Pw=40&valor=0'; },
+      laboratorio_2_texto: 'Abrir el panel de cuota (escribe ahí la que calculaste)',
+      situacion_titulo: 'El precio de una licencia',
+      situacion: 'Una siderúrgica pide protección. Una minera quiere reducir lo que gasta en moler mineral. En la mesa se mezclan dos productos: las barras de acero, que sirven para fabricar bolas de molienda, y las bolas ya listas. El caso es ficticio. ¿Puede un alza del precio de las barras perjudicar a una empresa protegida en el mercado de las bolas?',
+      nota_parametros: 'El monto de la sobretasa (t) es tu parámetro personal. Su valor y las curvas del mercado aparecen en el paso 3, Formalización.',
+      prediccion: {
+        enunciado: 'El Estado cobra una sobretasa. Ahora la reemplaza por permisos gratuitos para el proveedor extranjero que dejan entrar la misma cantidad. ¿Qué pasa con el precio interno, con lo que recibe el fisco y con el bienestar del país? Separa las tres respuestas, en tres líneas, y marca tu confianza.',
+        variables: [{ id: 'precio', etiqueta: 'Precio interno', opciones: DIRECCION }, { id: 'fisco', etiqueta: 'Lo que recibe el fisco', opciones: DIRECCION },
+          { id: 'bienestar_nacional', etiqueta: 'Bienestar del país', opciones: DIRECCION }],
+      },
+      visibles: [vis('t', 'Sobretasa por lote importado (t)', 'miles de pesos por lote')],
+      fijos: [{ clave: 'a', etiqueta: 'Intercepto de la demanda (a)', valor: 100, unidad: 'lotes por semana' },
+        { clave: 'b', etiqueta: 'Pendiente de la demanda (b)', valor: 1, unidad: 'lotes por cada mil pesos' },
+        { clave: 'c', etiqueta: 'Intercepto de la oferta (c)', valor: -20, unidad: 'lotes por semana' },
+        { clave: 'd', etiqueta: 'Pendiente de la oferta (d)', valor: 1, unidad: 'lotes por cada mil pesos' },
+        { clave: 'pw', etiqueta: 'Precio mundial (Pw)', valor: 40, unidad: 'miles de pesos por lote' }],
+      preguntas: [
+        num('precio', 'a. Con la sobretasa t sobre el precio mundial, ¿cuál es el precio interno?', 'miles de pesos por lote'),
+        num('qd', 'a. ¿Cuántos lotes se compran, con Qd = a − bP?', 'lotes por semana'),
+        num('qo', 'a. ¿Cuántos se producen en el país, con Qo = c + dP?', 'lotes por semana'),
+        num('cuota', 'b. ¿Qué cuota de importación dejaría ese mismo precio?', 'lotes por semana'),
+        num('renta', 'b. Dibuja la renta de los permisos. ¿Cuánto suma?', 'miles de pesos por semana'),
+        num('perdida_renta_nacional', 'c. Frente al comercio libre, ¿cuánto pierde el país si la renta queda adentro?', 'miles de pesos por semana'),
+        num('perdida_renta_extranjera', 'c. ¿Y cuánto pierde si los permisos los recibe gratis una empresa no residente?', 'miles de pesos por semana'),
+      ],
+      contraste: ['precio', 'renta', 'perdida_renta_nacional', 'perdida_renta_extranjera'],
+      diagnosticos: ['Coincide.', 'Me equivoqué en el signo: las importaciones suben con la sobretasa.', 'Calculé la renta sobre las compras y no sobre los permisos usados.',
+        'Conté dos veces la misma renta: como recaudación y como ganancia privada.', 'Olvidé restar la renta que sale del país.', 'Error aritmético.', 'Otro (explica).'],
+      narracion: { consigna: 'Explícale a la minera por qué puede pagar lo mismo con una sobretasa y con una cuota, aunque cambie la cuenta del país. Usa tus números. Distingue lo que mide el modelo del juicio sobre si conviene proteger una industria.', preguntas_guia: GUIA },
+      transferencia: {
+        texto: 'Cambia el sentido del comercio: ahora el precio mundial es 80 mil pesos por lote y el país exporta. Compara la exportación libre con un impuesto de 10 mil por lote exportado. En la explicación, di qué cambia si en vez del impuesto hay una cuota de exportación de veinte lotes, y a quién le toca la renta.',
+        preguntas: [
+          num('p_exportacion', 'Con el impuesto, ¿cuál es el precio dentro del país?', 'miles de pesos por lote'),
+          num('exportaciones', '¿Cuántos lotes se exportan?', 'lotes por semana'),
+          num('fisco_exportacion', '¿Cuánto recauda el Estado?', 'miles de pesos por semana'),
+          num('perdida_exportacion', '¿Cuánto bienestar pierde el país frente a la exportación libre?', 'miles de pesos por semana'),
+        ],
+      },
+      salida: { consigna: 'Recomiéndale un mecanismo a una asociación de compradores y di qué interés sacrifica. ¿Qué evidencia te haría reconsiderarlo?' },
+      reglas_presencia: { parametros: ['t', 'cuota', 'renta', 'sobretasa', 'precio mundial'], unidades: ['lote', 'peso', 'mil'] },
+      alternativa: 'Haz una tabla con una fila por escenario: comercio libre, sobretasa y cuota. Anota precio, compras, producción e importaciones. Busca el precio al que la distancia entre las curvas es igual a la cuota. Después agrega una columna con quién recibe la diferencia de precio: el Estado, una empresa del país o una no residente. Anota esa suma en una sola columna.',
+    },
   };
 
   // Anexo A2: estructura completa, contenido pendiente. Se crean en borrador.
   var BORRADORES = [
-    [8, 'c08-comercio-aranceles', 9, '2027-05-04', '2027-05-05', 'Comercio internacional y aranceles', 'Comercio Internacional', 'Importador de bicicletas ante el arancel general y la preferencia de un tratado.'],
-    [9, 'c09-sobretasas', 10, '2027-05-11', '2027-05-12', 'Impuestos a la exportación, cuotas, sobretasas', 'L5 · Comercio ampliado', 'Sobretasas de 2024 a barras y bolas de acero chinas: qué piden la siderúrgica y la minera compradora.'],
     [10, 'c10-precios-regulados', 11, '2027-05-18', '2027-05-19', 'Precios regulados, mercado negro, impuestos y subsidios', 'Intervenciones', 'Pyme ante el alza del ingreso mínimo; embotelladora ante el impuesto a las bebidas azucaradas.'],
     [11, 'c11-externalidades', 12, '2027-05-25', '2027-05-26', 'Externalidades y bienes públicos', 'L6 · Externalidades y bienes públicos', 'Generadora ante el impuesto verde; comerciantes de un barrio que financian su seguridad.'],
     [12, 'c12-produccion-costos', 15, '2027-06-15', '2027-06-16', 'Producción y costos', 'L7 · Empresa y costos', 'Viña en vendimia: cuántos temporeros contratar.'],
