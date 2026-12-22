@@ -16,6 +16,14 @@ function cajas(svg) {
     return { texto: t.textContent, x0, x1: x0 + ancho, y0: y - px * 0.75, y1: y };
   });
 }
+// Rótulos sin tamaño declarado en el estilo: se toman 11 px.
+function cajasDe(svg, cual) {
+  return [...svg.querySelectorAll('text')].filter((t) => cual.test(t.textContent)).map((t) => {
+    const ancho = t.textContent.length * 5.5, x = +t.getAttribute('x'), y = +t.getAttribute('y'), a = t.getAttribute('text-anchor');
+    const x0 = a === 'end' ? x - ancho : a === 'middle' ? x - ancho / 2 : x;
+    return { texto: t.textContent, x0, x1: x0 + ancho, y0: y - 7, y1: y };
+  });
+}
 function encimados(svg) {
   const c = cajas(svg), fuera = [];
   c.forEach((a, i) => c.slice(i + 1).forEach((b) => {
@@ -91,5 +99,52 @@ describe('rótulos del gráfico de impuestos y subsidios', () => {
     ml.document.getElementById('imp_amount').dispatchEvent(new ml.window.Event('input', { bubbles: true }));
     const oferta = ml.document.querySelectorAll('#impChart polyline')[1].getAttribute('points').split(' ');
     assert.ok(oferta.filter((p) => Math.abs(p.split(',')[0] - 736) < 1e-6).length <= 1);
+  });
+});
+
+describe('rótulos de aranceles y de efectos sobre terceros', () => {
+  let ml;
+  before(async () => { ml = await abrirMercaLab({ silenciar: true }); });
+  after(() => ml.cerrar && ml.cerrar());
+
+  test('aranceles: nada se encima, nada tapa un punto y las cantidades van en orden', () => {
+    const el = (id) => ml.document.getElementById(id), vistos = new Set();
+    const PEN = [[60, 1, 10, 1], [300, 10, 60, 5], [200, 0.5, 40, 0.5], [12000, 3, 1500, 2]];
+    for (const [A, B, C, D] of PEN) for (const f of [0.6, 0.86, 0.94, 1.3]) for (const g of [0, 0.03, 0.09, 0.3]) {
+      const pe = (A * D + B * C) / (B + D);
+      Object.entries({ A, B, C, D, Pw: +(pe * f).toPrecision(4), t: +(pe * g).toPrecision(3) }).forEach(([k, v]) => { el('ci_' + k).value = String(v); });
+      el('ci_t').dispatchEvent(new ml.window.Event('input', { bubbles: true }));
+      const svg = el('ci_chart').querySelector('svg'), caso = `${[A, B, C, D]} · Pw ${f} · t ${g}`;
+      vistos.add(svg.innerHTML);
+      assert.deepEqual(encimados(svg), [], caso);
+      const c = cajas(svg);
+      svg.querySelectorAll('circle').forEach((p) => { const x = +p.getAttribute('cx'), y = +p.getAttribute('cy');
+        assert.deepEqual(c.filter((r) => x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1).map((r) => r.texto), [], caso + ': punto tapado'); });
+      const q = c.filter((r) => /^Q\S+=/.test(r.texto)).sort((a, b) => a.x0 - b.x0).map((r) => +r.texto.split('=')[1].replace(/\./g, '').replace(',', '.'));
+      assert.deepEqual(q, q.slice().sort((a, b) => a - b), caso + ': orden de las cantidades');
+    }
+    assert.ok(vistos.size > 40, 'los casos dibujan gráficos distintos');
+  });
+
+  test('efectos sobre terceros: ninguna curva cruza «Mercado» ni «Eficiente»', () => {
+    const el = (id) => ml.document.getElementById(id);
+    let n = 0;
+    for (const efecto of ['dano', 'beneficio']) for (const e of [2, 10, 25]) {
+      el('ext_efecto').value = efecto; el('ext_e').value = String(e);
+      el('ext_efecto').dispatchEvent(new ml.window.Event('change', { bubbles: true }));
+      el('ext_e').dispatchEvent(new ml.window.Event('input', { bubbles: true }));
+      const svg = el('extChart');
+      const rot = cajasDe(svg, /^(Mercado|Eficiente)$/);
+      assert.equal(rot.length, 2);
+      svg.querySelectorAll('polyline').forEach((p) => {
+        const z = p.getAttribute('points').trim().split(/\s+/).map((k) => k.split(',').map(Number));
+        for (let i = 1; i < z.length; i++) for (let k = 0; k <= 200; k++) {
+          const x = z[i - 1][0] + (z[i][0] - z[i - 1][0]) * k / 200, y = z[i - 1][1] + (z[i][1] - z[i - 1][1]) * k / 200;
+          n++;
+          assert.ok(!rot.some((r) => x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1), `${efecto} ${e}: una curva cruza un rótulo`);
+        }
+      });
+    }
+    assert.ok(n > 1000, 'se recorrieron las curvas');
   });
 });

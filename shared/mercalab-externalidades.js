@@ -72,9 +72,12 @@
       if (v.c > 0) g.linea([[0, r.x], [v.c, r.x]], C.violeta, { ancho: 2.5, trazo: '8 4', siempre: true });
       g.linea(K.recta(function (q) { return (q - v.c) / v.d + r.x; }, g.xMax, g.yMax, v.c > 0 ? r.x : Math.min(0, r.social(0))), C.violeta, { ancho: 2.5, trazo: '8 4', siempre: true });
     }
-    g.punto(m.Q, m.Pc, C.teal); g.rotulo(m.Q, m.Pc, 'Mercado', C.teal, { dy: 20 });
-    if (r.x && s.Q) { g.punto(s.Q, s.Pc, C.violeta); g.rotulo(s.Q, s.Pc, 'Eficiente', C.violeta, { dy: -10 }); }
+    var hayS = r.x && s.Q, arriba = hayS && s.Pc < m.Pc ? 1 : -1;
+    g.punto(m.Q, m.Pc, C.teal);
+    if (hayS) g.punto(s.Q, s.Pc, C.violeta);
     if (u) { g.punto(u.q, u.beneficio, C.demanda); g.punto(u.q, u.social, C.violeta); }
+    g.rotuloLibre(m.Q, m.Pc, 'Mercado', C.teal, arriba);
+    if (hayS) g.rotuloLibre(s.Q, s.Pc, 'Eficiente', C.violeta, -arriba);
   }
 
   window.MercaLabTerceros = K.laboratorio({

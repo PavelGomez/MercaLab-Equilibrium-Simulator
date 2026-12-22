@@ -80,6 +80,11 @@ notas III-B v1.1.
 - **Montos de miles en los gráficos**: el rótulo «Pd(Qo)» se cortaba y tapaba el
   título del eje. Las cantidades del gráfico de arancel y los montos de ingreso
   total en teléfono tampoco se enciman.
+- **Comercio y aranceles**: los rótulos de precios, cantidades, importaciones y
+  áreas se encimaban o tapaban puntos con un arancel chico. Ahora se separan,
+  y las cantidades van en una fila y en orden (Qo₀, Qo₁, Q*, Qd₁, Qd₀).
+- **Efectos sobre terceros**: las curvas cruzaban «Mercado» y «Eficiente», y
+  los campos quedaban angostos con espacio vacío al lado. Ahora van de a dos.
 - **Ventanas de más de 1440 px**: el menú, la barra superior y el cierre
   empiezan donde empieza el contenido.
 - **Oferta en esos gráficos y en el simulador**: antes, al llegar al borde

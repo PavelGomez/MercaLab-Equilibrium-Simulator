@@ -702,6 +702,8 @@ hr.sep {
 /* Los menús con opciones largas usan la fila entera, o columnas más anchas
    donde el panel lo permite: la opción elegida se lee completa. */
 .lab-campos .abcd-group.lab-largo { grid-column:1 / -1; }
+.abcd-grid.lab-campos.lab-dos { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+#bpMatriz th, #bp-panel tbody th { white-space:nowrap; }
 .lab-campos select, .lab-campos input[type=number] { min-height:40px; }
 /* Safari ignora el alto de un menú con su aspecto propio: se dibuja aquí, con
    su flecha, para que quede a la par de los campos numéricos. */
@@ -714,8 +716,8 @@ hr.sep {
 .abcd-grid.lab-campos.lab-anchos { grid-template-columns:repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
 @media (min-width: 1101px) {
   .lab-campos select { font-size:14px; }
-  .abcd-grid.lab-campos { grid-template-columns:repeat(auto-fit, minmax(min(100%, 120px), 1fr)); }
-  .elec-recurso .abcd-grid.lab-campos { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .abcd-grid.lab-campos:not(.lab-dos):not(.lab-anchos) { grid-template-columns:repeat(auto-fit, minmax(min(100%, 120px), 1fr)); }
+  .elec-recurso .abcd-grid.lab-campos:not(.lab-dos):not(.lab-anchos) { grid-template-columns:repeat(3, minmax(0, 1fr)); }
   #ventaja > .grid { grid-template-columns:minmax(0, 1fr) minmax(0, 1.6fr); }
   /* Encabezados y celdas largas bajan de línea antes de esconder columnas. */
   .elec-tabla td, .elec-tabla th { white-space:normal; }
@@ -754,8 +756,8 @@ hr.sep {
 #comercio .presets button,#comercio .reset{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--navy-2);
   font-weight:600;font-size:12.5px;padding:7px 11px;border-radius:10px;transition:.15s}
 #comercio .presets button:hover,#comercio .reset:hover{background:var(--soft-blue);border-color:#b9cdf2}
-#comercio .reset{width:100%;margin-top:6px;text-align:center}
-#comercio .badge{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;background:none;border:none}
+#comercio .reset{width:100%;margin:6px 0 8px;text-align:center}
+#comercio .badge{margin:2px 0;display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;background:none;border:none}
 #comercio .b-imp{background:var(--soft-blue);color:var(--navy-2)}
 #comercio .b-exp{background:var(--soft-green);color:#1f7a44}
 #comercio .b-prohib{background:var(--soft-rose);color:#b23a23}
@@ -1964,7 +1966,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
       <p class="output" id="extCurvas" style="margin-top:8px;"></p>
 
       <div class="table-title" style="margin-top:14px;">El tercero y la medida</div>
-      <div class="abcd-grid lab-campos">
+      <div class="abcd-grid lab-campos lab-dos">
         <div class="abcd-group"><label for="ext_efecto">Cada unidad le causa a un tercero</label><select id="ext_efecto"><option value="dano">un daño</option><option value="beneficio">un beneficio</option></select></div>
         <div class="abcd-group"><label for="ext_e">Efecto por unidad (en la unidad de P)</label><input id="ext_e" type="number" step="any" min="0" inputmode="decimal"></div>
         <div class="abcd-group lab-largo"><label for="ext_medida">Medida</label><select id="ext_medida"><option value="ninguna">ninguna</option><option value="corrige">una que iguala el efecto</option><option value="impuesto">un impuesto de otro monto</option><option value="subsidio">un subsidio de otro monto</option></select></div>
@@ -2488,7 +2490,7 @@ Lectura:     sube el precio y cae la cantidad, consistente con contracción
           <option value="cuota_exp">cuota de exportación</option>
           <option value="impuesto_exp">impuesto a exportar, por unidad</option>
           <option value="impuesto_exp_pct">impuesto a exportar, en %</option></select></div>
-        <div class="abcd-group"><label for="ins_valor" id="ins_valor_r">Unidades autorizadas</label><input id="ins_valor" type="number" step="any" min="0" inputmode="decimal"></div>
+        <div class="abcd-group lab-largo"><label for="ins_valor" id="ins_valor_r">Unidades autorizadas</label><input id="ins_valor" type="number" step="any" min="0" inputmode="decimal"></div>
         <div class="abcd-group lab-largo" id="ins_titular_g"><label for="ins_titular">Los permisos los recibe</label><select id="ins_titular">
           <option value="estado">el Estado, que los subasta</option>
           <option value="nacional">una empresa del país, gratis</option>
@@ -5283,34 +5285,47 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
         // arancel parcial: cantidades finales (a Pd = Pw+t, con arancel)
         // y también las iniciales (a Pw, libre comercio) de oferta y demanda
         markers.push(
-          {q:QsPd,p:Pd,color:COL.sup,qlabel:'Qo₁',qrow:0},
-          {q:QdPd,p:Pd,color:COL.dem,qlabel:'Qd₁',qrow:0},
-          {q:QsPw,p:Pw,color:COL.sup,qlabel:'Qo₀',qrow:1},
-          {q:QdPw,p:Pw,color:COL.dem,qlabel:'Qd₀',qrow:1}
+          {q:QsPd,p:Pd,color:COL.sup,qlabel:'Qo₁'},
+          {q:QdPd,p:Pd,color:COL.dem,qlabel:'Qd₁'},
+          {q:QsPw,p:Pw,color:COL.sup,qlabel:'Qo₀'},
+          {q:QdPw,p:Pw,color:COL.dem,qlabel:'Qd₀'}
         );
       }
       else if(t===0){ markers.push({q:QsPw,p:Pw,color:COL.sup},{q:QdPw,p:Pw,color:COL.dem}); }
     } else if(regime==='exportador'){
       markers.push({q:QdPw,p:Pw,color:COL.dem},{q:QsPw,p:Pw,color:COL.sup});
     }
-    // prices/quantities that get dedicated colored labels → semantic ticks skip them
-    const labeledP=new Set([Pw]); if(Math.abs(Pd-Pw)>1e-6) labeledP.add(Pd); markers.forEach(m=>labeledP.add(m.p));
-    const labeledQ=new Set(); markers.forEach(m=>labeledQ.add(m.q));
-    const nearY=(set,v)=>[...set].some(u=>Math.abs(Y(u)-Y(v))<14);
-    const nearX=(set,v)=>[...set].some(u=>Math.abs(X(u)-X(v))<44);
+    const enCaja=m=>Number.isFinite(m.q)&&Number.isFinite(m.p)&&m.q>=0&&m.q<=qT&&m.p>=0&&m.p<=pT;
+    // Rótulos de los ejes: en una sola fila (o columna) y en el orden de sus
+    // valores; si no caben juntos se separan y un trazo los une a su lugar.
+    const enEje=[];
+    markers.filter(enCaja).forEach(m=>{
+      if(enEje.some(u=>Math.abs(u.x-X(m.q))<1)) return;
+      const lab=m.qlabel?`${m.qlabel}=${fmt(m.q,1)}`:fmt(m.q,1);
+      enEje.push({m,lab,x:X(m.q),medio:lab.length*2.8+4});
+    });
+    separarRotulos(enEje.map(u=>u.x),enEje.map(u=>u.medio),4,W-4).forEach((x,k)=>{ enEje[k].xr=x; });
+    const enP=[];
+    const sumaP=(p,lab)=>{ if(p>=0&&p<=pT&&!enP.some(u=>Math.abs(u.y-Y(p))<1)) enP.push({p,lab,y:Y(p)}); };
+    sumaP(Pw,`Pw=${fmt(Pw,1)}`);
+    if(Math.abs(Pd-Pw)>1e-6) sumaP(Pd,`Pd=${fmt(Pd,1)}`);
+    markers.filter(enCaja).forEach(m=>sumaP(m.p,m.plabel?`${m.plabel}=${fmt(m.p,1)}`:fmt(m.p,1)));
+    separarRotulos(enP.map(u=>u.y),enP.map(()=>6.5),MG.t-6,H-MG.b+6).forEach((y,k)=>{ enP[k].yr=y; });
+    const nearY=v=>enP.some(u=>Math.abs(u.yr-Y(v))<14);
+    const nearX=v=>enEje.some(u=>Math.abs(u.xr-X(v))<u.medio+fmt(v,1).length*3.6);
 
     // ----- semantic gridline ticks (behind everything) -----
     [...new Set([0,A,s.Pe].concat(C>0?[C]:[]))].filter(v=>v>=0&&v<=pT).sort((a,b)=>a-b)
       .reduce((acc,v)=>{ if(acc.length && Math.abs(Y(v)-Y(acc[acc.length-1]))<14) return acc; acc.push(v);
         const oc=v===s.Pe?'class="rp-oculta" ':'';
         const py=Y(v); e.push(`<line ${oc}x1="${MG.l}" y1="${py}" x2="${W-MG.r}" y2="${py}" stroke="${COL.grid}"/>`);
-        if(!nearY(labeledP,v)) e.push(`<text ${oc}x="${MG.l-8}" y="${py+4}" text-anchor="end" class="axis-label">${fmt(v,1)}</text>`);
+        if(!nearY(v)) e.push(`<text ${oc}x="${MG.l-8}" y="${py+4}" text-anchor="end" class="axis-label">${fmt(v,1)}</text>`);
         return acc; },[]);
     [...new Set([0,A/B,s.Qe])].filter(v=>v>=0&&v<=qT).sort((a,b)=>a-b)
       .reduce((acc,v)=>{ if(acc.length && Math.abs(X(v)-X(acc[acc.length-1]))<44) return acc; acc.push(v);
         const oc=v===s.Qe?'class="rp-oculta" ':'';
         const px=X(v); e.push(`<line ${oc}x1="${px}" y1="${MG.t}" x2="${px}" y2="${H-MG.b}" stroke="${COL.grid}"/>`);
-        if(!nearX(labeledQ,v)) e.push(`<text ${oc}x="${px}" y="${H-MG.b+20}" text-anchor="middle" class="axis-label">${fmt(v,1)}</text>`);
+        if(!nearX(v)) e.push(`<text ${oc}x="${px}" y="${H-MG.b+20}" text-anchor="middle" class="axis-label">${fmt(v,1)}</text>`);
         return acc; },[]);
 
     // ----- axes + titles -----
@@ -5325,12 +5340,43 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     if(regime==='importador' && t>0 && !prohib && s.imp>0)
       e.push(`<text x="${W-MG.r}" y="18" text-anchor="end" style="font-size:11px;font-weight:700;fill:${COL.muted}">₀ sin arancel (libre comercio) · ₁ con arancel</text>`);
 
+    // ----- rótulos interiores: se ubican sin tapar puntos ni otros rótulos -----
+    const parcial=regime==='importador' && t>0 && !prohib && s.imp>0;
+    const ocupado=markers.filter(enCaja).map(m=>({x0:X(m.q)-6,x1:X(m.q)+6,y0:Y(m.p)-6,y1:Y(m.p)+6}));
+    // Letras de las curvas: D junto a su corte con el eje, O en su extremo.
+    const qD=Math.min(A/B,qT), qO=Math.min(qT,(pT-C)/D);
+    ocupado.push({x0:X(qD)+3,x1:X(qD)+17,y0:Y(Math.max(0,A-B*qD))-20,y1:Y(Math.max(0,A-B*qD))-4});
+    ocupado.push({x0:X(qO)-26,x1:X(qO)-12,y0:Y(C+D*qO)-8,y1:Y(C+D*qO)+8});
+    const cruces=c=>{
+      const aQ=x=>(x-MG.l)/(W-MG.l-MG.r)*qT, aY=p=>H-MG.b-p/pT*(H-MG.t-MG.b);
+      const corta=f=>{ const y0=aY(f(aQ(c.x0))), y1=aY(f(aQ(c.x1))); return Math.min(y0,y1)<c.y1&&Math.max(y0,y1)>c.y0; };
+      let n=(corta(x=>A-B*x)?2:0)+(corta(x=>C+D*x)?2:0);
+      [Pw,Pd].forEach(p=>{ if(Y(p)>c.y0&&Y(p)<c.y1) n+=2; });
+      markers.filter(enCaja).forEach(m=>{ const x=X(m.q), y=Y(m.p);
+        if(x>c.x0&&x<c.x1&&c.y1>y) n++;
+        if(y>c.y0&&y<c.y1&&c.x0<x) n++; });
+      return n;
+    };
+    const marco={x0:MG.l+3,x1:W-3,y0:MG.t-6,y1:H-MG.b-2};
+    const rotulo=(o,estilo)=>{
+      const u=ubicarRotulo(Object.assign({x:o.cx-(o.texto.length*8+2)/2,y:o.cy+4},o),ocupado,cruces,marco);
+      ocupado.push(u.caja);
+      let str='';
+      if(u.lejos){ const lx=Math.max(u.caja.x0,Math.min(u.caja.x1,o.cx)), ly=Math.max(u.caja.y0,Math.min(u.caja.y1,o.cy));
+        str+=`<line class="rp-oculta" x1="${o.cx}" y1="${o.cy}" x2="${lx}" y2="${ly}" stroke="${o.color}" stroke-width="1"/>`; }
+      return str+`<text class="rp-oculta" x="${(u.caja.x0+u.caja.x1)/2}" y="${u.y}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${o.color};paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round">${o.texto}</text>`;
+    };
+    const banda=Math.abs(Y(Pw)-Y(Pd));
+    let rotuloFlujo='';
+
     // ----- shaded polygons (before curves) -----
     const poly=(pts,fill,label,lc)=>{
       const ps=pts.map(([q,p])=>`${X(q)},${Y(p)}`).join(' ');
       let str=`<polygon class="rp-oculta" points="${ps}" fill="${fill}"/>`;
       if(label){ const aq=pts.reduce((a,[q])=>a+q,0)/pts.length, ap=pts.reduce((a,[,p])=>a+p,0)/pts.length;
-        str+=`<text class="rp-oculta" x="${X(aq)}" y="${Y(ap)+4}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${lc||COL.ink}">${label}</text>`; }
+        const ancho=Math.max(...pts.map(([q])=>X(q)))-Math.min(...pts.map(([q])=>X(q)));
+        const chica='DEF'.includes(label)&&(banda<30||ancho<24);
+        str+=rotulo({texto:label,cx:X(aq),cy:Y(ap),color:lc||COL.ink,fijo:!chica,lado:chica?-1:0,ladoX:label==='D'?-1:label==='F'?1:0}); }
       e.push(str);
     };
     // consumer surplus (above Pd, under demand)
@@ -5350,7 +5396,12 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
       // label placed ~58% from the Pw base toward E, clear of the imports/exports bracket on Pw
       const gain=s.total-s.totalA, aq=(s.Qe+QdPw+QsPw)/3, ap=(s.Pe+Pw)/2;
       e.push(`<polygon class="rp-oculta" points="${gps}" fill="rgba(124,58,237,0.16)" stroke="${COL.gain}" stroke-width="1.5" stroke-dasharray="4,3"/>`);
-      e.push(`<text class="rp-oculta" x="${X(aq)}" y="${Y(ap)+4}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${COL.gain}">G = ${fmt(gain)}</text>`);
+      // «importaciones» o «exportaciones» se ubica primero; se dibuja después.
+      const im=regime==='importador', xm=(X(QdPw)+X(QsPw))/2, ym=Y(Pw)+(im?18:-9);
+      const txt=im?`importaciones = ${fmt(s.imp)}`:`exportaciones = ${fmt(s.exp)}`, mw=txt.length*4+1;
+      const limpio=cruces({x0:xm-mw,x1:xm+mw,y0:ym-11,y1:ym+2})<2;
+      rotuloFlujo=rotulo({texto:txt,cx:limpio?xm:X(Math.max(QdPw,QsPw)),cy:Y(Pw),x:xm-mw,y:ym,color:im?COL.navy2:COL.green,fijo:limpio,lado:im?-1:1,ladoX:1});
+      e.push(rotulo({texto:`G = ${fmt(gain)}`,cx:X(aq),cy:Y(ap),color:COL.gain}));
     }
 
     // ----- curves (clipped to box) -----
@@ -5358,63 +5409,56 @@ document.querySelectorAll('input[name="impType"]').forEach(el => {
     seg(0,A,A/B,0,COL.dem);            // demanda P = A − B·Q
     seg(0,C,qT,C+D*qT,COL.sup);        // oferta   P = C + D·Q
     const qDend=Math.min(A/B,qT);
-    e.push(`<text x="${X(qDend)-6}" y="${Y(Math.max(0,A-B*qDend))-8}" fill="${COL.dem}" font-size="13" font-weight="bold" text-anchor="end">D</text>`);
+    e.push(`<text x="${X(qDend)+5}" y="${Y(Math.max(0,A-B*qDend))-8}" fill="${COL.dem}" font-size="13" font-weight="bold" text-anchor="start">D</text>`);
     const qSend=Math.min(qT,(pT-C)/D);
-    e.push(`<text x="${X(qSend)-6}" y="${Y(C+D*qSend)+14}" fill="${COL.sup}" font-size="13" font-weight="bold" text-anchor="end">O</text>`);
+    e.push(`<text x="${X(qSend)-14}" y="${Y(C+D*qSend)+4}" fill="${COL.sup}" font-size="13" font-weight="bold" text-anchor="end">O</text>`);
 
     // ----- horizontal price lines Pw / Pd (white-bg Y label) -----
-    const hline=(p,col,lab)=>{ if(!(p>=0&&p<=pT)) return; const y=Y(p), lw=lab.length*6+8;
+    const hline=(p,col,lab)=>{ if(!(p>=0&&p<=pT)) return; const y=Y(p), lw=lab.length*6+8, yr=(enP.find(u=>u.lab===lab)||{yr:y}).yr;
       e.push(`<line x1="${MG.l}" y1="${y}" x2="${W-MG.r}" y2="${y}" stroke="${col}" stroke-width="1.5" stroke-dasharray="6 4"/>`);
-      e.push(`<rect x="${MG.l-lw-4}" y="${y-8}" width="${lw}" height="14" fill="white" opacity="0.9"/>`);
-      e.push(`<text x="${MG.l-6}" y="${y+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${col}">${lab}</text>`); };
+      e.push(`<rect x="${MG.l-lw-4}" y="${yr-6}" width="${lw}" height="12" fill="white" opacity="0.9"/>`);
+      if(Math.abs(yr-y)>2) e.push(`<line x1="${MG.l-5}" y1="${yr}" x2="${MG.l}" y2="${y}" stroke="${col}" stroke-width="1"/>`);
+      e.push(`<text x="${MG.l-6}" y="${yr+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${col}">${lab}</text>`); };
     hline(Pw,COL.muted,`Pw=${fmt(Pw,1)}`);
     if(Math.abs(Pd-Pw)>1e-6) hline(Pd,COL.navy2,`Pd=${fmt(Pd,1)}`);
 
     // ----- traded-quantity bracket(s) -----
     if(regime==='importador' && s.imp>0){
       const isPartial = t>0 && !prohib;
-      // imports with tariff (at Pd); in free trade place the label below the line to clear the G triangle
-      const impLabY = (t===0) ? (Y(Pd)+18) : (Y(Pd)-9);
       e.push(`<line class="rp-oculta" x1="${X(QsPd)}" y1="${Y(Pd)}" x2="${X(QdPd)}" y2="${Y(Pd)}" stroke="${COL.navy2}" stroke-width="6" stroke-linecap="round" opacity=".55"/>`);
-      e.push(`<text class="rp-oculta" x="${(X(QsPd)+X(QdPd))/2}" y="${impLabY}" fill="${COL.navy2}" font-size="13" font-weight="bold" text-anchor="middle">importaciones${isPartial?'₁':''} = ${fmt(s.imp)}</text>`);
+      if(isPartial) e.push(rotulo({texto:`importaciones₁ = ${fmt(s.imp)}`,cx:X((QsPd+3*QdPd)/4),cy:Y(Pd),color:COL.navy2,fijo:false,lado:1,ladoX:1}));
+      else e.push(rotuloFlujo);
       if(isPartial){
         // imports without tariff (at Pw, libre comercio)
         const imp0=Math.max(0,QdPw-QsPw);
         e.push(`<line class="rp-oculta" x1="${X(QsPw)}" y1="${Y(Pw)}" x2="${X(QdPw)}" y2="${Y(Pw)}" stroke="${COL.muted}" stroke-width="4" stroke-linecap="round" opacity=".4"/>`);
-        e.push(`<text class="rp-oculta" x="${(X(QsPw)+X(QdPw))/2}" y="${Y(Pw)+16}" fill="${COL.muted}" font-size="12" font-weight="bold" text-anchor="middle">importaciones₀ = ${fmt(imp0)}</text>`);
+        e.push(rotulo({texto:`importaciones₀ = ${fmt(imp0)}`,cx:X((QsPw+7*QdPw)/8),cy:Y(Pw),color:COL.muted,fijo:false,lado:-1,ladoX:1}));
       }
     } else if(regime==='exportador' && s.exp>0){
       e.push(`<line class="rp-oculta" x1="${X(QdPw)}" y1="${Y(Pw)}" x2="${X(QsPw)}" y2="${Y(Pw)}" stroke="${COL.green}" stroke-width="6" stroke-linecap="round" opacity=".55"/>`);
-      e.push(`<text class="rp-oculta" x="${(X(QdPw)+X(QsPw))/2}" y="${Y(Pw)-9}" fill="${COL.green}" font-size="13" font-weight="bold" text-anchor="middle">exportaciones = ${fmt(s.exp)}</text>`);
+      if(rotuloFlujo) e.push(rotuloFlujo);
+      else e.push(rotulo({texto:`exportaciones = ${fmt(s.exp)}`,cx:X(QsPw),cy:Y(Pw),color:COL.green,fijo:false,lado:1,ladoX:1}));
     }
 
     // ----- markers: dashed projections to both axes + white-bg value labels + circle -----
-    const seenP=[], seenQ=[];
-    // Los rótulos de cantidad de una misma fila se separan si se tocan.
-    const enEje=[];
-    markers.forEach(m=>{
-      if(!(Number.isFinite(m.q)&&Number.isFinite(m.p)&&m.q>=0&&m.q<=qT&&m.p>=0&&m.p<=pT)) return;
-      if(enEje.some(u=>Math.abs(u.x-X(m.q))<12)) return;
-      enEje.push({m, x:X(m.q), fila:m.qrow===1?1:0, medio:((m.qlabel?m.qlabel.length+1:0)+fmt(m.q,1).length)*2.8+4});
-    });
-    [0,1].forEach(n=>{ const l=enEje.filter(u=>u.fila===n);
-      separarRotulos(l.map(u=>u.x),l.map(u=>u.medio),4,W-4).forEach((x,k)=>{ l[k].xr=x; }); });
+    const seenP=[];
     markers.forEach(m=>{
       if(!(Number.isFinite(m.q)&&Number.isFinite(m.p)&&m.q>=0&&m.q<=qT&&m.p>=0&&m.p<=pT)) return;
       const cx=X(m.q), cy=Y(m.p);
       e.push(`<line class="rp-oculta" x1="${cx}" y1="${cy}" x2="${cx}" y2="${H-MG.b}" stroke="${m.color}" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>`);
       e.push(`<line class="rp-oculta" x1="${MG.l}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="${m.color}" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>`);
-      if(!seenQ.some(u=>Math.abs(u-cx)<12)){ seenQ.push(cx);
-        const lab = m.qlabel ? `${m.qlabel}=${fmt(m.q,1)}` : fmt(m.q,1);
-        const lw=lab.length*5.4+6, ry=(m.qrow===1)?(H-MG.b+19):(H-MG.b+5), ty=(m.qrow===1)?(H-MG.b+29):(H-MG.b+15);
-        const xr=(enEje.find(u=>u.m===m)||{xr:cx}).xr;
-        e.push(`<rect class="rp-oculta" x="${xr-lw/2}" y="${ry}" width="${lw}" height="13" fill="white" opacity="0.9"/>`);
-        e.push(`<text class="rp-oculta" x="${xr}" y="${ty}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${m.color}">${lab}</text>`); }
+      const u=enEje.find(k=>k.m===m);
+      if(u){
+        e.push(`<rect class="rp-oculta" x="${u.xr-u.medio}" y="${H-MG.b+11}" width="${2*u.medio}" height="13" fill="white" opacity="0.9"/>`);
+        e.push(`<line class="rp-oculta" x1="${cx}" y1="${H-MG.b}" x2="${u.xr}" y2="${H-MG.b+11}" stroke="${m.color}" stroke-width="1"/>`);
+        e.push(`<text class="rp-oculta" x="${u.xr}" y="${H-MG.b+21}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${m.color}">${u.lab}</text>`); }
       const onPriceLine = Math.abs(m.p-Pw)<1e-6 || Math.abs(m.p-Pd)<1e-6;
       if(!onPriceLine && !seenP.some(u=>Math.abs(u-cy)<12)){ seenP.push(cy);
         const lab = m.plabel ? `${m.plabel}=${fmt(m.p,1)}` : fmt(m.p,1), lw=lab.length*6+8;
-        e.push(`<rect class="rp-oculta" x="${MG.l-lw-4}" y="${cy-8}" width="${lw}" height="14" fill="white" opacity="0.9"/>`);
-        e.push(`<text class="rp-oculta" x="${MG.l-6}" y="${cy+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${m.color}">${lab}</text>`); }
+        const yr=(enP.find(k=>k.lab===lab)||{yr:cy}).yr;
+        e.push(`<rect class="rp-oculta" x="${MG.l-lw-4}" y="${yr-6}" width="${lw}" height="12" fill="white" opacity="0.9"/>`);
+        if(Math.abs(yr-cy)>2) e.push(`<line class="rp-oculta" x1="${MG.l-5}" y1="${yr}" x2="${MG.l}" y2="${cy}" stroke="${m.color}" stroke-width="1"/>`);
+        e.push(`<text class="rp-oculta" x="${MG.l-6}" y="${yr+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${m.color}">${lab}</text>`); }
       e.push(`<circle class="rp-oculta" cx="${cx}" cy="${cy}" r="5" fill="${m.color}"/>`);
       if(m.label){
         const lx=cx+(m.dx!==undefined?m.dx:8), ly=cy+(m.dy!==undefined?m.dy:-8);
