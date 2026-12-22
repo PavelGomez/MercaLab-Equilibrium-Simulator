@@ -259,6 +259,12 @@
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
+          GON20: { autor: 'González, M. I.',
+            fecha: '2020-03-01',
+            titulo: 'Los efectos de la sequía en el sector eléctrico',
+            url: 'https://www.latercera.com/pulso/noticia/los-efectos-de-la-sequia-en-el-sector-electrico/BSOBDNHHI5BCRIY2JTGDDRVTJE/',
+            apa: 'González, M. I. (2020, 1 de marzo). Los efectos de la sequía en el sector eléctrico. La Tercera, Pulso.',
+            localizador: 'Frase sobre el Sistema Interconectado Central en 1998. Es una columna de opinión.' },
           BER: {
             autor: 'Bernstein Letelier, J. S. (Centro de Estudios Públicos)',
             fecha: '1999-05',
@@ -285,7 +291,7 @@
           },
         },
         verificar: [
-          { afirmacion: 'Buena parte de la electricidad del sistema central dependía entonces del agua embalsada.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'En 1998, gran parte de la electricidad del sistema central se generaba con agua.', respaldo: 'confirma', fuentes: ['GON20', 'IPS'], nota: 'La columna da la proporción de 1998 sin citar su origen. La noticia de 1999 informa que se agotaron las reservas de los embalses.' },
           { afirmacion: 'La peor sequía del siglo redujo la electricidad disponible en el sistema central entre 1998 y 1999.', respaldo: 'confirma', fuentes: ['dgs_2000'] },
           { afirmacion: 'La central térmica Nehuenco estuvo fuera de servicio por un período largo.', respaldo: 'confirma', fuentes: ['dgs_2000'] },
           { afirmacion: 'Los cortes de luz comenzaron en noviembre de 1998 y al principio hubo descoordinación.', respaldo: 'confirma', fuentes: ['BER'] },
@@ -299,7 +305,7 @@
           'La fecha de la segunda falla de Nehuenco (fines de marzo de 1999).',
         ],
         relato: [
-          'Buena parte de la electricidad del centro de Chile depende del agua guardada en los embalses. En 1998 casi no llueve. La sequía es la peor del siglo, y además la central térmica Nehuenco pasa un período largo fuera de servicio. Se puede producir menos electricidad, pero en las casas y en los negocios nadie nota nada todavía: la cuenta sigue llegando con una tarifa parecida.',
+          'Buena parte de la electricidad del centro de Chile se genera con agua, y una parte importante de esa agua está guardada en embalses. En 1998 casi no llueve. La sequía es la peor del siglo, y además la central térmica Nehuenco pasa un período largo fuera de servicio. Se puede producir menos electricidad, pero en las casas y en los negocios nadie nota nada todavía: la cuenta sigue llegando con una tarifa parecida.',
           'En noviembre de 1998 comenzaron los cortes de luz. Al principio hubo descoordinación. Después se organizaron turnos en distintos puntos de la red. A fines de marzo de 1999 volvió a fallar la central Nehuenco y, en abril, en Santiago se alargaron los cortes programados.',
           'Marcela trabaja en la empresa que reparte la electricidad y tiene que armar los turnos de la semana. Sobre un plano de la ciudad, cada sector es un color. En uno de ellos está la panadería de Norma, que acaba de meter el pan al horno eléctrico. En la misma cuadra hay una casa donde a esa hora no hay nadie. A las dos les cortan la luz durante el mismo tiempo.',
         ],
@@ -495,6 +501,18 @@
         estado: 'por_verificar',
         desplazamiento: 'la demanda, a la derecha',
         fuentes: {
+          AA11: { autor: 'Anglo American',
+            fecha: '2011-11-23',
+            titulo: 'Anglo American delivers first production from the Los Bronces expansion project',
+            url: 'https://www.angloamerican.com/media/press-releases/archive/2011/production_los_bronces',
+            apa: 'Anglo American. (2011, 23 de noviembre). Anglo American delivers first production from the Los Bronces expansion project [Comunicado de prensa].',
+            localizador: 'Ubicación de la mina, obras y duración del proyecto.' },
+          PM26: { autor: 'Portal Minero',
+            fecha: '2026-08-27',
+            titulo: 'Cochilco releva necesidad de políticas de largo plazo para impulsar nuevos proyectos mineros',
+            url: 'https://www.portalminero.com/cochilco-releva-necesidad-de-politicas-de-largo-plazo-para-impulsar-nuevos-proyectos-mineros',
+            apa: 'Portal Minero. (2026, 27 de agosto). Cochilco releva necesidad de políticas de largo plazo para impulsar nuevos proyectos mineros.',
+            localizador: 'Declaraciones de la vicepresidenta ejecutiva subrogante de Cochilco.' },
           AA07: {
             autor: 'Anglo American',
             fecha: '2007-11-28',
@@ -561,8 +579,8 @@
           },
         },
         verificar: [
-          { afirmacion: 'Los Bronces está en la cordillera de la zona central de Chile.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
-          { afirmacion: 'Ampliar una mina exige estudios, permisos, obras y equipos que toman años.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'Los Bronces está en la zona central de Chile, a gran altura y al noreste de Santiago.', respaldo: 'confirma', fuentes: ['AA11'] },
+          { afirmacion: 'Ampliar una mina exige estudios, permisos, obras y equipos que toman años.', respaldo: 'parcial', fuentes: ['PM26', 'AA11'], nota: 'Cochilco habla de años de exploración, infraestructura y permisos para proyectos nuevos. El comunicado describe obras, equipos y varios años de trabajo en la ampliación de Los Bronces, sin mencionar permisos ni estudios.' },
           { afirmacion: 'La demanda de China fue el principal motor del alza del cobre desde 2003, y la oferta de las minas no creció con la misma rapidez.', respaldo: 'confirma', fuentes: ['cochilco_2008', 'mch_superciclo'] },
           { afirmacion: 'En noviembre de 2007, Anglo American aprobó la ampliación de Los Bronces.', respaldo: 'confirma', fuentes: ['AA07'] },
           { afirmacion: 'En julio de 2008, el cobre marcó un récord de precio.', respaldo: 'confirma', fuentes: ['CU08'] },
@@ -579,7 +597,7 @@
         ],
         escena: {
           ficha: { sector: 'Minería del cobre',
-            lugar: 'La mina Los Bronces, en la cordillera de la zona central, y un mercado mundial',
+            lugar: 'La mina Los Bronces, a gran altura al noreste de Santiago, y un mercado mundial',
             momento: 'Entre 2007 y 2011',
             cambio: 'China necesita mucho más cobre y las minas tardan en crecer',
             decide: 'Andrea, que planifica la producción de una minera' },
@@ -648,6 +666,12 @@
         estado: 'por_verificar',
         desplazamiento: 'la demanda, a la derecha',
         fuentes: {
+          RET22: { autor: 'Retamal N., P.',
+            fecha: '2022-05-30',
+            titulo: 'Por radio, por TV y en tiendas: ¿cómo Chile siguió el Mundial de 1962?',
+            url: 'https://www.latercera.com/culto/2022/05/30/por-radio-por-tv-y-en-tiendas-como-chile-siguio-el-mundial-de-1962/',
+            apa: 'Retamal N., P. (2022, 30 de mayo). Por radio, por TV y en tiendas: ¿cómo Chile siguió el Mundial de 1962? La Tercera, Culto.',
+            localizador: 'Pasajes sobre quienes no tenían televisor en casa.' },
           MUN: {
             autor: 'Biblioteca Nacional de Chile, Memoria Chilena',
             fecha: 's. f.',
@@ -706,7 +730,7 @@
           },
         },
         verificar: [
-          { afirmacion: 'En 1962 un televisor era un bien caro para la mayoría de las familias.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'En 1962 no todas las familias tenían un televisor en su casa.', respaldo: 'confirma', fuentes: ['RET22'], nota: 'Sustituye a «En 1962 un televisor era un bien caro para la mayoría de las familias»: no se encontró un precio de ese año.' },
           { afirmacion: 'El terremoto de Valdivia del 22 de mayo de 1960 alcanzó una magnitud de momento de 9,5 y es el mayor registrado instrumentalmente en el mundo.', respaldo: 'confirma', fuentes: ['CSN', 'USGS'], nota: 'Dictamen del profesor (18-12-2026), n.º 11: confirmar y definir el récord. Sustituye la fuente anterior, Wikipedia.' },
           { afirmacion: 'El terremoto de Valdivia alteró los preparativos del Mundial.', respaldo: 'confirma', fuentes: ['MUN'] },
           { afirmacion: 'Durante el torneo, miles de personas se reunieron en las calles a mirar los partidos por televisión.', respaldo: 'confirma', fuentes: ['MUN'] },
@@ -717,7 +741,7 @@
         ],
         abiertas: [],
         relato: [
-          'En 1960, el terremoto de Valdivia, el de mayor magnitud registrado por instrumentos en el mundo, alteró los preparativos del Mundial. Hubo que rehacer planes con el país todavía golpeado. Cuando empezó el torneo en 1962, miles de personas se reunieron en las calles de Chile a mirar los partidos por televisión. Un televisor era un objeto caro, y muchos veían uno funcionando a través de un vidrio.',
+          'En 1960, el terremoto de Valdivia, el de mayor magnitud registrado por instrumentos en el mundo, alteró los preparativos del Mundial. Hubo que rehacer planes con el país todavía golpeado. Cuando empezó el torneo en 1962, miles de personas se reunieron en las calles de Chile a mirar los partidos por televisión. No todas las casas tenían televisor, y había quienes miraban a través del vidrio de una tienda.',
           'En el camino a Puente Alto, los talleres de RCA armaban televisores El Dorado. Y en pleno campeonato llegó a Valparaíso el vapor Santa Elisa con televisores destinados al Liceo de Niñas Número Once de Santiago. Eran una donación para hacer clases. En 1964, un diputado todavía pedía que se permitiera retirarlos de la Aduana.',
           'La familia Soto mira los partidos de pie, en la vereda, frente a una tienda. Chile vuelve a jugar en pocos días. Hace meses que ahorran para un televisor, sin apuro. Ahora el apuro lo tienen ellos y todos los que están mirando la misma vitrina. Adentro quedan pocos aparatos, y el vendedor lo sabe.',
         ],
@@ -912,6 +936,12 @@
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
+          RED: { autor: 'Recabarren Ortiz, C.',
+            fecha: 's. f.',
+            titulo: 'En 1851, Chile estrenó su primer ferrocarril para sacar minerales del desierto',
+            url: 'https://www.redimin.cl/en-1851-chile-estreno-su-primer-ferrocarril-para-sacar-minerales-del-desierto',
+            apa: 'Recabarren Ortiz, C. (s. f.). En 1851, Chile estrenó su primer ferrocarril para sacar minerales del desierto. Revista Digital Minera REDIMIN.',
+            localizador: 'Pasaje sobre los transportes terrestres anteriores al tren.' },
           MCH: {
             autor: 'Biblioteca Nacional de Chile',
             fecha: 's. f.',
@@ -922,8 +952,9 @@
           },
         },
         verificar: [
-          { afirmacion: 'El movimiento de carga de Copiapó en esos años dependía de la minería de la plata y del transporte en mulas y carretas.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
-          { afirmacion: 'En Monte Amargo había que traspasar la carga del tren a los animales para seguir a Copiapó.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'La minería de la plata, desde el descubrimiento de Chañarcillo, concentró en la zona de Copiapó un gran movimiento de materiales, víveres y pasajeros.', respaldo: 'confirma', fuentes: ['MCH'] },
+          { afirmacion: 'Antes del ferrocarril, esa carga se movía en mulas y carretas.', respaldo: 'parcial', fuentes: ['RED'], nota: 'La fuente dice que dependía de transportes terrestres, sin nombrar mulas ni carretas. Falta una fuente que lo diga para Copiapó.' },
+          { afirmacion: 'En Monte Amargo se traspasaba la carga del tren a los animales para seguir a Copiapó.', respaldo: 'sin_fuente', fuentes: [], nota: 'Es una deducción: el tren llegaba solo hasta ahí. Ninguna página revisada describe el traspaso. El relato lo presenta como parte de la escena.' },
           { afirmacion: 'En julio de 1851, el primer tramo del ferrocarril que salía de Caldera llegaba a Monte Amargo.', respaldo: 'confirma', fuentes: ['MCH'] },
           { afirmacion: 'La vía se extendió después hacia Copiapó: el primer tramo y el recorrido completo son hechos distintos.', respaldo: 'confirma', fuentes: ['MCH'] },
           { afirmacion: 'El flete bajó para la carga que usó el primer tramo.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente documenta el tramo y la fecha, no una tarifa. El relato lo plantea como pregunta.' },
@@ -933,7 +964,7 @@
         ],
         relato: [
           'A mediados del siglo XIX, Copiapó vive de la plata. Las minas están en pleno desierto, y casi todo lo que necesitan llega por mar: herramientas, madera, harina, ropa. En el puerto, la carga pasa del barco a las mulas y a las carretas, que cruzan una tierra seca donde también hay que llevar el agua y el pasto de los animales. Para una mina, el camino pesa tanto como el precio de la herramienta.',
-          'Por eso el ferrocarril parece un milagro. Hay rieles, una locomotora que echa humo y gente que sale a mirarla. En julio de 1851 la vía ya llega desde Caldera hasta Monte Amargo. Pero Copiapó queda más adentro. En Monte Amargo hay que bajar la carga del tren y volver a subirla a las mulas.',
+          'Por eso el ferrocarril parece un milagro. Hay rieles, una locomotora que echa humo y gente que sale a mirarla. En julio de 1851 la vía ya llega desde Caldera hasta Monte Amargo. Pero Copiapó queda más adentro. En Monte Amargo se acaban los rieles. En nuestra escena, ahí se baja la carga del tren y se vuelve a subir a las mulas.',
           'Manuela cotiza fletes en una oficina del puerto. Esa mañana entra un cliente que compra maquinaria para una mina. Viene entusiasmado con la locomotora y quiere salir de ahí con una rebaja por todo el viaje, firmada. Detrás de él espera otro comerciante, con su propia carga y la misma idea.',
         ],
         escena: {
@@ -956,7 +987,7 @@
             razonar: 'Cambió el costo de un tramo. Si el resto del camino cuesta lo mismo, la rebaja posible no puede ser mayor que el ahorro en ese tramo.' },
         },
         analisis: {
-          observa: 'Está documentado que en julio de 1851 el tren llegaba a un punto intermedio y que la vía se extendió después. El entusiasmo del cliente es una opinión. Cuánto costaba cada tramo no lo sabemos: la fuente no trae tarifas. Manuela, sus clientes y los vagones llenos son parte de la escena imaginada.',
+          observa: 'Está documentado que en julio de 1851 el tren llegaba a un punto intermedio y que la vía se extendió después. El entusiasmo del cliente es una opinión. Cuánto costaba cada tramo no lo sabemos: la fuente no trae tarifas. Manuela, sus clientes, los vagones llenos y el traspaso de la carga a las mulas son parte de la escena imaginada.',
           modelo: 'El costo de llevar una carga, separado por tramos, junto con lo que se deja de transportar al ocupar un vagón. Un dibujo de oferta y demanda de fletes mostraría un precio, pero escondería lo que aquí importa: en qué parte del viaje cambió el costo. Por eso conviene partir por los tramos.',
           lectura: {
             cambio: 'Se abre un medio de transporte nuevo para una parte del recorrido.',
@@ -1005,6 +1036,12 @@
         estado: 'por_verificar',
         desplazamiento: 'demanda',
         fuentes: {
+          RET23: { autor: 'Retamal N., P.',
+            fecha: '2023-10-24',
+            titulo: 'Marcha a la casa del Presidente y sangre en las calles de Santiago: historia de la Huelga de la carne',
+            url: 'https://www.latercera.com/culto/2023/10/24/marcha-a-la-casa-del-presidente-y-sangre-en-las-calles-de-santiago-historia-de-la-huelga-de-la-carne/',
+            apa: 'Retamal N., P. (2023, 24 de octubre). Marcha a la casa del Presidente y sangre en las calles de Santiago: historia de la Huelga de la carne. La Tercera, Culto.',
+            localizador: 'Pasajes sobre la dieta, el precio de la carne y la carta de los manifestantes.' },
           GRE: {
             autor: 'Grez Toso, S.',
             fecha: '1999',
@@ -1023,8 +1060,8 @@
           },
         },
         verificar: [
-          { afirmacion: 'Los criadores chilenos defendían el cobro porque limitaba la competencia del ganado argentino.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
-          { afirmacion: 'La carne era un gasto importante para las familias que vivían del jornal y su precio era motivo de reclamo.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'El cobro se presentó como una protección a la ganadería nacional y benefició a los grandes productores de carne en Chile.', respaldo: 'confirma', fuentes: ['BNC', 'RET23'], nota: 'Sustituye a «Los criadores chilenos defendían el cobro porque limitaba la competencia del ganado argentino», que atribuía una razón sin fuente.' },
+          { afirmacion: 'La carne era esencial en la dieta, pero su precio la dejaba fuera del alcance de muchas familias, y ese precio era motivo de reclamo.', respaldo: 'confirma', fuentes: ['RET23', 'BNC'], nota: 'Sustituye a «La carne era un gasto importante para las familias que vivían del jornal»: la fuente dice que era un producto prohibitivo.' },
           { afirmacion: 'El 22 de octubre de 1905 los manifestantes querían entregar una petición al presidente contra un gravamen al ganado que llegaba desde Argentina.', respaldo: 'confirma', fuentes: ['GRE', 'BNC'] },
           { afirmacion: 'La movilización terminó en violencia y represión.', respaldo: 'confirma', fuentes: ['BNC'] },
           { afirmacion: 'El gravamen encareció el kilo de carne en una cantidad conocida.', respaldo: 'sin_fuente', fuentes: [], nota: 'El traspaso del precio del animal al precio del corte es una hipótesis del ejercicio. Las fuentes revisadas no lo miden.' },
@@ -1033,8 +1070,8 @@
           'Cuánto del gravamen al animal llegó al precio de cada corte, y qué otras causas tuvo la protesta.',
         ],
         relato: [
-          'En el Santiago de 1905 la carne es un gasto que se nota en cualquier mesa, y mucho más en la de una familia que vive del jornal. Una parte de los animales se cría en Chile. Otra parte viene de Argentina: cruza la cordillera y termina en el matadero, junto a los demás. En el mesón, un corte no dice de qué lado de los Andes nació el animal.',
-          'Sobre el ganado argentino pesa un cobro. Quienes crían animales en Chile lo defienden, porque les quita competencia. Quienes compran carne lo culpan de que esté cara. El reclamo pasa de las conversaciones a las organizaciones obreras, y de ahí a la calle. A fines de octubre una multitud quiere entregarle una petición al presidente. La jornada termina en violencia y represión.',
+          'En el Santiago de 1905 la carne es parte esencial de la comida, pero su precio la aleja de muchas mesas, sobre todo de las de quienes viven del jornal. Una parte de los animales se cría en Chile. Otra parte viene de Argentina: cruza la cordillera y termina en el matadero, junto a los demás. En el mesón, un corte no dice de qué lado de los Andes nació el animal.',
+          'Sobre el ganado argentino pesa un cobro. Se presenta como una protección a la ganadería nacional, y favorece a los grandes productores de carne. Quienes compran carne lo culpan de que esté cara. El reclamo pasa de las conversaciones a las organizaciones obreras, y de ahí a la calle. A fines de octubre una multitud quiere entregarle una petición al presidente. La jornada termina en violencia y represión.',
           'Eusebio tiene una carnicería de barrio y le compra siempre al mismo criador chileno. Ninguno de sus animales ha pasado por la frontera. Días antes de la marcha, su proveedor le avisa que hay otros carniceros preguntando por el mismo ganado. Una clienta lo mira con desconfianza y le hace la pregunta que él tampoco sabe responder.',
         ],
         escena: {
@@ -1106,6 +1143,12 @@
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
+          FRE: { autor: 'Frens-String, J.',
+            fecha: '2023',
+            titulo: 'Monitor, Produce, Distribute: Chile’s Battle Against Inflation and Scarcity, 1932-1973',
+            url: 'https://www.redalyc.org/journal/811/81174289003/movil',
+            apa: 'Frens-String, J. (2023). Monitor, Produce, Distribute: Chile’s Battle Against Inflation and Scarcity, 1932-1973. Historia Crítica, (87), 53-75.',
+            localizador: 'Introducción.' },
           COF: {
             autor: 'Cofré, B.',
             fecha: '2018',
@@ -1116,8 +1159,7 @@
           },
         },
         verificar: [
-          { afirmacion: 'En 1972 muchos precios estaban fijados y faltaban productos básicos en los almacenes.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
-          { afirmacion: 'Las personas de la fila compraban harina para hornear en sus casas.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'En 1972 muchos precios estaban fijados y faltaban productos básicos en los almacenes.', respaldo: 'parcial', fuentes: ['FRE'], nota: 'El artículo asocia esos años con la escasez y ubica a fines de 1972 el corte de la cadena de abastecimiento. En lo que se pudo leer no hay una frase sobre los precios fijados ese año.' },
           { afirmacion: 'En agosto de 1972, en Puente Alto, compradores que esperaban harina supieron que el molino no les vendería al detalle, porque debía reservarla para panaderías.', respaldo: 'confirma', fuentes: ['COF'] },
           { afirmacion: 'Los compradores protestaron, consiguieron una venta parcial y se les indicó organizarse para las entregas siguientes.', respaldo: 'confirma', fuentes: ['COF'] },
           { afirmacion: 'La reserva dejó a los hogares de la zona con menos pan.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente relata el destino de la harina, no cuánto pan consiguió cada hogar.' },
@@ -1127,8 +1169,8 @@
         ],
         relato: [
           'En 1972 comprar comida en Chile toma tiempo. Muchos precios están fijados y varios productos faltan en los almacenes. Las familias aprenden a seguir datos: dónde llegó aceite, quién tiene azúcar, a qué hora abren. Tener dinero ayuda, pero no alcanza. También hay que estar en el lugar correcto y saber esperar.',
-          'En Puente Alto ese lugar es el molino. Vecinas y vecinos hacen fila desde temprano para comprar harina y hornear en la casa. Llevan horas ahí cuando se corre la voz de una instrucción nueva: el molino ya no venderá al detalle, porque la harina debe reservarse para las panaderías. La idea es asegurar que haya pan. La fila escucha otra cosa: que esperó para nada.',
-          'La gente protesta y consigue una venta parcial. Para las próximas entregas, la autoridad les indica organizarse en las Juntas de Abastecimiento y Control de Precios, las JAP. Teresa alcanzó a llegar cerca de la puerta. Tiene hijos en la casa, no sabe cuánto pan habrá mañana en su panadería y debe elegir qué hacer con el resto del día.',
+          'En Puente Alto ese lugar es el molino. Vecinas y vecinos hacen fila para comprar harina. Llevan horas ahí cuando se corre la voz de una instrucción nueva: el molino ya no venderá al detalle, porque la harina debe reservarse para las panaderías. La idea es asegurar que haya pan. La fila escucha otra cosa: que esperó para nada.',
+          'La gente protesta y consigue una venta parcial. Para las próximas entregas, la autoridad les indica organizarse en las Juntas de Abastecimiento y Control de Precios, las JAP. En nuestra escena, Teresa quería esa harina para hornear en su casa y alcanzó a llegar cerca de la puerta. Tiene hijos en la casa, no sabe cuánto pan habrá mañana en su panadería y debe elegir qué hacer con el resto del día.',
         ],
         escena: {
           ficha: { sector: 'Molinos, panaderías y abastecimiento de alimentos',
@@ -1201,6 +1243,12 @@
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
+          URB: { autor: 'Urbina Carrasco, M. X.',
+            fecha: '2002',
+            titulo: 'Los conventillos de Valparaíso, 1880-1920: Percepción de barrios y viviendas marginales',
+            url: 'https://revistaschilenas.uchile.cl/handle/2250/170494?show=full',
+            apa: 'Urbina Carrasco, M. X. (2002). Los conventillos de Valparaíso, 1880-1920: Percepción de barrios y viviendas marginales. Revista de Urbanismo, (5).',
+            localizador: 'Resumen del artículo.' },
           ESP: {
             autor: 'Espinoza, V.',
             fecha: '1988',
@@ -1227,7 +1275,7 @@
           },
         },
         verificar: [
-          { afirmacion: 'Muchas familias trabajadoras de Valparaíso vivían en una sola pieza, en conventillos con servicios compartidos.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'Muchas familias trabajadoras de Valparaíso vivían en una sola pieza, en conventillos con servicios compartidos.', respaldo: 'parcial', fuentes: ['URB'], nota: 'Solo se leyó el resumen: trata los conventillos del puerto entre 1880 y 1920. No detalla las piezas ni los servicios, y no llega a 1925. Hay que revisar el artículo completo.' },
           { afirmacion: 'En enero de 1925, la Liga de Arrendatarios de Valparaíso acordó pagar solo la mitad del alquiler mientras pedía una rebaja.', respaldo: 'confirma', fuentes: ['ESP', 'CJA'] },
           { afirmacion: 'El Decreto Ley de febrero de 1925 fijó la rebaja a la mitad para las viviendas declaradas insalubres, sobre el arriendo de diciembre de 1924, con reglas distintas para las demás.', respaldo: 'confirma', fuentes: ['DEC'] },
           { afirmacion: 'La norma redujo la cantidad de viviendas ofrecidas en arriendo.', respaldo: 'sin_fuente', fuentes: [], nota: 'Las fuentes revisadas no miden la oferta de viviendas. Es una hipótesis que habría que probar.' },
@@ -1313,6 +1361,12 @@
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
+          MUA: { autor: 'Muñoz Asenjo, M.',
+            fecha: '2019',
+            titulo: 'Imaginarios y transición socio-técnica: estudio de los imaginarios de actores políticos sobre la implementación de un sistema de saneamiento en Santiago de Chile (1869-1931)',
+            url: 'https://revistaepe.utem.cl/articulos/imaginarios-y-transicion-socio-tecnica-estudio-de-los-imaginarios-de-actores-politicos-sobre-la-implementacion-de-un-sistema-de-saneamiento-en-santiago-de-chile-1869-1931/',
+            apa: 'Muñoz Asenjo, M. (2019). Imaginarios y transición socio-técnica: estudio de los imaginarios de actores políticos sobre la implementación de un sistema de saneamiento en Santiago de Chile (1869-1931). Revista de Estudios Políticos y Estratégicos, 7(1).',
+            localizador: 'Secciones 4.1 a 4.3.' },
           NLL: {
             autor: 'Nazer Ahumada, R., y Llorca-Jaña, M.',
             fecha: '2023',
@@ -1323,8 +1377,8 @@
           },
         },
         verificar: [
-          { afirmacion: 'Antes de las obras, las acequias abiertas de Santiago recibían las aguas sucias de las casas.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
-          { afirmacion: 'Las personas de la época asociaban las acequias con enfermedades.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'Hasta comienzos del siglo XX, las acequias de Santiago arrastraban aguas sucias y los desperdicios que los vecinos arrojaban en ellas.', respaldo: 'confirma', fuentes: ['MUA'] },
+          { afirmacion: 'Médicos y autoridades de la época veían en las acequias un peligro para la salud.', respaldo: 'confirma', fuentes: ['MUA'], nota: 'Sustituye a «Las personas de la época asociaban las acequias con enfermedades»: la fuente lo muestra en médicos y autoridades, no en los vecinos.' },
           { afirmacion: 'Las obras del alcantarillado de Santiago comenzaron en 1905.', respaldo: 'confirma', fuentes: ['NLL'] },
           { afirmacion: 'La primera entrega de la obra se hizo en 1910.', respaldo: 'confirma', fuentes: ['NLL'] },
           { afirmacion: 'En 1910 toda la población de Santiago ya tenía alcantarillado y por eso bajaron las enfermedades.', respaldo: 'sin_fuente', fuentes: [], nota: 'Las notas revisadas informan una entrega de obras. No miden hogares conectados ni un efecto sanitario.' },
@@ -1333,7 +1387,7 @@
           'Cuántos hogares se conectaron en los años siguientes y cómo se repartió el costo de la obra entre ellos.',
         ],
         relato: [
-          'A comienzos del siglo XX, por muchas calles de Santiago corren acequias abiertas. Llevan agua, y también lo que las casas botan en ella. En verano el olor entra por las ventanas. Los niños juegan en la orilla. Cuando aparece una enfermedad en una casa, la cuadra entera se preocupa, porque la acequia pasa por todas las puertas.',
+          'A comienzos del siglo XX, por muchas calles de Santiago corren acequias. Llevan agua, y también las aguas sucias y los desperdicios que los vecinos arrojan. Hay médicos que las llaman una «calamidad pública». En verano el olor entra por las ventanas. Los niños juegan en la orilla. Cuando aparece una enfermedad en una casa, la cuadra entera se preocupa, porque la acequia pasa por todas las puertas.',
           'En 1905 comienzan las obras del alcantarillado. Se abren zanjas, se levantan calles y llegan cuadrillas con tubos. Es una obra de años, que se paga entre muchos y se ve poco cuando está terminada. En 1910 se hace la primera entrega. Los diarios pueden anunciarla, pero un tubo bajo la calle todavía no es una casa conectada.',
           'Matilde ya conectó la suya. Pagó, soportó el polvo y esperaba no volver a oler la acequia. Pero la casa de al lado sigue botando las aguas a la calle, y pasan frente a su puerta. Su vecino no es mala persona. Sacó la cuenta y prefiere gastar ese dinero en otra cosa.',
         ],
@@ -1408,6 +1462,18 @@
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
+          MCT: { autor: 'Biblioteca Nacional de Chile',
+            fecha: 's. f.',
+            titulo: 'Tarapacá',
+            url: 'https://www.memoriachilena.gob.cl/602/w3-article-94773.html',
+            apa: 'Biblioteca Nacional de Chile. (s. f.). Tarapacá. Memoria Chilena.',
+            localizador: 'Texto principal de la página.' },
+          MAN: { autor: 'Museo de Antofagasta, Servicio Nacional del Patrimonio Cultural',
+            fecha: 's. f.',
+            titulo: '¿Cómo se producía el salitre en Chile?',
+            url: 'https://www.museodeantofagasta.gob.cl/colecciones/registro-visual-de-la-industria-del-salitre-en-antofagasta/como-se-producia-el-salitre',
+            apa: 'Museo de Antofagasta. (s. f.). ¿Cómo se producía el salitre en Chile? Servicio Nacional del Patrimonio Cultural.',
+            localizador: 'Pasajes sobre el sistema de paradas y el sistema Shanks.' },
           MCS: {
             autor: 'Biblioteca Nacional de Chile',
             fecha: 's. f.',
@@ -1418,9 +1484,10 @@
           },
         },
         verificar: [
-          { afirmacion: 'En 1876 la pampa de Tarapacá era territorio peruano: pasó a Chile con la Guerra del Pacífico.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
-          { afirmacion: 'El método anterior calentaba el caliche con fuego directo, gastaba más combustible y dejaba más salitre en los restos; el sistema Shanks usa vapor por cañerías.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
-          { afirmacion: 'Santiago Humberstone era un ingeniero inglés.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'En 1876 Tarapacá era territorio peruano: se anexó a Chile después de la Guerra del Pacífico, con el tratado de Ancón de 1883.', respaldo: 'confirma', fuentes: ['MCT'] },
+          { afirmacion: 'El método anterior, el de paradas, calentaba el caliche con fuego directo, perdía salitre y gastaba mucho combustible.', respaldo: 'confirma', fuentes: ['MCS', 'MAN'] },
+          { afirmacion: 'El sistema Shanks calentaba el mineral con vapor que circulaba por tubos.', respaldo: 'parcial', fuentes: ['MAN'], nota: 'La página menciona el vapor de agua, no los tubos. Eso solo apareció en un blog sin autor.' },
+          { afirmacion: 'Santiago (James Thomas) Humberstone era un ingeniero inglés.', respaldo: 'confirma', fuentes: ['MCS'] },
           { afirmacion: 'En 1876 se aplicó en la oficina San Antonio el sistema Shanks, adaptado por Santiago Humberstone.', respaldo: 'confirma', fuentes: ['MCS'] },
           { afirmacion: 'La cantidad de trabajadores de la oficina cambió al mismo tiempo.', respaldo: 'sin_fuente', fuentes: [], nota: 'Es un supuesto del ejercicio. La página no trae cuántas personas trabajaban antes y después.' },
           { afirmacion: 'El cambio aumentó lo que agregaba cada trabajador adicional en esa oficina.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente describe un cambio de proceso. No trae producción por cantidad de trabajadores.' },
@@ -1430,7 +1497,7 @@
         ],
         relato: [
           'En la pampa de Tarapacá casi no llueve, y bajo la costra del desierto hay caliche, el mineral del que se saca el salitre. Se exporta como fertilizante para campos que quedan al otro lado del mundo. Una oficina salitrera es una fábrica en medio de la nada: unos rompen el terreno, otros acarrean el mineral, otros lo hierven en grandes estanques hasta que el salitre se separa. Todo lo que se come y se bebe ahí llega desde lejos.',
-          'Hervir el mineral es la parte más delicada. Con el método antiguo, el fuego va directo bajo los estanques. Se gasta mucho combustible y una parte del salitre se pierde con los restos. Santiago Humberstone, un ingeniero inglés, lleva un tiempo haciendo pruebas. En 1876 introduce en San Antonio el sistema Shanks, que calienta el mineral con vapor que circula por cañerías. El terreno es el mismo. La manera de trabajar, no.',
+          'Hervir el mineral es la parte más delicada. Con el método antiguo, el fuego va directo bajo los estanques. Se gasta mucho combustible y una parte del salitre se pierde. Santiago Humberstone, un ingeniero inglés, lleva un tiempo haciendo pruebas. En 1876 introduce en San Antonio el sistema Shanks, que calienta el mineral con vapor que circula por tubos. El terreno es el mismo. La manera de trabajar, no.',
           'Con las calderas nuevas se reordena la faena. En nuestro relato, además, el administrador cambia la cuadrilla: llegan personas que saben manejar el vapor y otras pasan de un puesto a otro. Al cabo de unos meses tiene sobre el escritorio dos hojas, la producción de antes y la de ahora. La segunda es mejor.',
           'Afuera hay un hombre pidiendo trabajo. Es una persona más para la cuadrilla, un jornal más que pagar cada día. El administrador mira las dos hojas y busca en ellas la respuesta.',
         ],
@@ -1447,7 +1514,7 @@
           ],
           decision: 'El administrador tiene que decidir si contrata a una persona más. Antes debe decidir si las dos hojas le sirven para responder.',
           esquema: { antes: ['Caliche', 'fuego directo', 'cuadrilla de antes', 'salitre'],
-            despues: ['Caliche', 'vapor por cañerías', 'cuadrilla nueva', 'salitre'],
+            despues: ['Caliche', 'vapor por tubos', 'cuadrilla nueva', 'salitre'],
             cambia: [1, 2], pie: 'Entre las dos hojas cambiaron dos cosas a la vez: el proceso y la cuadrilla.' },
           respuestas: { opinar: 'La gente ahora trabaja mejor, así que conviene contratar más.',
             describir: 'En 1876 se introdujo el sistema Shanks en la oficina San Antonio.',
@@ -1503,6 +1570,12 @@
         estado: 'por_verificar',
         desplazamiento: null,
         fuentes: {
+          MCI: { autor: 'Biblioteca Nacional de Chile',
+            fecha: 's. f.',
+            titulo: 'La industria del salitre en Chile (1880-1930)',
+            url: 'https://www.memoriachilena.gob.cl/602/w3-article-3309.html',
+            apa: 'Biblioteca Nacional de Chile. (s. f.). La industria del salitre en Chile (1880-1930). Memoria Chilena.',
+            localizador: 'Cronología, entrada de 1914.' },
           MCC: {
             autor: 'Biblioteca Nacional de Chile',
             fecha: 's. f.',
@@ -1513,8 +1586,8 @@
           },
         },
         verificar: [
-          { afirmacion: 'La competencia del salitre sintético afectaba a la industria desde antes de la crisis.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
-          { afirmacion: 'Las familias de las oficinas que cerraban partían a buscar trabajo a otras ciudades.', respaldo: 'sin_fuente', fuentes: [], nota: 'Conocimiento general incorporado al relato. No está en las fuentes del caso: hay que confirmarlo antes de dar por cerrada la revisión.' },
+          { afirmacion: 'La aparición de los fertilizantes sintéticos ya reducía el consumo de salitre desde 1914, antes de la crisis de 1929.', respaldo: 'confirma', fuentes: ['MCI'] },
+          { afirmacion: 'Tras la crisis, trabajadores de la pampa migraron a Coquimbo, Santiago y Valparaíso, donde tampoco encontraron trabajo.', respaldo: 'confirma', fuentes: ['MCC'], nota: 'Sustituye a «Las familias de las oficinas que cerraban partían a otras ciudades»: la fuente habla de trabajadores.' },
           { afirmacion: 'Después de la crisis de 1929 algunas oficinas salitreras cerraron.', respaldo: 'confirma', fuentes: ['MCC'] },
           { afirmacion: 'Otras oficinas siguieron funcionando.', respaldo: 'confirma', fuentes: ['MCC'] },
           { afirmacion: 'Las oficinas que cerraron eran las que no cubrían sus costos variables.', respaldo: 'sin_fuente', fuentes: [], nota: 'La fuente no trae las cuentas de cada oficina. Es una hipótesis que habría que probar con sus libros.' },
@@ -1523,8 +1596,8 @@
           'Qué costos podía evitar cada oficina al detenerse y qué contratos seguían corriendo.',
         ],
         relato: [
-          'Durante décadas, el norte de Chile vivió del salitre. Alrededor de cada oficina creció un pueblo: casas, escuela, pulpería, a veces un teatro. La gente nace, trabaja y se casa ahí. Todo depende de que en otros países alguien siga comprando el fertilizante. Desde hace años hay un competidor, el salitre sintético, que se fabrica sin desierto y sin caliche.',
-          'Entonces llega la crisis de 1929. Los compradores se quedan sin crédito, los pedidos se atrasan y los sacos se acumulan en las bodegas. Algunas oficinas apagan las máquinas y otras siguen funcionando. Las familias de las que cierran juntan lo que pueden cargar y parten a buscar trabajo. Muchas llegarán a ciudades donde tampoco hay.',
+          'Durante décadas, el norte de Chile vivió del salitre. Alrededor de cada oficina creció un pueblo: casas, escuela, pulpería, a veces un teatro. La gente nace, trabaja y se casa ahí. Todo depende de que en otros países alguien siga comprando el fertilizante. Desde hace años hay un competidor, el fertilizante sintético, que se fabrica sin desierto y sin caliche.',
+          'Entonces llega la crisis de 1929. Los compradores se quedan sin crédito, los pedidos se atrasan y los sacos se acumulan en las bodegas. Algunas oficinas apagan las máquinas y otras siguen funcionando. Quienes trabajaban en las que cierran juntan lo que pueden cargar y parten a buscar trabajo a Coquimbo, Santiago o Valparaíso. Allá tampoco lo encuentran.',
           'Julián administra una oficina que todavía funciona. Este mes las ventas no cubrieron todos los costos, y el anterior tampoco. Pero no todos sus pagos son iguales. Los jornales y el combustible se pagan solo si se trabaja. Otros compromisos los firmó el año pasado y corren hasta que venza el contrato, con las máquinas encendidas o apagadas.',
           'Desde la ventana ve el campamento. Tiene una carta de los dueños sobre la mesa que pide una respuesta en una línea: ¿seguimos o cerramos?',
         ],
