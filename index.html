@@ -3538,6 +3538,13 @@ function visibleCurvePoints(market, type, pTop, qTop, w, h, m) {
 
     if (!Number.isFinite(Q) || !Number.isFinite(P)) continue;
     if (Q < -1e-9 || P < -1e-9) continue;
+    // La oferta termina donde sale del gráfico. Seguir hasta pTop dibujaba en
+    // el borde derecho un tramo vertical que la curva no tiene.
+    if (type === 'supply' && Q > qTop) {
+      const pBorde = (qTop - market.C) / market.D;
+      if (pBorde >= pMin) points.push(`${xForQ(qTop, qTop, w, m)},${yForP(pBorde, pTop, h, m)}`);
+      break;
+    }
 
     const qClamped = Math.max(0, Math.min(qTop, Q));
     const pClamped = Math.max(0, Math.min(pTop, P));
@@ -4363,6 +4370,52 @@ renderExampleChart();
 // vlines: [{q, color, dash, opacity, label}]
 // eqPoints: [{p, q, color, label}]
 // ═══════════════════════════════════════════════════════════════════
+// Separa posiciones a lo largo de un eje: cada una queda a `medio[i] + medio[j]`
+// o más de la siguiente. Las que ya caben no se mueven.
+function separarRotulos(centros, medios, desde, hasta) {
+  const orden = centros.map((c, i) => i).sort((i, j) => centros[i] - centros[j]);
+  // Cada grupo de rótulos en contacto se centra en el promedio de sus lugares.
+  let grupos = orden.map(i => ({ ids: [i], ini: centros[i] - medios[i], largo: 2 * medios[i] }));
+  for (let k = 0; k < grupos.length - 1;) {
+    const a = grupos[k], b = grupos[k + 1];
+    if (a.ini + a.largo <= b.ini + 1e-9) { k++; continue; }
+    const ids = a.ids.concat(b.ids), largo = a.largo + b.largo;
+    let acum = 0, suma = 0;
+    ids.forEach(i => { suma += centros[i] - (acum + medios[i]); acum += 2 * medios[i]; });
+    grupos.splice(k, 2, { ids, largo, ini: Math.max(desde, Math.min(hasta - largo, suma / ids.length)) });
+    k = Math.max(0, k - 1);
+  }
+  const final = centros.slice();
+  grupos.forEach(g => { let x = g.ini; g.ids.forEach(i => { final[i] = x + medios[i]; x += 2 * medios[i]; }); });
+  return final;
+}
+
+// Ubica rótulos junto a su punto. Si el lugar de siempre está libre, se queda
+// ahí; si no, prueba lugares alrededor, cada vez más lejos, y elige el que
+// menos líneas cruza. Lejos del punto, un trazo fino los une.
+function ubicarRotulo(rot, ocupado, cruces, marco) {
+  const ancho = rot.texto.length * 8 + 2, alto = 13;
+  const caja = (x, y) => ({ x0: x, x1: x + ancho, y0: y - 11, y1: y - 11 + alto });
+  const libre = c => c.x0 >= marco.x0 && c.x1 <= marco.x1 && c.y0 >= marco.y0 && c.y1 <= marco.y1 &&
+    !ocupado.some(o => c.x0 < o.x1 && c.x1 > o.x0 && c.y0 < o.y1 && c.y1 > o.y0);
+  let mejor = { x: rot.x, y: rot.y, caja: caja(rot.x, rot.y), lejos: false };
+  if (rot.fijo !== false && libre(mejor.caja)) return mejor;
+  let costo = Infinity;
+  for (const d of [12, 22, 32, 44, 58, 74]) {
+    for (let g = 0; g < 360; g += 15) {
+      const cx = rot.cx + Math.cos(g * Math.PI / 180) * (d + ancho / 2), cy = rot.cy - Math.sin(g * Math.PI / 180) * (d + alto / 2);
+      const c = caja(cx - ancho / 2, cy + 4.5);
+      if (!libre(c)) continue;
+      // `lado`: 1 prefiere arriba, -1 abajo; `ladoX`: 1 derecha, -1 izquierda.
+      // Así los rótulos repiten el orden de los puntos y sus trazos no se cruzan.
+      const total = cruces(c) * 14 + d + (rot.lado ? Math.max(0, 20 + (cy - rot.cy) * rot.lado) : 0) +
+        (rot.ladoX ? Math.max(0, 20 - (cx - rot.cx) * rot.ladoX) * 1.5 : 0);
+      if (total < costo) { costo = total; mejor = { x: cx - ancho / 2, y: cy + 4.5, caja: c, lejos: d > 12 }; }
+    }
+  }
+  return mejor;
+}
+
 function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
   const w = 760, h = 420, mg = {l:80, r:24, t:30, b:58};
 
@@ -4390,6 +4443,15 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
   let out = `<rect width="${w}" height="${h}" fill="white"/>`;
   if (title) out += `<text x="${w/2}" y="18" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#1f2a37">${title}</text>`;
 
+  // Rótulos de los ejes: se separan cuando dos valores quedan muy cerca.
+  const hVis = (hlines||[]).filter(hl => Number.isFinite(hl.p) && hl.p >= 0 && hl.p <= pT && hl.label);
+  const vVis = (vlines||[]).filter(vl => Number.isFinite(vl.q) && vl.q >= 0 && vl.q <= qT && vl.label);
+  const medioV = vl => vl.label.length * 3 + 5;
+  const hY = separarRotulos(hVis.map(hl => yP(hl.p)), hVis.map(() => 6.5), mg.t - 6, h - mg.b + 6);
+  const vX = separarRotulos(vVis.map(vl => xQ(vl.q)), vVis.map(medioV), mg.l - 30, w - 2);
+  const chocaP = y => hY.some(v => Math.abs(v - y) < 12);
+  const chocaQ = (x, t) => vX.some((v, i) => Math.abs(v - x) < medioV(vVis[i]) + t.length * 3.5);
+
   // «Resuelve primero» (§7.1): áreas, equilibrios y líneas de resultado llevan
   // rp-oculta. Una línea con dato:true es un parámetro (el precio regulado) y
   // queda a la vista.
@@ -4413,7 +4475,7 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
     pTicks.forEach(v => {
       const py = yP(v);
       out += `<line ${rpc(rpP.has(v))}x1="${mg.l}" y1="${py}" x2="${w-mg.r}" y2="${py}" stroke="#e7edf5"/>`;
-      if (!alreadyP.has(v))
+      if (!alreadyP.has(v) && !chocaP(py))
         out += `<text x="${mg.l-8}" y="${py+4}" text-anchor="end" class="axis-label">${fmt(v,1)}</text>`;
     });
   }
@@ -4433,7 +4495,7 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
     qTicks.forEach(v => {
       const px = xQ(v);
       out += `<line ${rpc(rpQ.has(v))}x1="${px}" y1="${mg.t}" x2="${px}" y2="${h-mg.b}" stroke="#e7edf5"/>`;
-      if (!alreadyQ.has(v))
+      if (!alreadyQ.has(v) && !chocaQ(px, fmt(v,1)))
         out += `<text x="${px}" y="${h-mg.b+20}" text-anchor="middle" class="axis-label">${fmt(v,1)}</text>`;
     });
   }
@@ -4442,17 +4504,55 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
   out += `<text x="${w/2}" y="${h-6}" text-anchor="middle" class="axis-label">Cantidad (Q)</text>`;
   out += `<text x="14" y="${h/2}" transform="rotate(-90 14 ${h/2})" text-anchor="middle" class="axis-label">Precio (P)</text>`;
 
+  // Rótulos de áreas y equilibrios: se ubican todos juntos, antes de dibujar.
+  const puntos = (eqPoints||[]).filter(pt => Number.isFinite(pt.q) && Number.isFinite(pt.p) && pt.p <= pT && pt.q <= qT);
+
+  const ocupado = puntos.map(pt => ({ x0: xQ(pt.q) - 6, x1: xQ(pt.q) + 6, y0: yP(pt.p) - 6, y1: yP(pt.p) + 6 }));
+  const cruces = c => {
+    const corta = (recta) => { const y0 = recta(c.x0), y1 = recta(c.x1); return Math.min(y0, y1) < c.y1 && Math.max(y0, y1) > c.y0; };
+    const aQ = x => (x - mg.l) / (w - mg.l - mg.r) * qT;
+    let n = 0;
+    if (market.B > 0 && corta(x => yP((market.A - aQ(x)) / market.B))) n += 2;
+    if (market.D > 0 && corta(x => yP((aQ(x) - market.C) / market.D))) n += 2;
+    (hlines||[]).forEach(hl => { const y = yP(hl.p); if (y > c.y0 && y < c.y1) n++; });
+    (vlines||[]).forEach(vl => { const x = xQ(vl.q); if (x > c.x0 && x < c.x1) n++; });
+    return n;
+  };
+  const marco = { x0: mg.l + 3, x1: w - 3, y0: mg.t - 6, y1: h - mg.b - 2 };
+  const alturas = puntos.map(pt => pt.p), anchos = puntos.map(pt => pt.q);
+  const rotuloArea = poly => {
+    const xs = poly.pts.map(([q]) => xQ(q)), ys = poly.pts.map(([,p]) => yP(p));
+    const media = v => v.reduce((a, x) => a + x, 0) / v.length;
+    const cx = poly.labelX !== undefined ? xQ(poly.labelX) : media(xs);
+    const cy = poly.labelY !== undefined ? yP(poly.labelY) : media(ys);
+    const largo = poly.label.length * 8 + 2;
+    const cabe = Math.max(...ys) - Math.min(...ys) >= 18 && Math.max(...xs) - Math.min(...xs) >= largo;
+    return { de: poly, texto: poly.label, x: cx - largo / 2, y: cy, cx, cy, color: poly.textColor || '#1f2a37', fijo: cabe };
+  };
+  const rotuloPunto = pt => {
+    const cx = xQ(pt.q), cy = yP(pt.p);
+    const lado = puntos.length < 2 ? 0 : pt.p === Math.max(...alturas) ? 1 : pt.p === Math.min(...alturas) ? -1 : 0;
+    const qMin = Math.min(...anchos), qMax = Math.max(...anchos);
+    const ladoX = qMin === qMax ? 0 : pt.q === qMax ? 1 : pt.q === qMin ? -1 : 0;
+    return { de: pt, texto: pt.label, x: cx + 8, y: cy - 8, cx, cy, color: pt.color, lado, ladoX };
+  };
+  const dibujado = new Map();
+  (polys||[]).filter(p => p.label).map(rotuloArea).concat(puntos.filter(pt => pt.label).map(rotuloPunto)).forEach(rot => {
+    const u = ubicarRotulo(rot, ocupado, cruces, marco);
+    ocupado.push(u.caja);
+    let g = '';
+    if (u.lejos) {
+      const lx = Math.max(u.caja.x0, Math.min(u.caja.x1, rot.cx)), ly = Math.max(u.caja.y0, Math.min(u.caja.y1, rot.cy));
+      g += `<line class="rp-oculta" x1="${rot.cx}" y1="${rot.cy}" x2="${lx}" y2="${ly}" stroke="${rot.color}" stroke-width="1"/>`;
+    }
+    dibujado.set(rot.de, g + `<text class="rp-oculta" x="${u.x}" y="${u.y}" style="font-size:12px;font-weight:700;fill:${rot.color};paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round">${rot.texto}</text>`);
+  });
+
   // Shaded polygons (before curves so curves appear on top)
   (polys||[]).forEach(poly => {
     const pts = poly.pts.map(([q,p]) => `${xQ(q)},${yP(p)}`).join(' ');
     out += `<polygon class="rp-oculta" points="${pts}" fill="${poly.fill}" stroke="${poly.stroke||'none'}" stroke-width="1"/>`;
-    if (poly.label) {
-      const avgQ = poly.pts.reduce((s,[q]) => s+q, 0) / poly.pts.length;
-      const avgP = poly.pts.reduce((s,[,p]) => s+p, 0) / poly.pts.length;
-      const lx = poly.labelX !== undefined ? xQ(poly.labelX) : xQ(avgQ);
-      const ly = poly.labelY !== undefined ? yP(poly.labelY) : yP(avgP);
-      out += `<text class="rp-oculta" x="${lx}" y="${ly}" text-anchor="middle" style="font-size:12px;fill:${poly.textColor||'#1f2a37'};font-weight:700;">${poly.label}</text>`;
-    }
+    if (poly.label) out += dibujado.get(poly);
   });
 
   // Demand curve
@@ -4463,6 +4563,7 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
   if (sPts.length >= 2) out += `<polyline fill="none" stroke="#d94f3b" stroke-width="3" points="${sPts.join(' ')}"/>`;
 
   // Horizontal price lines
+  let ejes = '';
   (hlines||[]).forEach(hl => {
     if (!Number.isFinite(hl.p) || hl.p < 0 || hl.p > pT) return;
     const y = yP(hl.p);
@@ -4471,8 +4572,10 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
     out += `<line ${oc}x1="${mg.l}" y1="${y}" x2="${w-mg.r}" y2="${y}" stroke="${hl.color}" stroke-width="${hl.width||1.5}" ${dashAttr} opacity="${hl.opacity||1}"/>`;
     if (hl.label) {
       const lw = hl.label.length * 6 + 8;
-      out += `<rect ${oc}x="${mg.l-lw-4}" y="${y-8}" width="${lw}" height="14" fill="white" opacity="0.9"/>`;
-      out += `<text ${oc}x="${mg.l-6}" y="${y+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${hl.color};">${hl.label}</text>`;
+      const yr = hY[hVis.indexOf(hl)];
+      out += `<rect ${oc}x="${mg.l-lw-4}" y="${yr-8}" width="${lw}" height="14" fill="white" opacity="0.9"/>`;
+      if (Math.abs(yr - y) > 2) ejes += `<line ${oc}x1="${mg.l-5}" y1="${yr}" x2="${mg.l}" y2="${y}" stroke="${hl.color}" stroke-width="1"/>`;
+      ejes += `<text ${oc}x="${mg.l-6}" y="${yr+3}" text-anchor="end" style="font-size:10px;font-weight:700;fill:${hl.color};">${hl.label}</text>`;
     }
   });
 
@@ -4484,17 +4587,19 @@ function svgChartPolicy(el, market, polys, hlines, vlines, eqPoints, title) {
     const oc = rpc(!vl.dato);
     out += `<line ${oc}x1="${x}" y1="${fromY}" x2="${x}" y2="${h-mg.b}" stroke="${vl.color}" stroke-width="1" stroke-dasharray="${vl.dash||'4,3'}" opacity="${vl.opacity||0.7}"/>`;
     if (vl.label) {
-      out += `<rect ${oc}x="${x-13}" y="${h-mg.b+5}" width="${vl.label.length*6+6}" height="13" fill="white" opacity="0.9"/>`;
-      out += `<text ${oc}x="${x}" y="${h-mg.b+16}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${vl.color};">${vl.label}</text>`;
+      const xr = vX[vVis.indexOf(vl)], mr = medioV(vl);
+      out += `<rect ${oc}x="${xr-mr}" y="${h-mg.b+5}" width="${2*mr}" height="13" fill="white" opacity="0.9"/>`;
+      if (Math.abs(xr - x) > 2) ejes += `<line ${oc}x1="${xr}" y1="${h-mg.b+7}" x2="${x}" y2="${h-mg.b}" stroke="${vl.color}" stroke-width="1"/>`;
+      ejes += `<text ${oc}x="${xr}" y="${h-mg.b+16}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${vl.color};">${vl.label}</text>`;
     }
   });
 
+  out += ejes;
+
   // Equilibrium circles + labels
-  (eqPoints||[]).forEach(pt => {
-    if (!Number.isFinite(pt.q) || !Number.isFinite(pt.p) || pt.p > pT || pt.q > qT) return;
-    const cx = xQ(pt.q), cy = yP(pt.p);
-    out += `<circle class="rp-oculta" cx="${cx}" cy="${cy}" r="5" fill="${pt.color}"/>`;
-    if (pt.label) out += `<text class="rp-oculta" x="${cx+8}" y="${cy-8}" style="font-size:12px;font-weight:700;fill:${pt.color}">${pt.label}</text>`;
+  puntos.forEach(pt => {
+    out += `<circle class="rp-oculta" cx="${xQ(pt.q)}" cy="${yP(pt.p)}" r="5" fill="${pt.color}"/>`;
+    if (pt.label) out += dibujado.get(pt);
   });
 
   el.innerHTML = out;

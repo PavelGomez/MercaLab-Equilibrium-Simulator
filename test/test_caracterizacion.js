@@ -121,6 +121,18 @@ function canonizarPoligono(puntos) {
   return `n=${vertices.length} area=${area.toFixed(6)} ${ordenados}`;
 }
 
+// Diferencia aceptada en CUALQUIER escenario: la oferta termina donde sale del
+// gráfico. Antes seguía hasta el borde superior y pintaba en el borde derecho
+// (x = 736) un tramo vertical que la curva no tiene. Se quitan de los dos lados
+// los puntos finales sobre ese borde: el resto debe seguir idéntico.
+const BORDE_DERECHO = 736;
+function sinTramoDelBorde(puntos) {
+  if (typeof puntos !== 'string') return puntos;
+  const v = puntos.trim().split(/\s+/);
+  while (v.length && Math.abs(Number(v[v.length - 1].split(',')[0]) - BORDE_DERECHO) < 1e-6) v.pop();
+  return v.join(' ');
+}
+
 function canonizarGraficos(graficos) {
   const fuera = {};
   for (const id of Object.keys(graficos || {})) {
@@ -128,7 +140,7 @@ function canonizarGraficos(graficos) {
     if (!g) { fuera[id] = g; continue; }
     fuera[id] = {
       polygons: (g.polygons || []).map(canonizarPoligono).sort(),
-      polylines: g.polylines,
+      polylines: (g.polylines || []).map(sinTramoDelBorde),
       textos: (g.textos || []).map(normalizado),
     };
   }

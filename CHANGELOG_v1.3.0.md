@@ -58,6 +58,19 @@ notas III-B v1.1.
   y no un número. Los 24 vectores de los Ciclos 1 a 6 no cambiaron; los nuevos
   van en su propio archivo.
 
+### Corregido · lectura de los laboratorios
+
+- **Paneles y campos**: en escritorio, una tabla larga sacaba el panel de
+  resultados de la pantalla y los campos cortaban los números (1000 se leía
+  «10»). Ahora cada panel cabe y cada número se lee completo.
+- **Rótulos de Precios regulados e Impuestos y subsidios**: antes se encimaban
+  cuando los precios quedaban cerca (con t = 2: 16, 17,5 y 15,5). Ahora se
+  separan y un trazo fino los une a su punto. Los valores no cambian.
+- **Oferta en esos gráficos y en el simulador**: antes, al llegar al borde
+  derecho, seguía en vertical hasta arriba. Ahora termina en el borde. La
+  prueba de caracterización acepta solo esa diferencia; la instantánea no se
+  regeneró.
+
 ---
 
 ## Qué quedó pendiente
