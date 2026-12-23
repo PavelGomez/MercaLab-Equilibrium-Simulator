@@ -11,7 +11,8 @@ normalizado y escribe una fila por archivo en trabajo/evidencias.csv (§10.4).
 
 Nunca escribe ni muestra nombres de carpeta ni nombres de archivo originales:
 la plataforma suele poner ahí el nombre del estudiante. Las bitácoras de
-demostración (código IE27-DEMO-0000 o modo «demostracion») se descartan.
+demostración (código IE27-DEMO-0000 o modo «demostracion») y las del ciclo de
+práctica (MercaLab_Intro_Practica_…, ciclo 0) se descartan y solo se cuentan.
 
 Solo biblioteca estándar; sin llamadas de red.
 """
@@ -27,6 +28,7 @@ import bitacora as bit  # noqa: E402
 import ciclos_referencia as ref  # noqa: E402
 
 RE_NOMBRE = re.compile(r'MercaLab_Intro_C(\d\d)_(IE27-?[0-9A-Z]{4}-?[0-9A-Z]{4}).*\.(md|pdf)$', re.I)
+RE_PRACTICA = re.compile(r'MercaLab_Intro_Practica_IE27-?[0-9A-Z]{4}-?[0-9A-Z]{4}.*\.(md|pdf)$', re.I)
 
 
 def archivos_de(descarga):
@@ -64,9 +66,12 @@ def ingresar(descarga, trabajo, sesiones=None, salida=print):
     trabajo = pathlib.Path(trabajo)
     lista_sesiones = bit.leer_sesiones(sesiones) if sesiones else None
     evidencias = leer_evidencias(trabajo / 'evidencias.csv')
-    nuevas, resumen = [], {'bitacoras': 0, 'pdf': 0, 'demostracion': 0, 'ilegibles': 0, 'ignorados': 0}
+    nuevas, resumen = [], {'bitacoras': 0, 'pdf': 0, 'demostracion': 0, 'practica': 0, 'ilegibles': 0, 'ignorados': 0}
 
     for nombre, leer in archivos_de(descarga):
+        if RE_PRACTICA.search(nombre):
+            resumen['practica'] += 1
+            continue
         m = RE_NOMBRE.search(nombre)
         if not m:
             resumen['ignorados'] += 1
@@ -84,6 +89,9 @@ def ingresar(descarga, trabajo, sesiones=None, salida=print):
             datos, _ = bit.leer(texto)
             if bit.es_demostracion(datos):
                 resumen['demostracion'] += 1
+                continue
+            if bit.es_practica(datos):
+                resumen['practica'] += 1
                 continue
             fila = bit.verificar(texto, archivo, lista_sesiones)
             otros = []
@@ -108,6 +116,7 @@ def ingresar(descarga, trabajo, sesiones=None, salida=print):
     correctas = sum(bit.todas_correctas(f) for f in nuevas)
     salida(f"Bitácoras ingresadas: {resumen['bitacoras']} ({correctas} con todas las verificaciones correctas). "
            f"PDF copiados: {resumen['pdf']}. Demostración descartadas: {resumen['demostracion']}. "
+           f"Práctica descartadas: {resumen['practica']}. "
            f"Ilegibles: {resumen['ilegibles']}. Otros archivos ignorados: {resumen['ignorados']}.")
     for f in nuevas:
         if not bit.todas_correctas(f):

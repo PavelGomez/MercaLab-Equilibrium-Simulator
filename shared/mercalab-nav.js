@@ -13,6 +13,9 @@
  *       <a class="ml-barra__trayectoria" href="../intro/">Trayectoria 2027</a>
  *     </nav>
  *
+ * Al lado de «Trayectoria 2027» agrega «Videos de ayuda» (intro/videos.html),
+ * que desde otra página se abre en otra pestaña.
+ *
  * Este archivo, cargado justo después de la barra, le da estilo, marca la
  * página actual y agrega las migas. La página puede además:
  *
@@ -174,6 +177,24 @@
     if (tray) tray.addEventListener('click', alClic('trayectoria'));
     if (aqui === 'inicio' && inicio) inicio.setAttribute('aria-current', 'page');
     if (aqui === 'trayectoria' && tray) tray.setAttribute('aria-current', 'page');
+    // «Videos de ayuda» (intro/videos.html), junto a la Trayectoria. Desde otra
+    // página se abre en otra pestaña: así nunca se pierde lo que estaba escrito.
+    if (tray && !q('.ml-barra__videos', barra)) {
+      var vid = doc.createElement('a');
+      vid.className = 'ml-barra__videos';
+      vid.textContent = 'Videos de ayuda';
+      try { vid.href = new URL('videos.html', tray.href).href; } catch (e) { vid.setAttribute('href', 'videos.html'); }
+      if (aqui === 'videos') vid.setAttribute('aria-current', 'page');
+      else {
+        vid.target = '_blank';
+        vid.rel = 'noopener';
+        var sr = doc.createElement('span');
+        sr.className = 'ml-sr';
+        sr.textContent = ' ' + TEXTO_SALIDA;
+        vid.appendChild(sr);
+      }
+      tray.parentNode.insertBefore(vid, tray.nextSibling);
+    }
     var ol = doc.createElement('ol');
     ol.className = 'ml-barra__migas';
     barra.appendChild(ol);

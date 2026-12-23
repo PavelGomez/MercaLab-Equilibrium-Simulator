@@ -91,7 +91,8 @@ describe('lista de ciclos', () => {
   });
 
   test('en la semana 4: ciclos 1 a 5 abiertos, los demás publicados con fecha y el resto en borrador', () => {
-    const botones = [...t.document.querySelectorAll('#listaCiclos button')];
+    // Los 13 del curso; el ciclo de práctica va primero y aparte (test_practica.js).
+    const botones = [...t.document.querySelectorAll('#listaCiclos button:not(.practica)')];
     assert.equal(botones.length, 13);
     assert.deepEqual(botones.map((b) => b.disabled), [false, false, false, false, false, true, true, true, true, true, true, true, true]);
     assert.match(botones[5].textContent, /Disponible desde el 6 de abril/);

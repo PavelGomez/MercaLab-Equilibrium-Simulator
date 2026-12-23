@@ -44,6 +44,17 @@
     };
   }
 
+  // ── Ciclo de práctica · Elección (Taller de costura) ─────────────────
+  // La misma frontera lineal del Ciclo 1 con otros bienes (poleras y
+  // chaquetas). La transferencia es distinta: aquí se duplican las chaquetas
+  // por hora, no las poleras. Fuera de los 13 ciclos y sin nota.
+  function practica(p) {
+    var b = ciclo1(p), r = F(p.r), me = F(p.me), mp = F(p.mp);
+    var umbral2 = me.entre(F(2).por(r));
+    b.transf_CO_pan = F(1).entre(F(2).por(r)); b.transf_umbral_mp = umbral2; b.transf_decision = decidir(mp, umbral2);
+    return b;
+  }
+
   // ── Ciclo 2 · Asignación (entradas) ───────────────────────────────────
   // w: miles de pesos por hora (ingreso mínimo ÷ horas de la jornada). Igual a
   // W_HORA del Anexo B; se actualiza cuando el profesor fije el de 2027.
@@ -932,16 +943,73 @@
     };
   });
 
+  // ── Ciclo de práctica (decisión 1C de los videos para estudiantes) ────
+  // No es uno de los 13: no tiene fecha ni sesión ni nota. Se abre siempre y
+  // queda primero en «Tus ciclos». Texto redactado para la práctica (no sale
+  // del Volumen II); el caso es ficticio y usa el ejemplo «Taller de costura»
+  // del laboratorio L1.
+  var PRACTICA = {
+    ciclo: 0, id: 'p00-eleccion-costura', practica: true, semana: null, fechas: null, disponible_desde: null,
+    parametros: { listas: { H: [36, 40, 44, 48], e: [8, 12, 16, 20], r: [0.25, 0.5], X: [5, 10, 15, 20], me: [2000, 2500, 3000], mp: [8000, 10000, 12000] }, orden: ['H', 'e', 'r', 'X', 'me', 'mp'] },
+    derivar: practica,
+    unidad: 1, rasgos_foco: null,
+    titulo: 'Ciclo de práctica · Taller de costura',
+    laboratorio: { tab: 'eleccion', nombre: 'L1 · Elección', resuelve_primero: false },
+    url_laboratorio: function (v) {
+      return '#/eleccion?ejemplo=costura&H=' + n(v.H) + '&e=' + n(v.e) + '&p=' + n(v.p) + '&mE=' + n(v.me) + '&mP=' + n(v.mp) + '&pedido=' + n(v.X);
+    },
+    situacion_titulo: 'Un taller, dos prendas',
+    situacion: 'Rosa tiene un taller de costura en Independencia, «Puntada Firme» (caso ficticio). El taller trabaja H horas a la semana. En una hora salen e poleras o p chaquetas, pero no las dos cosas a la vez. Hoy vende todo lo que cose. Una tienda le ofrece comprarle X chaquetas más por semana. Cada polera le deja un margen de $m_E y cada chaqueta, de $m_P (margen = precio de venta menos tela e hilo). Rosa no sabe si aceptar.',
+    nota_parametros: 'Las letras del texto (H, e, p, X, m_E y m_P) son tus parámetros personales. Sus valores aparecen en el paso 3, Formalización. Es un ciclo de práctica: no tiene nota.',
+    prediccion: {
+      enunciado: 'Si Rosa acepta el pedido de chaquetas, ¿qué pasa con la cantidad de poleras que puede coser: sube, se mantiene o baja? Más o menos, ¿cuántas poleras por cada chaqueta extra? Explica tu razonamiento en tres líneas y marca tu confianza.',
+      variables: [
+        { id: 'poleras', etiqueta: 'Poleras que puede coser', opciones: ['sube', 'se mantiene', 'baja'] },
+        { id: 'por1', etiqueta: '¿Cuántas poleras por cada chaqueta extra?', tipo: 'numero', unidad: 'poleras' },
+      ],
+    },
+    visibles: [vis('H', 'Horas de taller por semana (H)', 'horas'), vis('e', 'Poleras por hora (e)', 'poleras'),
+      vis('p', 'Chaquetas por hora (p)', 'chaquetas'), vis('X', 'Pedido de la tienda (X)', 'chaquetas por semana'),
+      vis('me', 'Margen por polera (m_E)', 'pesos'), vis('mp', 'Margen por chaqueta (m_P)', 'pesos')],
+    preguntas: [
+      num('Pmax', 'a. Escribe tu frontera de posibilidades: cuántas chaquetas (P) puede coser el taller si cose E poleras. ¿Cuántas chaquetas cose si no cose poleras?', 'chaquetas por semana'),
+      num('CO_emp', 'b. ¿Cuál es el costo de oportunidad de una polera, medido en chaquetas?', 'chaquetas por polera'),
+      num('CO_pan', 'b. ¿Y el de una chaqueta, medido en poleras?', 'poleras por chaqueta'),
+      num('dE', 'c. Si acepta el pedido de {X} chaquetas, ¿cuántas poleras deja de coser? Escríbelo como cambio, con signo negativo.', 'poleras por semana'),
+      num('umbral_mp', 'd. Compara el margen que gana con las chaquetas y el que pierde en poleras: ¿desde qué margen por chaqueta conviene aceptar?', 'pesos por chaqueta'),
+      opc('decision', 'd. Con un margen por chaqueta de ${mp}, ¿conviene aceptar?', ['aceptar', 'rechazar', 'indiferente']),
+    ],
+    contraste: ['Pmax', 'CO_emp', 'dE', 'umbral_mp'],
+    diagnosticos: ['Coincide.', 'Invertí la razón: usé e/p en vez de p/e.', 'Error aritmético.', 'Confundí horas con unidades.', 'Otro (explica).'],
+    narracion: { minutos: 15, consigna: 'Explícale a Rosa cuántas poleras le cuesta cada chaqueta del pedido: qué representa ese número, de dónde sale y qué le pasaría si una segunda máquina permitiera coser el doble de chaquetas por hora. Usa tus números y no copies fórmulas sin explicarlas.', preguntas_guia: GUIA },
+    transferencia: {
+      texto: 'Rosa compra una segunda máquina: ahora salen 2p chaquetas por hora y las poleras siguen igual. ¿Cuál es el nuevo costo de oportunidad de una chaqueta? ¿Conviene ahora el pedido de la tienda?',
+      autonoma: true,
+      preguntas: [
+        num('transf_CO_pan', 'Nuevo costo de oportunidad de una chaqueta.', 'poleras por chaqueta'),
+        num('transf_umbral_mp', 'Nuevo margen por chaqueta desde el que conviene el pedido.', 'pesos por chaqueta'),
+        opc('transf_decision', 'Con un margen por chaqueta de ${mp}, ¿qué conviene ahora?', ['aceptar', 'rechazar', 'indiferente']),
+      ],
+    },
+    salida: { consigna: 'En dos líneas: ¿recomiendas aceptar el pedido? Di qué sacrifica Rosa y qué condición te haría cambiar de opinión.' },
+    reglas_presencia: { parametros: ['H', 'e', 'p', 'X', 'm_E', 'm_P'], unidades: ['polera', 'chaqueta', 'hora', 'peso'] },
+    alternativa: null, fuente_textos: 'Ciclo de práctica de los videos para estudiantes (decisión 1C, 23-12-2026). Redactado para la práctica.',
+    sin_fuente: ['situacion', 'prediccion', 'preguntas', 'narracion', 'transferencia', 'salida'], estado: 'publicada',
+  };
+
+  /** La ruta de un ciclo: 1 a 13, o 0 para el ciclo de práctica. */
+  function ruta(ciclo) { return Number(ciclo) === 0 ? PRACTICA : INTRO_ROUTES[ciclo]; }
+
   /**
    * Parámetros personales y respuestas esperadas de un estudiante en un ciclo,
    * en forma exacta (fracciones y textos). Síncrono.
    */
   function parametrosPersonales(codigo, ciclo, sesion) {
-    var ruta = INTRO_ROUTES[ciclo];
-    if (!ruta || !ruta.derivar) throw new RangeError('Ciclo sin generador: ' + ciclo);
+    var r = ruta(ciclo);
+    if (!r || !r.derivar) throw new RangeError('Ciclo sin generador: ' + ciclo);
     var h = Gen.semilla(codigo, ciclo, sesion);
-    return ruta.derivar(Gen.elegirParametros(h, ruta.parametros));
+    return r.derivar(Gen.elegirParametros(h, r.parametros));
   }
 
-  return { INTRO_ROUTES: INTRO_ROUTES, parametrosPersonales: parametrosPersonales, W_HORA: W_HORA, menosDias: menosDias };
+  return { INTRO_ROUTES: INTRO_ROUTES, PRACTICA: PRACTICA, ruta: ruta, parametrosPersonales: parametrosPersonales, W_HORA: W_HORA, menosDias: menosDias };
 });

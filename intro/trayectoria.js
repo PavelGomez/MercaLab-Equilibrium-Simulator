@@ -39,6 +39,9 @@
   var PASOS = ['situacion', 'prediccion', 'formalizacion', 'contraste', 'narracion_primera', 'transferencia', 'salida'];
   var CONFIANZA = ['baja', 'media', 'alta'];
   var SECCIONES = ['martes', 'miercoles', 'sin_seccion'];
+  // Sesión del ciclo de práctica y cómo se nombra cada modo de sesión.
+  var SESION_PRACTICA = 'PRACTICA';
+  var MODOS = { en_sala: 'en sala', falta_justificada: 'falta justificada', falta_sin_justificar: 'falta sin justificación, solo práctica', demostracion: 'demostración', practica: 'ciclo de práctica' };
 
   var BLOQUE = '[' + Gen.ALFABETO + ']{4}';
   var RE_CODIGO = new RegExp('^IE27-' + BLOQUE + '-' + BLOQUE + '$');
@@ -90,6 +93,10 @@
   /** @returns {{ok, sesion, modo, aviso}} */
   function validarSesion(texto, opciones) {
     if (opciones && opciones.demostracion) return { ok: true, sesion: 'DEMO', modo: 'demostracion', aviso: null };
+    if (opciones && opciones.practica) return { ok: true, sesion: SESION_PRACTICA, modo: 'practica', aviso: null };
+    // Faltó sin justificación (decisión 7A): mismos parámetros que la falta
+    // justificada, con su propio modo. La bitácora queda como práctica.
+    if (opciones && opciones.sinJustificar) return { ok: true, sesion: Gen.SIN_SESION, modo: 'falta_sin_justificar', aviso: null };
     var s = Gen.normSesion(texto || '');
     if (s === Gen.SIN_SESION) return { ok: true, sesion: s, modo: 'falta_justificada', aviso: null };
     if (RE_SESION.test(s)) return { ok: true, sesion: s, modo: 'en_sala', aviso: null };
@@ -256,21 +263,24 @@
   // ── Borrador de un ciclo y los siete pasos (§8.5) ─────────────────────
 
   function nuevoBorrador(codigo, ciclo, ahora) {
-    var ruta = Rutas.INTRO_ROUTES[ciclo];
+    var ruta = Rutas.ruta(ciclo);
     var pasos = {};
     PASOS.forEach(function (p) { pasos[p] = {}; });
     pasos.prediccion.estado = 'abierta';
     pasos.formalizacion.items = {};
     pasos.transferencia.items = {};
     pasos.contraste.valores_leidos = {};
-    return {
+    var b = {
       version: 1, codigo: codigo, ciclo: ciclo, ruta_id: ruta.id, ruta_estado: ruta.estado,
       seccion: null, sesion: null, parametros: null, pasos: pasos,
       tiempos: { inicio: ahora || horaLocal() },
     };
+    // El ciclo de práctica no pide sección ni código de sesión: se fijan solos.
+    if (ruta.practica) fijarSesion(b, 'sin_seccion', SESION_PRACTICA, { practica: true });
+    return b;
   }
 
-  function ruta(b) { return Rutas.INTRO_ROUTES[b.ciclo]; }
+  function ruta(b) { return Rutas.ruta(b.ciclo); }
 
   function itemsCerrados(items, preguntas) {
     return preguntas.every(function (q) { var i = items[q.id]; return i && i.estado !== 'pendiente'; });
@@ -767,7 +777,7 @@
 
   /** Una ruta en borrador solo se abre en modo demostración (§8.11). */
   function puedeAbrir(ciclo, opciones) {
-    var r = Rutas.INTRO_ROUTES[ciclo];
+    var r = Rutas.ruta(ciclo);
     if (!r) return false;
     return r.estado === 'publicada' || !!(opciones && opciones.demostracion);
   }
@@ -775,7 +785,7 @@
   return {
     APP_VERSION: APP_VERSION, CONSENTIMIENTO_VERSION: CONSENTIMIENTO_VERSION, PREFIJO: PREFIJO,
     CLAVE_CODIGO: CLAVE_CODIGO, CODIGO_DEMO: CODIGO_DEMO, MAX_INTENTOS: MAX_INTENTOS, PASOS: PASOS,
-    CONFIANZA: CONFIANZA, SECCIONES: SECCIONES, AVISO_LETRAS: AVISO_LETRAS,
+    CONFIANZA: CONFIANZA, SECCIONES: SECCIONES, AVISO_LETRAS: AVISO_LETRAS, SESION_PRACTICA: SESION_PRACTICA, MODOS: MODOS,
     generarCodigo: generarCodigo, validarCodigo: validarCodigo, validarSesion: validarSesion,
     horaLocal: horaLocal, nombreRegistro: nombreRegistro, registroMd: registroMd, codigoDeArchivo: codigoDeArchivo,
     textoCanonico: textoCanonico, contenidoPrediccion: contenidoPrediccion, textoDelSello: textoDelSello, huella: huella,

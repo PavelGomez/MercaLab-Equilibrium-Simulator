@@ -350,6 +350,8 @@ footer a { color:#555; }
   'use strict';
   var T = window.MercaLabTrayectoria;
   var R = window.MercaLabRutasCiclos.INTRO_ROUTES;
+  // Ruta de un ciclo, incluido el de práctica (0), que no está en R.
+  var RC = window.MercaLabRutasCiclos.ruta;
   var A = window.MercaLabAndamiaje;
   var B = window.MercaLabBitacora;
   var F = window.MercaLabFormato;
@@ -403,7 +405,7 @@ footer a { color:#555; }
     $('portada').hidden = id !== 'pantRegistro';
     if (window.MercaLabNav) {
       MercaLabNav.migas(id === 'pantCiclos' ? [{ texto: 'Tus ciclos' }]
-        : id === 'pantCiclo' ? [{ texto: 'Tus ciclos', alHacer: volverACiclos }, { texto: 'Ciclo ' + c }] : []);
+        : id === 'pantCiclo' ? [{ texto: 'Tus ciclos', alHacer: volverACiclos }, { texto: c === 0 ? 'Ciclo de práctica' : 'Ciclo ' + c }] : []);
     }
     var h = hashDe(id, c), destino = h || (location.pathname + location.search);
     if (!restaurando && location.hash !== h) {
@@ -428,8 +430,9 @@ footer a { color:#555; }
   }
   /** ¿Se puede abrir el ciclo c? Las mismas reglas que la lista de ciclos. */
   function cicloAbre(c) {
-    var r = R[c];
+    var r = RC(c);
     if (!r) return false;
+    if (r.practica) return true;
     if (r.estado === 'borrador') return demo;
     return demo || hoyISO() >= r.disponible_desde;
   }
@@ -676,6 +679,7 @@ footer a { color:#555; }
     var lista = $('listaCiclos');
     lista.textContent = '';
     var semana = cicloDeEstaSemana();
+    lista.appendChild(itemPractica());
     Object.keys(R).forEach(function (k) {
       var r = R[k], c = Number(k);
       var guardado = almacen.leer(T.claveBorrador(c, codigo));
@@ -700,6 +704,18 @@ footer a { color:#555; }
       lista.appendChild(el('li', {}, [btn]));
     });
     mostrarPantalla('pantCiclos');
+  }
+  // El ciclo de práctica (decisión 1C): siempre abierto, sin fecha ni nota.
+  function itemPractica() {
+    var P = RC(0), guardado = almacen.leer(T.claveBorrador(0, codigo)), hechos = guardado ? T.PASOS.filter(function (p) { return T.completo(guardado, p); }).length : 0;
+    var estado = !guardado ? 'Sin empezar' : hechos === 7 ? 'Siete pasos completos' : 'En curso: ' + hechos + ' de 7 pasos completos';
+    var btn = el('button', { type: 'button', 'data-ciclo': 0, id: 'btnPractica', class: 'practica' }, [
+      el('strong', { text: P.titulo }),
+      el('span', { class: 'etiqueta', text: 'Sin nota' }),
+      el('span', { class: 'estado', text: 'Para aprender el recorrido cuando quieras: no tiene fecha, no pide código de sesión y no se sube a Efinis.' }),
+      el('span', { class: 'estado', text: estado })]);
+    btn.addEventListener('click', function () { abrirCiclo(0); });
+    return el('li', {}, [btn]);
   }
   // «Usar otro código» no borra nada, pero el alumno debe saber cómo volver.
   $('btnCambiarCodigo').addEventListener('click', function () {
@@ -749,9 +765,9 @@ footer a { color:#555; }
   $('pantCiclo').addEventListener('change', function () { hayCambios = true; });
 
   function abrirCiclo(c) {
-    var r = R[c];
-    $('tCiclo').textContent = 'Ciclo ' + c + ' · ' + r.titulo;
-    $('subCiclo').textContent = 'Semana ' + r.semana + ' · martes ' + fechaLarga(r.fechas.martes) + ' y miércoles ' + fechaLarga(r.fechas.miercoles) + ' · tu código: ' + codigo;
+    var r = RC(c);
+    $('tCiclo').textContent = r.practica ? r.titulo : 'Ciclo ' + c + ' · ' + r.titulo;
+    $('subCiclo').textContent = (r.practica ? 'Práctica sin nota: no tiene fecha ni código de sesión' : 'Semana ' + r.semana + ' · martes ' + fechaLarga(r.fechas.martes) + ' y miércoles ' + fechaLarga(r.fechas.miercoles)) + ' · tu código: ' + codigo;
     $('pasos').textContent = '';
     $('antesDeEmpezar').textContent = '';
     pasosDOM = {};
@@ -759,7 +775,7 @@ footer a { color:#555; }
     $('indicePasos').hidden = true;
     var sig = c + 1;
     $('btnCicloSiguiente').hidden = !cicloAbre(sig);
-    if (R[sig]) { $('btnCicloSiguiente').setAttribute('data-ciclo', sig); $('btnCicloSiguiente').textContent = 'Ciclo siguiente: ' + sig + ' · ' + R[sig].titulo + ' →'; }
+    if (R[sig]) { $('btnCicloSiguiente').setAttribute('data-ciclo', sig); $('btnCicloSiguiente').textContent = (c === 0 ? 'Primer ciclo del curso: ' : 'Ciclo siguiente: ') + sig + ' · ' + R[sig].titulo + ' →'; }
     mostrarPantalla('pantCiclo', c);
     if (r.estado === 'borrador') { b = null; return; }
     b = almacen.leer(T.claveBorrador(c, codigo)) || T.nuevoBorrador(codigo, c);
@@ -960,11 +976,14 @@ footer a { color:#555; }
       el('option', { value: 'sin_seccion', text: 'Sin sección' })]);
     var inSes = el('input', { type: 'text', id: 'f-sesion', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'K7P2' });
     var chkFalta = el('input', { type: 'checkbox', id: 'f-falta' });
-    chkFalta.addEventListener('change', function () { inSes.disabled = chkFalta.checked; });
+    // Decisión 7A: quien faltó sin justificación no marca «falta justificada».
+    var chkSinJust = el('input', { type: 'checkbox', id: 'f-falta-sin' });
+    chkFalta.addEventListener('change', function () { if (chkFalta.checked) chkSinJust.checked = false; inSes.disabled = chkFalta.checked || chkSinJust.checked; });
+    chkSinJust.addEventListener('change', function () { if (chkSinJust.checked) chkFalta.checked = false; inSes.disabled = chkFalta.checked || chkSinJust.checked; });
     var avisoSes = el('p', { id: 'avisoSesion', class: 'aviso', role: 'alert' });
     var bSes = el('button', { type: 'button', id: 'btnSesion', text: 'Registrar sesión' });
     bSes.addEventListener('click', function () {
-      var res = T.fijarSesion(b, selSec.value, chkFalta.checked ? 'SIN-SESION' : inSes.value, { demostracion: demo });
+      var res = T.fijarSesion(b, selSec.value, chkFalta.checked ? 'SIN-SESION' : inSes.value, { demostracion: demo, sinJustificar: chkSinJust.checked && !demo });
       avisoSes.textContent = res.ok ? '' : res.aviso;
       if (res.ok) { guardar(); construirDesdeParametros(r); actualizar(); }
     });
@@ -972,6 +991,7 @@ footer a { color:#555; }
       el('label', { for: 'f-seccion', text: 'Tu sección' }), selSec,
       el('label', { for: 'f-sesion', text: 'Código de sesión (lo proyecta el profesor)' }), inSes,
       el('label', { class: 'opcion', for: 'f-falta' }, [chkFalta, 'No tengo código de sesión (falta justificada)']),
+      el('label', { class: 'opcion', for: 'f-falta-sin' }, [chkSinJust, 'Falté sin justificación (solo práctica)']),
       el('div', { class: 'acciones' }, [bSes]), avisoSes]));
     c2.appendChild(el('p', { id: 'sesionFijada', class: 'nota', hidden: true }));
 
@@ -1182,7 +1202,7 @@ footer a { color:#555; }
     function exportar() {
       var md = B.exportarMd(b, { cargadas: cargadas() });
       descargar(B.nombreArchivo(b), md);
-      listo.textContent = 'Descargaste ' + B.nombreArchivo(b) + '. Súbelo a Efinis. Puedes volver a exportar: la predicción y la primera narración salen siempre con su sello original.';
+      listo.textContent = 'Descargaste ' + B.nombreArchivo(b) + '. ' + (r.practica ? 'Es de práctica: guárdalo para ti, no se sube a Efinis.' : 'Súbelo a Efinis.') + ' Puedes volver a exportar: la predicción y la primera narración salen siempre con su sello original.';
       exportarPdf(md, estadoPdf);
       if (salida) { salida.textContent = r.recordatorio_salida; salida.hidden = false; }
     }
@@ -1400,7 +1420,7 @@ footer a { color:#555; }
   function actualizar() {
     actualizarIndice();
     if (!b) return;
-    var r = R[b.ciclo];
+    var r = RC(b.ciclo);
     T.PASOS.forEach(function (paso) {
       var d = pasosDOM[paso];
       var hab = T.habilitado(b, paso), hecho = T.completo(b, paso);
@@ -1415,7 +1435,7 @@ footer a { color:#555; }
       });
     });
 
-    if ($('f-falta')) $('f-sesion').disabled = $('f-falta').checked;
+    if ($('f-falta')) $('f-sesion').disabled = $('f-falta').checked || $('f-falta-sin').checked;
 
     // Paso 1
     if (b.pasos.situacion.leida_en) { $('btnLei').disabled = true; $('btnLei').textContent = 'Leída'; }
@@ -1425,8 +1445,9 @@ footer a { color:#555; }
     if (b.sesion) {
       $('bloqueSesion').hidden = true;
       $('sesionFijada').hidden = false;
-      $('sesionFijada').textContent = 'Sesión: ' + (b.sesion.modo === 'demostracion' ? 'demostración' : b.sesion.codigo) +
-        (b.sesion.modo === 'falta_justificada' ? ' (falta justificada)' : '') +
+      $('sesionFijada').textContent = b.sesion.modo === 'practica' ? 'Ciclo de práctica: no pide código de sesión y no tiene nota.'
+        : 'Sesión: ' + (b.sesion.modo === 'demostracion' ? 'demostración' : b.sesion.codigo) +
+        ({ falta_justificada: ' (falta justificada)', falta_sin_justificar: ' (falta sin justificación, solo práctica)' }[b.sesion.modo] || '') +
         ' · sección: ' + { martes: 'martes', miercoles: 'miércoles', sin_seccion: 'sin sección' }[b.seccion] + '.';
     }
     $('formPrediccion').hidden = !b.sesion || p.estado !== 'abierta';
@@ -1494,5 +1515,7 @@ footer a { color:#555; }
   window.MercaLabTrayectoriaUI = { abrirCiclo: abrirCiclo, borrador: function () { return b; }, irACiclos: irACiclos };
 })();
 </script>
+<script src="../shared/mercalab-videos-datos.js"></script>
+<script src="../shared/mercalab-videos.js"></script>
 </body>
 </html>
