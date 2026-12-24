@@ -24,10 +24,11 @@ const INDEX = path.join(RAIZ, 'index.html');
  * @param {object} [opciones]
  * @param {string} [opciones.hash]  Hash inicial, p. ej. '#/excedentes?a=1080&b=40'.
  * @param {boolean} [opciones.silenciar]  No reemitir los errores de consola de la página.
+ * @param {object} [opciones.videos]  Lista de videos que reemplaza a shared/mercalab-videos-datos.js.
  * @returns {Promise<{dom, window, document, errores, peticionesDeRed, portapapeles, cerrar}>}
  */
 async function abrirMercaLab(opciones = {}) {
-  const { hash = '', silenciar = false } = opciones;
+  const { hash = '', silenciar = false, videos = null } = opciones;
 
   const html = fs.readFileSync(INDEX, 'utf8');
   const errores = [];
@@ -56,6 +57,7 @@ async function abrirMercaLab(opciones = {}) {
     pretendToBeVisual: true,
     virtualConsole: consolaVirtual,
     beforeParse(window) {
+      if (videos) Object.defineProperty(window, 'MercaLabVideosDatos', { get: () => videos, set() {}, configurable: true });
       // Lo que jsdom no implementa y la página sí llama.
       window.scrollTo = () => {};
       window.Element.prototype.scrollIntoView = function () {};

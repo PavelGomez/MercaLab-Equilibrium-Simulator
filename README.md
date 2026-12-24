@@ -15,6 +15,11 @@ Sitio web: https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/
 (`intro/index.html`): el ciclo de siete pasos de cada semana del curso
 2027-1, con código de estudiante, bitácora exportable (.md y .pdf) y un modo
 de demostración que no guarda nada. Los 13 ciclos tienen contenido.
+Además trae un ciclo de práctica sin nota («Taller de costura»), siempre
+abierto, y la página [Videos de ayuda](https://pavelgomez.github.io/MercaLab-Equilibrium-Simulator/intro/videos.html)
+(`intro/videos.html`): videos cortos, con subtítulos y transcripción, que
+se abren en la misma pantalla con «Ver cómo se hace». Los videos viven en otro
+repositorio; MercaLab funciona igual sin ellos.
 
 ## Qué hace
 

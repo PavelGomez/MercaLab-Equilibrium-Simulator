@@ -41,9 +41,10 @@ class CargadorLocal extends ResourceLoader {
  * @param {Object<string,string>} [o.previo]  Claves de localStorage escritas antes de cargar.
  * @param {string} [o.ahora]  Fecha y hora fijas (ISO) para new Date() y Date.now().
  * @param {boolean} [o.silenciar]
+ * @param {object} [o.videos]  Lista de videos que reemplaza a shared/mercalab-videos-datos.js.
  */
 async function abrirTrayectoria(o = {}) {
-  const { almacen = 'normal', previo = {}, silenciar = false, ahora = null } = o;
+  const { almacen = 'normal', previo = {}, silenciar = false, ahora = null, videos = null } = o;
   const html = fs.readFileSync(path.join(RAIZ, 'intro', 'index.html'), 'utf8');
   const errores = [];
   const peticionesDeRed = [];
@@ -60,6 +61,7 @@ async function abrirTrayectoria(o = {}) {
     pretendToBeVisual: true,
     virtualConsole: consola,
     beforeParse(window) {
+      if (videos) Object.defineProperty(window, 'MercaLabVideosDatos', { get: () => videos, set() {}, configurable: true });
       if (ahora) {
         const fijo = new Date(ahora).getTime();
         const D = window.Date;

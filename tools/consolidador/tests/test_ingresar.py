@@ -135,7 +135,7 @@ def test_descarga_con_nombres_en_las_carpetas(tmp_path, comprimir):
     trabajo = tmp_path / 'trabajo'
     mensajes = []
     nuevas, resumen = consolidador.ingresar(entrada, trabajo, SESIONES, salida=mensajes.append)
-    assert resumen == {'bitacoras': 2, 'pdf': 0, 'demostracion': 1, 'ilegibles': 0, 'ignorados': 1}
+    assert resumen == {'bitacoras': 2, 'pdf': 0, 'demostracion': 1, 'practica': 0, 'ilegibles': 0, 'ignorados': 1}
     # dos entregas del mismo código y ciclo: queda la segunda, con una observación
     assert [f['archivo'] for f in nuevas] == ['MercaLab_Intro_C04_IE27-7KQM-4RTD.md'] * 2
     salida = '\n'.join(mensajes)
@@ -176,3 +176,23 @@ def test_ciclo_13_recalcula_numeros_y_decision(tmp_path):
 def test_vectores_del_anexo_b():
     subprocess.run([sys.executable, str(AQUI.parent / 'generar_vectores.py'), '--comprobar'], check=True,
                    capture_output=True)
+
+
+def test_practica_se_descarta_por_nombre_y_por_contenido(tmp_path):
+    """El ciclo de práctica no se sube a Efinis; si llega, se cuenta y se descarta."""
+    descarga = tmp_path / 'descarga'
+    descarga.mkdir()
+    (descarga / 'MercaLab_Intro_Practica_IE27-7KQM-4RTD.md').write_text(leer('C04_criterio8.md'), encoding='utf-8')
+    practica = leer('C04_criterio8.md').replace('modo: "en_sala"', 'modo: "practica"')
+    (descarga / 'MercaLab_Intro_C04_IE27-B3XW-9HNC.md').write_text(practica, encoding='utf-8')
+    nuevas, resumen = consolidador.ingresar(descarga, tmp_path / 'trabajo', SESIONES, salida=lambda m: None)
+    assert nuevas == []
+    assert resumen['practica'] == 2 and resumen['bitacoras'] == 0
+
+
+def test_falta_sin_justificar_queda_anotada():
+    """Decisión 7A: la bitácora dice que fue práctica; la sesión no aplica."""
+    t = leer('C04_criterio8.md').replace('modo: "en_sala"', 'modo: "falta_sin_justificar"')
+    f = verificar(con_huella(t))
+    assert (f['sesion_en_sesiones_csv'], f['sellado_dentro_de_ventana']) == ('no_aplica', 'no_aplica')
+    assert 'falta sin justificación' in f['observacion']

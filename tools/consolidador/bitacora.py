@@ -266,6 +266,11 @@ def es_demostracion(d):
     return d.get('codigo') == CODIGO_DEMO or (d.get('sesion') or {}).get('modo') == 'demostracion'
 
 
+def es_practica(d):
+    """El ciclo de práctica (ciclo 0, modo «practica»): no se sube a Efinis y no cuenta."""
+    return d.get('ciclo') == 0 or (d.get('sesion') or {}).get('modo') == 'practica'
+
+
 def verificar(texto, archivo, sesiones=None):
     """Verifica una bitácora y devuelve la fila de evidencias.csv.
 
@@ -316,7 +321,9 @@ def verificar(texto, archivo, sesiones=None):
             obs.append(f'la huella de la {x} no coincide')
 
     # Sesión y ventana de sellado
-    if sesion.get('modo') == 'falta_justificada' or codigo_sesion == 'SIN-SESION':
+    if sesion.get('modo') == 'falta_sin_justificar':
+        obs.append('falta sin justificación: el estudiante la marcó como solo práctica')
+    if sesion.get('modo') in ('falta_justificada', 'falta_sin_justificar') or codigo_sesion == 'SIN-SESION':
         fila['sesion_en_sesiones_csv'] = fila['sellado_dentro_de_ventana'] = 'no_aplica'
     elif sesiones is None:
         fila['sesion_en_sesiones_csv'] = fila['sellado_dentro_de_ventana'] = 'sin_datos'

@@ -21,6 +21,24 @@
     "sesion": "DEMO",
     "modo": "demostracion"
   },
+  "practica": {
+    "ciclo": 0,
+    "id": "p00-eleccion-costura",
+    "titulo": "Ciclo de práctica · Taller de costura",
+    "laboratorio": "L1 · Elección (ejemplo costura)",
+    "tab": "eleccion",
+    "sesion": "PRACTICA",
+    "modo": "practica",
+    "archivo": "MercaLab_Intro_Practica_<codigo>.md",
+    "nota": "Sin fecha ni nota; no se sube a Efinis; el consolidador la descarta."
+  },
+  "modos_sesion": [
+    "en_sala",
+    "falta_justificada",
+    "falta_sin_justificar",
+    "demostracion",
+    "practica"
+  ],
   "routes": [
     {
       "ciclo": 1,
@@ -179,6 +197,15 @@
       "estado": "publicada"
     }
   ],
+  "videos": {
+    "datos": "shared/mercalab-videos-datos.js",
+    "modulo": "shared/mercalab-videos.js",
+    "pagina": "intro/videos.html",
+    "base": "https://pavelgomez.github.io/MercaLab-Videos/",
+    "total": 18,
+    "publicados": 0,
+    "nota": "Lista única. Un video aparece solo con publicado, segundos y bytes. Enlaces fijos, sin parámetros, analítica ni cookies."
+  },
   "tests": [
     "intro/test/test_andamiaje.js",
     "intro/test/test_bitacora.js",
@@ -187,6 +214,7 @@
     "intro/test/test_continuidad_c07_c13.js",
     "intro/test/test_exportar_pdf.js",
     "intro/test/test_generador.js",
+    "intro/test/test_practica.js",
     "intro/test/test_recorrido_c07_c13.js",
     "intro/test/test_rutas_contenido.js",
     "intro/test/test_trayectoria.js",
@@ -212,7 +240,8 @@
     "test/test_rutas_url.js",
     "test/test_textos_ep.js",
     "test/test_tramos.js",
-    "test/test_ventaja.js"
+    "test/test_ventaja.js",
+    "test/test_videos.js"
   ],
-  "generated_at": "2026-12-19"
+  "generated_at": "2026-12-23"
 }

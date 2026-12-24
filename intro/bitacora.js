@@ -32,10 +32,12 @@
   var AVISO_DATO_PERSONAL = 'Parece que escribiste un dato personal; tu bitácora solo debe llevar tu código.';
   var AVISO_MODIFICADO = 'Este archivo fue modificado después de exportarse.';
   var AVISO_DEMOSTRACION = 'Es una bitácora del modo demostración: no cuenta para tu avance. Carga las que exportaste con tu código.';
+  var AVISO_PRACTICA = 'Es una bitácora del ciclo de práctica: no cuenta para tu avance ni se sube a Efinis.';
 
   function dos(n) { return (n < 10 ? '0' : '') + n; }
-  function nombreArchivo(b) { return 'MercaLab_Intro_C' + dos(b.ciclo) + '_' + b.codigo + '.md'; }
-  function ruta(b) { return Rutas.INTRO_ROUTES[b.ciclo]; }
+  // El ciclo de práctica lleva otro nombre, para que no se confunda con los 13 al subirlos.
+  function nombreArchivo(b) { return (Number(b.ciclo) === 0 ? 'MercaLab_Intro_Practica_' : 'MercaLab_Intro_C' + dos(b.ciclo) + '_') + b.codigo + '.md'; }
+  function ruta(b) { return Rutas.ruta(b.ciclo); }
   function hora(iso) { return iso ? String(iso).slice(11, 16) : ''; }
   function txt(x) { return T.textoCanonico(x); }
 
@@ -212,8 +214,8 @@
   function cuerpo(b) {
     var r = ruta(b), P = b.pasos, v = T.valores(b), out = [];
     var md = function (s) { out.push(s); };
-    md('# MercaLab · Ciclo ' + b.ciclo + ' · ' + r.titulo + '\n');
-    var modo = { en_sala: 'en sala', falta_justificada: 'falta justificada', demostracion: 'demostración' }[b.sesion.modo] || b.sesion.modo;
+    md('# MercaLab · ' + (r.practica ? r.titulo : 'Ciclo ' + b.ciclo + ' · ' + r.titulo) + '\n');
+    var modo = T.MODOS[b.sesion.modo] || b.sesion.modo;
     md('Código: ' + b.codigo + ' · sesión: ' + b.sesion.codigo + ' (' + modo + ') · sección: ' + b.seccion + '\n');
     md('## 1 · Situación' + (P.situacion.leida_en ? ' (leída a las ' + hora(P.situacion.leida_en) + ')' : '') + '\n');
     var pr = P.prediccion;
@@ -307,9 +309,10 @@
     }
     var demo = !!(opciones && opciones.demostracion && d.sesion && d.sesion.modo === 'demostracion');
     if (!demo && d.codigo === T.CODIGO_DEMO) return { ok: false, demostracion: true, aviso: AVISO_DEMOSTRACION };
-    if (!Rutas.INTRO_ROUTES[d.ciclo] || !T.validarCodigo(d.codigo, { demostracion: demo }).ok || !d.pasos) {
+    if (!Rutas.ruta(d.ciclo) || !T.validarCodigo(d.codigo, { demostracion: demo }).ok || !d.pasos) {
       return { ok: false, aviso: 'La bitácora no tiene ciclo, código o pasos válidos.' };
     }
+    if (Number(d.ciclo) === 0 && !(opciones && opciones.demostracion)) return { ok: false, practica: true, aviso: AVISO_PRACTICA };
     var huellaOk = typeof d.huella_archivo === 'string' && Gen.sha256Hex(sinLineaHuella(texto)) === d.huella_archivo;
     return { ok: true, datos: d, huella_ok: huellaOk, aviso: huellaOk ? null : AVISO_MODIFICADO };
   }
@@ -404,7 +407,7 @@
 
   /** Lo que «cómo vas» muestra de una bitácora cargada. Recalcula los valores desde parametros.valores. */
   function resumen(d, huellaOk) {
-    var r = Rutas.INTRO_ROUTES[d.ciclo], P = d.pasos;
+    var r = Rutas.ruta(d.ciclo), P = d.pasos;
     var out = { ciclo: d.ciclo, huella_archivo: d.huella_archivo, huella_ok: !!huellaOk, acierto: null, brier: null,
       confianza: null, primer_intento: null, palabras: null, palabras_revisada: null, autoevaluacion: d.autoevaluacion || null };
     var pr = P.prediccion || {};

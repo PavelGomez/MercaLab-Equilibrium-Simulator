@@ -64,7 +64,9 @@ describe('continuidad C06 a C13', () => {
       assert.equal(ciclos().length, 8);
       assert.deepEqual(t.errores.map((e) => e.message), []);
       // El curso termina en el Ciclo 13.
-      assert.equal(t.document.querySelectorAll('#listaCiclos button[data-ciclo]').length, 13);
+      // El ciclo de práctica (data-ciclo="0") va aparte y no es del curso.
+      assert.equal(t.document.querySelectorAll('#listaCiclos button[data-ciclo]:not(.practica)').length, 13);
+      assert.equal(t.document.querySelectorAll('#listaCiclos button.practica[data-ciclo="0"]').length, 1);
       assert.equal(INTRO_ROUTES[14], undefined);
       assert.doesNotMatch(t.document.body.textContent, /Ciclo 14/);
     } finally { t.cerrar(); }
