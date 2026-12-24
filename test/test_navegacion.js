@@ -171,8 +171,10 @@ describe('Trayectoria (intro/index.html)', () => {
       assert.equal(t.$('btnCicloSiguiente').hidden, false, 'en demostración el ciclo 5 se abre');
 
       // «Atrás» del navegador vuelve a Tus ciclos, no fuera de la Trayectoria.
+      // jsdom aplica el «atrás» en una tarea aparte: se espera a que la pantalla cambie (hasta 2 s),
+      // no un plazo fijo, que en una máquina de CI cargada a veces no alcanza.
       t.window.history.back();
-      await esperar();
+      for (const fin = Date.now() + 2000; !t.visible('pantCiclos') && Date.now() < fin;) await esperar();
       assert.equal(t.visible('pantCiclos'), true);
       assert.deepEqual(migas(t), ['Tus ciclos']);
 
