@@ -231,10 +231,10 @@
         "lab:comercio"
       ],
       "antes_de": "2027-04-20",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-24",
+      "segundos": 190,
+      "bytes": 7050260,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -246,10 +246,10 @@
         "lab:intervenciones"
       ],
       "antes_de": "2027-05-11",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-24",
+      "segundos": 160,
+      "bytes": 5664565,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -261,10 +261,10 @@
         "lab:externalidades"
       ],
       "antes_de": "2027-05-18",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-24",
+      "segundos": 163,
+      "bytes": 5786574,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -276,10 +276,10 @@
         "lab:empresa"
       ],
       "antes_de": "2027-06-08",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-24",
+      "segundos": 130,
+      "bytes": 4637148,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -293,10 +293,10 @@
         "lab:marco-teorico"
       ],
       "antes_de": null,
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-24",
+      "segundos": 135,
+      "bytes": 5147887,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     }
   ]
