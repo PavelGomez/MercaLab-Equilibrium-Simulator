@@ -44,8 +44,12 @@ function capturar(ml, escenario) {
   // Paneles cuyo contenido se inyecta sin ids (Cadenas).
   if (escenario.textoDeSeccion) {
     const sec = document.getElementById(escenario.textoDeSeccion);
+    // El botón «▶ Ver cómo se hace» (shared/mercalab-videos.js) aparece cuando el video de la pestaña
+    // está publicado: no es una salida del panel, así que no entra en la comparación.
+    let copia = null;
+    if (sec !== null) { copia = sec.cloneNode(true); copia.querySelectorAll('.ml-video-boton').forEach((b) => b.remove()); }
     salidas['__seccion__' + escenario.textoDeSeccion] =
-      sec === null ? null : normalizar(sec.textContent);
+      copia === null ? null : normalizar(copia.textContent);
   }
 
   const resultado = { salidas, poligonos };
