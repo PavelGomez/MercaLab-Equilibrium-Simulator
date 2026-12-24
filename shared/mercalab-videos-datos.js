@@ -30,7 +30,7 @@
       "antes_de": "2027-03-02",
       "publicado": "2026-12-23",
       "segundos": 311,
-      "bytes": 12471960,
+      "bytes": 12467863,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -45,7 +45,7 @@
       "antes_de": "2027-03-02",
       "publicado": "2026-12-23",
       "segundos": 172,
-      "bytes": 6066609,
+      "bytes": 6062314,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -60,7 +60,7 @@
       "antes_de": "2027-03-02",
       "publicado": "2026-12-23",
       "segundos": 155,
-      "bytes": 6004872,
+      "bytes": 6000505,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -76,7 +76,7 @@
       "antes_de": "2027-03-02",
       "publicado": "2026-12-23",
       "segundos": 167,
-      "bytes": 5350338,
+      "bytes": 5346328,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -92,7 +92,7 @@
       "antes_de": "2027-03-02",
       "publicado": "2026-12-23",
       "segundos": 142,
-      "bytes": 5311594,
+      "bytes": 5307541,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -107,7 +107,7 @@
       "antes_de": "2027-03-02",
       "publicado": "2026-12-23",
       "segundos": 208,
-      "bytes": 7656639,
+      "bytes": 7652582,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -124,7 +124,7 @@
       "antes_de": "2027-03-02",
       "publicado": "2026-12-23",
       "segundos": 148,
-      "bytes": 5038549,
+      "bytes": 5034088,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -139,7 +139,7 @@
       "antes_de": "2027-03-02",
       "publicado": "2026-12-23",
       "segundos": 154,
-      "bytes": 5303114,
+      "bytes": 5298738,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -154,7 +154,7 @@
       "antes_de": "2027-03-02",
       "publicado": "2026-12-23",
       "segundos": 144,
-      "bytes": 4633047,
+      "bytes": 4628569,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -169,7 +169,7 @@
       "antes_de": "2027-03-02",
       "publicado": "2026-12-23",
       "segundos": 138,
-      "bytes": 5247526,
+      "bytes": 5243232,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -186,7 +186,7 @@
       "antes_de": "2027-03-02",
       "publicado": "2026-12-23",
       "segundos": 167,
-      "bytes": 6604043,
+      "bytes": 6600127,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -202,7 +202,7 @@
       "antes_de": "2027-03-16",
       "publicado": "2026-12-24",
       "segundos": 176,
-      "bytes": 6766640,
+      "bytes": 6762853,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -217,7 +217,7 @@
       "antes_de": "2027-03-30",
       "publicado": "2026-12-24",
       "segundos": 180,
-      "bytes": 6333638,
+      "bytes": 6330226,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -233,7 +233,7 @@
       "antes_de": "2027-04-20",
       "publicado": "2026-12-24",
       "segundos": 190,
-      "bytes": 7050260,
+      "bytes": 7045993,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -248,7 +248,7 @@
       "antes_de": "2027-05-11",
       "publicado": "2026-12-24",
       "segundos": 160,
-      "bytes": 5664565,
+      "bytes": 5660120,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -263,7 +263,7 @@
       "antes_de": "2027-05-18",
       "publicado": "2026-12-24",
       "segundos": 163,
-      "bytes": 5786574,
+      "bytes": 5781136,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -278,7 +278,7 @@
       "antes_de": "2027-06-08",
       "publicado": "2026-12-24",
       "segundos": 130,
-      "bytes": 4637148,
+      "bytes": 4632819,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     },
@@ -295,7 +295,7 @@
       "antes_de": null,
       "publicado": "2026-12-24",
       "segundos": 135,
-      "bytes": 5147887,
+      "bytes": 5143931,
       "version_mostrada": "1.4.0",
       "transcripcion": null
     }
