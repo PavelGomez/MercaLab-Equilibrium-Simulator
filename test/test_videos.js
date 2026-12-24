@@ -269,6 +269,38 @@ describe('con videos publicados', () => {
     } finally { t.cerrar(); }
   });
 
+  test('cada pantalla de la lista encuentra su lugar: Trayectoria con un ciclo abierto y las 15 pestañas del laboratorio', async () => {
+    const todas = DATOS.videos.flatMap((v) => v.pantallas);
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: { [T.CLAVE_CODIGO]: JSON.stringify(CODIGO) } });
+    try {
+      t.clic('btnPractica');
+      for (const p of todas.filter((x) => !x.startsWith('lab:'))) {
+        const s = V.selector(p);
+        assert.ok(s && t.document.querySelector(s), 'sin lugar en la Trayectoria: ' + p);
+      }
+    } finally { t.cerrar(); }
+    const m = await abrirMercaLab({ silenciar: true });
+    try {
+      for (const p of todas.filter((x) => x.startsWith('lab:'))) {
+        assert.ok(m.document.querySelector(V.selector(p)), 'sin lugar en el laboratorio: ' + p);
+      }
+      // Con todos publicados, cada video tiene al menos un botón en su página.
+      m.window.MercaLabVideos.iniciar(m.document, conPublicados(IDS));
+      for (const v of DATOS.videos.filter((x) => x.pantallas.some((p) => p.startsWith('lab:')))) {
+        assert.ok(m.document.querySelector('.ml-video-boton[data-video="' + v.id + '"]'), 'sin botón en el laboratorio: ' + v.id);
+      }
+    } finally { m.cerrar(); }
+    const t2 = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: { [T.CLAVE_CODIGO]: JSON.stringify(CODIGO) } });
+    try {
+      t2.window.MercaLabVideos.iniciar(t2.document, conPublicados(IDS));
+      t2.clic('btnPractica');
+      await new Promise((r) => setTimeout(r, 0));
+      for (const v of DATOS.videos.filter((x) => x.pantallas.some((p) => !p.startsWith('lab:')))) {
+        assert.ok(t2.document.querySelector('.ml-video-boton[data-video="' + v.id + '"]'), 'sin botón en la Trayectoria: ' + v.id);
+      }
+    } finally { t2.cerrar(); }
+  });
+
   test('laboratorio: el botón de Elección va bajo el título de la pestaña', async () => {
     const m = await abrirMercaLab({ silenciar: true });
     try {

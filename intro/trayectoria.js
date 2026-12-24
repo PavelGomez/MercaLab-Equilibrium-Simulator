@@ -673,6 +673,8 @@
     PARTES_SALIDA.forEach(function (p) {
       out.push(textoCanonico(s[p[0]]) ? 'Tu salida dice ' + p[1] + ': sí.' : 'No encontré en tu salida ' + p[1] + '.');
     });
+    // El ciclo de práctica no trae dato chileno: no se pide.
+    if (ruta(b).practica) return out;
     var falta = [['dato_valor', 'el valor'], ['dato_fuente', 'la fuente'], ['dato_fecha', 'la fecha']]
       .filter(function (d) { return !textoCanonico(s[d[0]]); }).map(function (d) { return d[1]; });
     out.push(falta.length ? 'No encontré ' + lista(falta) + ' del dato chileno que usaste.'

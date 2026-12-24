@@ -102,6 +102,13 @@ describe('ciclo de práctica en la Trayectoria', () => {
     assert.doesNotMatch(a.getAttribute('href'), /IE27|PRACTICA|7KQM/);
   });
 
+  test('sin «esta semana» en la transferencia ni dato chileno en la salida', () => {
+    assert.doesNotMatch(t.$('cuerpo-transferencia').textContent, /Esta semana/);
+    assert.equal(t.$('f-salida-dato_valor'), null);
+    assert.doesNotMatch(t.$('cuerpo-salida').textContent, /Dato chileno/);
+    assert.ok(t.$('f-salida-recomendacion'));
+  });
+
   test('exportar: nombre de práctica y aviso de que no se sube a Efinis', () => {
     const antes = t.descargas.length;
     t.clic('btnExportar');

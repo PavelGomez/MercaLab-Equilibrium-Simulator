@@ -285,7 +285,7 @@ footer a { color:#555; }
       <div id="avance"></div>
     </div>
     <div class="tarjeta">
-      <h2>En este equipo</h2>
+      <h2 id="tEquipo">En este equipo</h2>
       <div class="acciones">
         <button type="button" id="btnCambiarCodigo" class="sec">Usar otro código</button>
         <button type="button" id="btnBorrar" class="sec">Borrar mis borradores de este equipo</button>
@@ -1165,7 +1165,7 @@ footer a { color:#555; }
     var c6 = pasosDOM.transferencia.cuerpo;
     c6.textContent = '';
     c6.appendChild(el('p', { text: r.transferencia.texto }));
-    if (r.transferencia.autonoma) c6.appendChild(el('p', { class: 'nota', text: 'Esta semana puedes completar este paso después de la sesión.' }));
+    if (r.transferencia.autonoma && !r.practica) c6.appendChild(el('p', { class: 'nota', text: 'Esta semana puedes completar este paso después de la sesión.' }));
     r.transferencia.preguntas.forEach(function (q) { c6.appendChild(itemPregunta('transferencia', q, v)); });
     c6.appendChild(campoTexto('transferencia', 'explicacion', 'Explica en una línea', {}));
 
@@ -1177,10 +1177,13 @@ footer a { color:#555; }
     c7.appendChild(campoTexto('salida', 'sacrificio', '¿Qué se sacrifica?', {}));
     c7.appendChild(campoTexto('salida', 'condicion_de_cambio', '¿Qué te haría cambiar de recomendación?', {}));
     c7.appendChild(campoTexto('salida', 'cambio_en_mi_forma', 'Qué cambió en tu forma de verlo (opcional)', { area: true, filas: 3 }));
-    c7.appendChild(el('h3', { text: 'Dato chileno que usaste' }));
-    c7.appendChild(campoTexto('salida', 'dato_valor', 'Valor', {}));
-    c7.appendChild(campoTexto('salida', 'dato_fuente', 'Fuente', {}));
-    c7.appendChild(campoTexto('salida', 'dato_fecha', 'Fecha', {}));
+    // El ciclo de práctica es ficticio: no trae dato chileno que citar.
+    if (!r.practica) {
+      c7.appendChild(el('h3', { text: 'Dato chileno que usaste' }));
+      c7.appendChild(campoTexto('salida', 'dato_valor', 'Valor', {}));
+      c7.appendChild(campoTexto('salida', 'dato_fuente', 'Fuente', {}));
+      c7.appendChild(campoTexto('salida', 'dato_fecha', 'Fecha', {}));
+    }
     c7.appendChild(el('ul', { id: 'retroSalida', class: 'retro', 'aria-live': 'polite' }));
 
     construirDespues();

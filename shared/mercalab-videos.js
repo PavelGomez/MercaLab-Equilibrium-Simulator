@@ -57,6 +57,8 @@
     portada: '#tPasos',
     registro: '#tRegistro',
     ciclos: '#tCiclos',
+    'ciclos:equipo': '#tEquipo',
+    exportar: '#t-exportar',
     despues: '#t-despues'
   };
 
@@ -79,7 +81,8 @@
   function selector(p) {
     if (LUGARES[p]) return LUGARES[p];
     if (p.indexOf('paso:') === 0) return '#t-' + p.slice(5);
-    if (p.indexOf('lab:') === 0) return '#' + p.slice(4) + ' .card h2';
+    // Cadenas y Marco teórico no tienen .card: su título está en un <header>.
+    if (p.indexOf('lab:') === 0) return '#' + p.slice(4) + ' .card h2, #' + p.slice(4) + ' header > h2';
     return null;
   }
 
@@ -188,6 +191,7 @@
 
   return {
     iniciar: iniciar,
+    selector: selector,
     decorar: decorar,
     abrir: abrir,
     boton: boton,
