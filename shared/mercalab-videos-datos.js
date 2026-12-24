@@ -200,10 +200,10 @@
         "lab:comparador"
       ],
       "antes_de": "2027-03-16",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-24",
+      "segundos": 176,
+      "bytes": 6766640,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -215,10 +215,10 @@
         "lab:excedentes"
       ],
       "antes_de": "2027-03-30",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-24",
+      "segundos": 180,
+      "bytes": 6333638,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
