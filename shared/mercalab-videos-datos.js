@@ -28,10 +28,10 @@
         "portada"
       ],
       "antes_de": "2027-03-02",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-23",
+      "segundos": 311,
+      "bytes": 12471960,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -43,10 +43,10 @@
         "registro"
       ],
       "antes_de": "2027-03-02",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-23",
+      "segundos": 172,
+      "bytes": 6066609,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -58,10 +58,10 @@
         "ciclos"
       ],
       "antes_de": "2027-03-02",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-23",
+      "segundos": 155,
+      "bytes": 6004872,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -74,10 +74,10 @@
         "paso:prediccion"
       ],
       "antes_de": "2027-03-02",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-23",
+      "segundos": 167,
+      "bytes": 5350338,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -90,10 +90,10 @@
         "paso:contraste"
       ],
       "antes_de": "2027-03-02",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-23",
+      "segundos": 142,
+      "bytes": 5311594,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -105,10 +105,10 @@
         "paso:narracion_primera"
       ],
       "antes_de": "2027-03-02",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-23",
+      "segundos": 208,
+      "bytes": 7656639,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -122,10 +122,10 @@
         "exportar"
       ],
       "antes_de": "2027-03-02",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-23",
+      "segundos": 148,
+      "bytes": 5038549,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -137,10 +137,10 @@
         "despues"
       ],
       "antes_de": "2027-03-02",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-23",
+      "segundos": 154,
+      "bytes": 5303114,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -152,10 +152,10 @@
         "ciclos:equipo"
       ],
       "antes_de": "2027-03-02",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-23",
+      "segundos": 144,
+      "bytes": 4633047,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -167,10 +167,10 @@
         "lab:inicio"
       ],
       "antes_de": "2027-03-02",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-23",
+      "segundos": 138,
+      "bytes": 5247526,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {
@@ -184,10 +184,10 @@
         "lab:flujo"
       ],
       "antes_de": "2027-03-02",
-      "publicado": null,
-      "segundos": null,
-      "bytes": null,
-      "version_mostrada": null,
+      "publicado": "2026-12-23",
+      "segundos": 167,
+      "bytes": 6604043,
+      "version_mostrada": "1.4.0",
       "transcripcion": null
     },
     {

@@ -23,9 +23,16 @@ const CODIGO = 'IE27-7KQM-4RTD';
 const SEMANA_4 = '2027-03-30T10:15:00-03:00';
 const IDS = ['00', '01', '02', '03', '04', '05', '06', '07', '08', '10', '11', '12', '13', '14', '15', '16', '17', '18'];
 
-/** Copia de la lista con algunos videos marcados como publicados. */
-function conPublicados(ids) {
+/** Copia de la lista sin ningún video publicado (como antes de la primera ola). */
+function sinPublicados() {
   const d = JSON.parse(JSON.stringify(DATOS));
+  for (const v of d.videos) Object.assign(v, { publicado: null, segundos: null, bytes: null, version_mostrada: null, transcripcion: null });
+  return d;
+}
+
+/** Copia de la lista con solo algunos videos publicados, con datos de prueba. */
+function conPublicados(ids) {
+  const d = sinPublicados();
   for (const v of d.videos) {
     if (!ids.includes(v.id)) continue;
     Object.assign(v, { publicado: '2027-02-25', segundos: 309, bytes: 3145728, version_mostrada: '1.4.0',
@@ -104,7 +111,13 @@ describe('la lista única de videos', () => {
   });
 
   test('un video aparece solo con fecha, duración y peso', () => {
-    assert.equal(V.publicados(DATOS).length, 0, 'hoy no hay videos publicados');
+    assert.equal(V.publicados(sinPublicados()).length, 0);
+    for (const v of V.publicados(DATOS)) {
+      assert.match(v.publicado, /^\d{4}-\d\d-\d\d$/, v.id);
+      assert.ok(Number.isInteger(v.segundos) && v.segundos > 0 && v.segundos < 600, v.id + ': duración');
+      assert.ok(Number.isInteger(v.bytes) && v.bytes > 0, v.id + ': peso');
+      assert.match(v.version_mostrada, /^\d+\.\d+\.\d+$/, v.id);
+    }
     const v = { publicado: '2027-02-25', segundos: 300, bytes: 1 };
     assert.equal(V.publicado(v), true);
     assert.equal(V.publicado({ ...v, bytes: null }), false);
@@ -114,7 +127,7 @@ describe('la lista única de videos', () => {
 
 describe('sin videos publicados, MercaLab queda igual', () => {
   test('Trayectoria: ningún botón, sin red; la barra ofrece «Videos de ayuda» en otra pestaña', async () => {
-    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: { [T.CLAVE_CODIGO]: JSON.stringify(CODIGO) } });
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: { [T.CLAVE_CODIGO]: JSON.stringify(CODIGO) }, videos: sinPublicados() });
     try {
       assert.equal(t.document.querySelectorAll('.ml-video-boton').length, 0);
       assert.equal(t.document.getElementById('ml-videos-estilo'), null);
@@ -129,7 +142,7 @@ describe('sin videos publicados, MercaLab queda igual', () => {
   });
 
   test('laboratorio: ningún botón y el enlace va a intro/videos.html', async () => {
-    const m = await abrirMercaLab({ silenciar: true });
+    const m = await abrirMercaLab({ silenciar: true, videos: sinPublicados() });
     try {
       assert.equal(m.document.querySelectorAll('.ml-video-boton').length, 0);
       assert.match(m.document.querySelector('.ml-barra__videos').href, /\/intro\/videos\.html$/);
@@ -138,7 +151,7 @@ describe('sin videos publicados, MercaLab queda igual', () => {
   });
 
   test('página «Videos de ayuda»: los 18 en su grupo, «En preparación», y es la página actual', async () => {
-    const p = await abrirVideos();
+    const p = await abrirVideos(sinPublicados());
     try {
       const items = [...p.document.querySelectorAll('#listaVideos li')];
       assert.deepEqual(items.map((li) => li.getAttribute('data-video')), IDS);
@@ -158,7 +171,7 @@ describe('sin videos publicados, MercaLab queda igual', () => {
 
 describe('con videos publicados', () => {
   test('el botón va bajo su título, con nombre accesible, duración y peso', async () => {
-    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4 });
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, videos: sinPublicados() });
     try {
       t.window.MercaLabVideos.iniciar(t.document, conPublicados(['00', '01']));
       const b = t.document.querySelector('.ml-video-boton[data-video="00"]');
@@ -175,7 +188,7 @@ describe('con videos publicados', () => {
   });
 
   test('teclado: abre en la misma página, el foco va a «Cerrar», Esc cierra y el foco vuelve al botón', async () => {
-    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4 });
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, videos: sinPublicados() });
     try {
       t.window.MercaLabVideos.iniciar(t.document, conPublicados(['00']));
       const b = t.document.querySelector('.ml-video-boton[data-video="00"]');
@@ -210,7 +223,7 @@ describe('con videos publicados', () => {
   });
 
   test('ver un video en medio de un paso no toca el borrador', async () => {
-    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: { [T.CLAVE_CODIGO]: JSON.stringify(CODIGO) } });
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: { [T.CLAVE_CODIGO]: JSON.stringify(CODIGO) }, videos: sinPublicados() });
     try {
       t.window.MercaLabVideos.iniciar(t.document, conPublicados(['03']));
       t.document.querySelector('#listaCiclos button[data-ciclo="4"]').click();
@@ -237,7 +250,7 @@ describe('con videos publicados', () => {
   });
 
   test('si el video no carga: aviso, enlace directo y transcripción; MercaLab sigue igual', async () => {
-    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4 });
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, videos: sinPublicados() });
     try {
       t.window.MercaLabVideos.iniciar(t.document, conPublicados(['00']));
       t.document.querySelector('.ml-video-boton').click();
@@ -259,7 +272,7 @@ describe('con videos publicados', () => {
   });
 
   test('sin transcripción en la lista, enlaza el .txt', async () => {
-    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4 });
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, videos: sinPublicados() });
     try {
       const d = conPublicados(['00']);
       d.videos[0].transcripcion = null;
@@ -271,7 +284,7 @@ describe('con videos publicados', () => {
 
   test('cada pantalla de la lista encuentra su lugar: Trayectoria con un ciclo abierto y las 15 pestañas del laboratorio', async () => {
     const todas = DATOS.videos.flatMap((v) => v.pantallas);
-    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: { [T.CLAVE_CODIGO]: JSON.stringify(CODIGO) } });
+    const t = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: { [T.CLAVE_CODIGO]: JSON.stringify(CODIGO) }, videos: sinPublicados() });
     try {
       t.clic('btnPractica');
       for (const p of todas.filter((x) => !x.startsWith('lab:'))) {
@@ -279,7 +292,7 @@ describe('con videos publicados', () => {
         assert.ok(s && t.document.querySelector(s), 'sin lugar en la Trayectoria: ' + p);
       }
     } finally { t.cerrar(); }
-    const m = await abrirMercaLab({ silenciar: true });
+    const m = await abrirMercaLab({ silenciar: true, videos: sinPublicados() });
     try {
       for (const p of todas.filter((x) => x.startsWith('lab:'))) {
         assert.ok(m.document.querySelector(V.selector(p)), 'sin lugar en el laboratorio: ' + p);
@@ -290,7 +303,7 @@ describe('con videos publicados', () => {
         assert.ok(m.document.querySelector('.ml-video-boton[data-video="' + v.id + '"]'), 'sin botón en el laboratorio: ' + v.id);
       }
     } finally { m.cerrar(); }
-    const t2 = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: { [T.CLAVE_CODIGO]: JSON.stringify(CODIGO) } });
+    const t2 = await abrirTrayectoria({ silenciar: true, ahora: SEMANA_4, previo: { [T.CLAVE_CODIGO]: JSON.stringify(CODIGO) }, videos: sinPublicados() });
     try {
       t2.window.MercaLabVideos.iniciar(t2.document, conPublicados(IDS));
       t2.clic('btnPractica');
@@ -302,7 +315,7 @@ describe('con videos publicados', () => {
   });
 
   test('laboratorio: el botón de Elección va bajo el título de la pestaña', async () => {
-    const m = await abrirMercaLab({ silenciar: true });
+    const m = await abrirMercaLab({ silenciar: true, videos: sinPublicados() });
     try {
       m.window.MercaLabVideos.iniciar(m.document, conPublicados(['11']));
       const h2 = m.document.querySelector('#eleccion .card h2');
